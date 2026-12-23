@@ -70,7 +70,7 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v4.2** en 
    - *(Opcional)* **SlimeSpanish (Traducción Español WD2E)** en Nexus Mods.
 2. Descarga o clona este repositorio:
    ```bash
-   git clone https://github.com/Diieeggoo0/wd2-dedsec-trainer-pro.git
+   git clone https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods.git
    ```
 3. Ejecuta **`Install_DedSec_Trainer.bat`** y sigue los 5 pasos guiados en pantalla.
 4. Abre **`Watch_Dogs_2_Launcher.bat`** desde tu Escritorio y elige la opción **`[2]`** (Solitario).
