@@ -82,6 +82,9 @@ Pulsa `F1` dentro del juego para escribir comandos directamente:
 - `tag` — Marca a todos los enemigos cercanos a través de paredes.
 - `tpme` — Teletransporta al punto exacto donde apuntas con la mira.
 - `outfit <nombre>` — Equipa un pack de ropa en 1 segundo (ej: `outfit policia`, `outfit aiden`, `outfit neon`).
+- `dumpfuncs` — *(Dev)* Vuelca todas las funciones Lua disponibles en `ScriptHook/data/wd2_functions_dump.txt`.
+- `dumpall` — *(Dev)* Genera 5 archivos completos con funciones, variables globales, `Globals.FREEROAM`, armas, vehículos, objetos/items y mundo.
+- `inspect <tabla>` — *(Dev)* Inspecciona en vivo cualquier tabla o variable global (ej. `inspect Globals.FREEROAM`, `inspect WeaponIDs`).
 - `qs <1-3>` / `ql <1-3>` — Guarda o carga tu posición rápida en los slots 1 a 3 (`qs 1`, `ql 1`).
 - `resetplayer` — Restaura al jugador a estado normal en 1 clic (estados, cámara, HUD, policía y velocidad).
 - `gc` — Ejecuta el Garbage Collector de entidades spawneadas (+FPS).

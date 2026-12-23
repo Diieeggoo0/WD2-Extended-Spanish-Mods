@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.3.1] - 2026-12-23
+
+### Añadido
+- **Herramientas Developer en consola `F1` (`commands/dev_dumper.lua`):**
+  - `dumpfuncs`: vuelca todas las funciones de `_G`, `ScriptHook`, `UI` y `d3d` en `ScriptHook/data/wd2_functions_dump.txt`.
+  - `dumpall`: genera 5 archivos completos con funciones, variables/tablas globales (`Globals.FREEROAM` de WD2E incluido), armas (`WeaponIDs`), vehículos (`VehicleArchetype`, `ItemCarHackingRewards`, `ItemYacht`), todos los `Item*`/objetos/ropa y mundo (`WeatherIDs`, `Fractions`, `Affiliation`, `TeleportSpots`).
+  - `inspect <nombre>`: inspecciona cualquier tabla o variable global en vivo en consola (soporta rutas con puntos, ej. `inspect Globals.FREEROAM`).
+
 ## [5.3.0] - 2026-12-23
 
 ### Añadido

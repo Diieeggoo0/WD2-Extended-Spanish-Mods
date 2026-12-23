@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.3.0 - Main Entry Point
+-- DEDSEC TRAINER PRO v5.3.1 - Main Entry Point
 -- ============================================================================
 
 -- Watchdog de estados persistentes, permisos Admin y Entity GC
@@ -26,6 +26,7 @@ include("commands/getpos.lua")
 include("commands/camera.lua")
 include("commands/hud.lua")
 include("commands/dedsec_pro.lua")
+include("commands/dev_dumper.lua")
 
 -- Menu unico F4
 include("menu/menu.lua")
@@ -34,7 +35,7 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v5.3.0 cargado correctamente!")
+	print("DedSec Trainer Pro v5.3.1 cargado correctamente!")
 end
 
 function script:OnUpdate()
