@@ -1,5 +1,6 @@
 # WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v5.0
 
+[![Release](https://img.shields.io/github/v/release/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20PC-lightgrey.svg)](docs/INSTALL_GUIDE.md)
 [![Mode](https://img.shields.io/badge/Mode-Offline%20Single--Player%20Only-green.svg)](LEGAL_AND_POLICY.md)
