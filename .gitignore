@@ -1,0 +1,22 @@
+# Binarios y archivos de juego / mods propietarios (NUNCA subir al repo)
+*.dll
+*.exe
+*.dat
+*.fat
+*.loc
+*.zip
+*.rar
+*.7z
+
+# Logs, volcados y respaldos locales
+*.log
+*.dmp
+*.bak
+.active_mod
+trainer_backup/
+teleporter_backup/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

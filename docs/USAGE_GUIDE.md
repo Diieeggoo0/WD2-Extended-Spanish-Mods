@@ -1,0 +1,94 @@
+# Guía de Uso — DedSec Trainer Pro v4.2
+
+Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
+
+---
+
+## 1. Controles (Teclado completo y Teclado 60 %)
+
+| Tecla | Función |
+| :--- | :--- |
+| **`F4`** | Abrir / cerrar el menú **DEDSEC TRAINER PRO** |
+| **`Flecha Arriba` / `Flecha Abajo`** | Mover el cursor por las opciones |
+| **`Enter`** | Activar opción o entrar en un submenú |
+| **`<< Volver`** *(primera opción de cada submenú)* | Retroceder al menú anterior con `Enter` — **ideal para teclados 60 %** |
+| **`Supr` (`Delete`)** o **`Numpad 0`** | Atajo rápido para retroceder al menú anterior |
+| **Escribir letras** *(en listas con buscador)* | Filtra vehículos, armas, climas, teletransportes y packs en tiempo real |
+| **`Backspace` (Borrar)** | Borra el texto en la barra de búsqueda |
+| **`F1`** | Abre / cierra la consola de comandos de ScriptHook |
+
+---
+
+## 2. Guía de las 9 categorías
+
+### 1. Acciones Rápidas
+- **Modo Dios (Invencibilidad):** Activa/desactiva inmunidad al daño.
+- **Munición Infinita:** Evita gastar balas al disparar.
+- **Volar (Noclip):** Desplázate libremente por el mapa atravesando obstáculos.
+- **Quitar Policía al Instante:** Cancela persecuciones y búsquedas policiales de forma segura (corregido sobre `Fractions["Police"]` sin crasheos).
+- **Dinero y Seguidores:** Añade `+$100.000`, `+$1.000.000` o seguidores instantáneos con contador actualizado.
+
+### 2. Desbloqueos y Progreso
+- **Desbloquear 84 Vehículos (Coche a la Carta):** Desbloquea y compra directamente todos los vehículos compatibles en la app del móvil (`UnlockAndBuyCarOnDemand`).
+- **Habilidades (Skill Tree) y Subir Nivel (Research Points):** Otorga seguidores suficientes para subir de nivel y recibir `+10/11` puntos de investigación automáticamente.
+- **Cosméticos y Ropa:** Desbloquea pinturas de vehículos, skins de armas/RC, ropa de todas las tiendas, coleccionables, recompensas y emotes.
+
+### 3. Misiones y Juego
+- **Completar Misión Actual (`SucceedMission_v2`):** Marca la misión activa como completada.
+- **Completar Carreras / Interacción:** Útil para actividades secundarias o pruebas atascadas.
+- **Cargar Último Checkpoint / Abortar Misión / Game Over:** Control rápido del estado de misión.
+
+### 4. Teletransporte (50+)
+- **TP a donde apuntas (Mira):** Apunta con la cámara o arma hacia un edificio, calle o tejado y pulsa esta opción para teletransportarte al punto exacto (`GetReticleHitLocation`).
+- **Guardar / Cargar Posición:** Guarda tus coordenadas actuales y vuelve a ellas cuando quieras.
+- **Interiores Secretos (30+):** Carga automáticamente la capa LMA del interior (Oficinas Nudle, Blume, HQ DedSec, bunker, etc.) antes de moverte para que el suelo no desaparezca.
+- **San Francisco (20+):** Puntos emblemáticos con buscador instantáneo.
+
+### 5. Garaje DedSec
+- **Generar Vehículo (Spawner):** Busca cualquier coche, moto, camión o barco por nombre.
+- **DedSec Customs:** Repara el vehículo actual, activa coche indestructible, personaliza la matrícula, controla motor/sirena/luces/alarma, aplica freno en seco o hazlo explotar.
+
+### 6. Armería DedSec
+- Recarga completa, acceso rápido a armas especiales, silenciadas y DLC (*SpecOps*, *Biometric*, *Cyberpunk*, *Doradas*, *Taser*) y buscador completo por categorías.
+
+### 7. Packs de Ropa (1 Clic)
+- **42 Conjuntos Completos Instantáneos:** Equipa el cuerpo completo de Marcus en 1 clic (Policía SFPD, Bombero, Paramédico, BlackOps, Aiden Pearce WD1, T-Bone, Defalt, Shuffler, Neon, Al Capone, etc.) usando presets nativos del motor.
+- **Abrir Armario Aquí:** Abre el armario desde cualquier punto de la ciudad.
+
+### 8. Mundo y Clima
+- Cambia la hora del día (con reloj en vivo en el título), ajusta la velocidad del tiempo (`0.25x` cámara lenta hasta `2.0x`), cambia el clima con buscador, manipula todos los semáforos o activa/desactiva el sistema policial.
+
+### 9. Personaje, Gadgets y Cámara
+- **Cámara Libre (FreeCam)**, **Ocultar/Mostrar HUD** (ideal para capturas de pantalla), cambiar modelo por NPCs del juego, ajustar facciones y gestionar Dron / Jumper RC.
+
+---
+
+## 3. Cómo guardar tu partida en Watch Dogs 2
+
+Watch Dogs 2 utiliza **guardado automático (autosave)**; no existe un botón manual de "Guardar". Para forzar un guardado inmediato tras desbloquear coches, dinero o ropa:
+1. Abre el teléfono (`Tab` / `Botón central`) → **Mapa** → realiza un **Viaje Rápido** a cualquier tienda o Hackerspace, **o**
+2. Entra en un armario y cambia cualquier prenda.
+3. Espera a que termine de girar el icono de guardado en la esquina de la pantalla antes de cerrar el juego.
+
+---
+
+## 4. Comandos útiles de la Consola (`F1`)
+
+Pulsa `F1` dentro del juego para escribir comandos directamente:
+- `reloadall` — Recarga todos los scripts Lua sin reiniciar el juego.
+- `god on` / `god off` — Activa o desactiva Modo Dios.
+- `cash 500000` — Añade dinero al bolsillo.
+- `spawn <nombre>` — Genera un vehículo.
+- `time <hora> <minuto>` — Cambia la hora del mundo.
+- `timescale 0.5` — Activa cámara lenta (`1.0` para normal).
+- `hud off` / `hud on` — Oculta o muestra el HUD.
+- `help` — Muestra la lista completa de comandos disponibles.
+
+---
+
+## 5. Cambiar entre Solitario (Mods) y Online (Normal)
+
+1. **Cierra siempre Watch Dogs 2** antes de cambiar de modo.
+2. Abre **`Watch_Dogs_2_Launcher.bat`** en tu Escritorio.
+3. Elige **`[1] Modo NORMAL`** cuando vayas a jugar Online (desactiva ScriptHook y retira los `patch3` de mods).
+4. Elige **`[2]`**, **`[3]`** o **`[4]`** cuando quieras jugar en **Solitario** con mods (`-eac_launcher`).

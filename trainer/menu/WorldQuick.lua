@@ -1,0 +1,79 @@
+-- Mundo y Clima (DedSec Trainer v4.0)
+local WorldRef = nil
+
+local function QuickTimeMenu()
+	local menu = UI.SimpleMenu()
+	AddBackButton(menu, WorldRef, "<< Atras (Mundo)")
+	menu:OnUpdate(function()
+		menu:SetTitle(string.format("HORA (%02d:%02d)", GetTimeOfDayHour(), GetTimeOfDayMinute()))
+	end)
+	menu:AddButton("Amanecer (06:30)", "Cambiar a las 06:30", function() SetTimeOfDayHourAndMinute(6, 30); ScriptHook.ShowNotification("Hora: 06:30") end)
+	menu:AddButton("Mediodia (12:00)", "Cambiar a las 12:00", function() SetTimeOfDayHourAndMinute(12, 0); ScriptHook.ShowNotification("Hora: 12:00") end)
+	menu:AddButton("Atardecer (19:00)", "Cambiar a las 19:00", function() SetTimeOfDayHourAndMinute(19, 0); ScriptHook.ShowNotification("Hora: 19:00") end)
+	menu:AddButton("Medianoche (00:00)", "Cambiar a las 00:00", function() SetTimeOfDayHourAndMinute(0, 0); ScriptHook.ShowNotification("Hora: 00:00") end)
+	menu:AddButton("+1 Hora", "Adelantar 1 hora", function() SetTimeOfDayHourAndMinute((GetTimeOfDayHour() + 1) % 24, GetTimeOfDayMinute()) end)
+	menu:AddButton("-1 Hora", "Atrasar 1 hora", function() SetTimeOfDayHourAndMinute((GetTimeOfDayHour() + 23) % 24, GetTimeOfDayMinute()) end)
+	return menu
+end
+
+local function QuickSlowMoMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("CAMARA LENTA / VELOCIDAD")
+	AddBackButton(menu, WorldRef, "<< Atras (Mundo)")
+	menu:AddButton("0.25x (Ultra Lento)", "Camara lenta extrema", function() SetTimeScale(0.25); ScriptHook.ShowNotification("Velocidad: 0.25x") end)
+	menu:AddButton("0.50x (Camara Lenta)", "Mitad de velocidad", function() SetTimeScale(0.5); ScriptHook.ShowNotification("Velocidad: 0.50x") end)
+	menu:AddButton("1.00x (Normal)", "Velocidad normal", function() SetTimeScale(1.0); ScriptHook.ShowNotification("Velocidad: Normal") end)
+	menu:AddButton("1.50x (Rapido)", "Juego acelerado 1.5x", function() SetTimeScale(1.5); ScriptHook.ShowNotification("Velocidad: 1.50x") end)
+	menu:AddButton("2.00x (Turbo)", "Doble velocidad", function() SetTimeScale(2.0); ScriptHook.ShowNotification("Velocidad: 2.00x") end)
+	return menu
+end
+
+local function QuickWeatherMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("CAMBIAR CLIMA")
+	AddBackButton(menu, WorldRef, "<< Atras (Mundo)")
+	menu:AddSearch("Buscar clima...", "Escribe rain, fog, clear...")
+	for k, v in pairsByKeys(WeatherIDs) do
+		menu:AddButton(k:sub(9), "Aplicar clima: " .. k, function()
+			PushEnvironmentWeatherOverride(v, 1)
+			ScriptHook.ShowNotification("Clima: " .. k:sub(9))
+		end)
+	end
+	return menu
+end
+
+local function QuickTrafficMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("SEMAFOROS GLOBALES")
+	AddBackButton(menu, WorldRef, "<< Atras (Mundo)")
+	local bGreen = menu:AddButton("Todos en Verde", "Forzar verde", function() ScriptHook.SetGlobalTrafficLightState(0) end)
+	local bYellow = menu:AddButton("Todos en Amarillo", "Forzar amarillo", function() ScriptHook.SetGlobalTrafficLightState(1) end)
+	local bRed = menu:AddButton("Todos en Rojo", "Forzar rojo", function() ScriptHook.SetGlobalTrafficLightState(2) end)
+	local bOff = menu:AddButton("Todos Apagados", "Apagar semaforos", function() ScriptHook.SetGlobalTrafficLightState(3) end)
+	local bDef = menu:AddButton("Normal (Por defecto)", "Restaurar normal", function() ScriptHook.SetGlobalTrafficLightState(4) end)
+	menu:OnUpdate(function()
+		local s = ScriptHook.GetGlobalTrafficLightState()
+		menu:SetEntryText(bGreen,  (s == 0 and "[ON] " or "") .. "Todos en Verde")
+		menu:SetEntryText(bYellow, (s == 1 and "[ON] " or "") .. "Todos en Amarillo")
+		menu:SetEntryText(bRed,    (s == 2 and "[ON] " or "") .. "Todos en Rojo")
+		menu:SetEntryText(bOff,    (s == 3 and "[ON] " or "") .. "Todos Apagados")
+		menu:SetEntryText(bDef,    (s == 4 and "[ON] " or "") .. "Normal (Por defecto)")
+	end)
+	return menu
+end
+
+local function WorldQuickMenu()
+	local menu = UI.SimpleMenu()
+	WorldRef = menu
+	menu:SetTitle("MUNDO Y CLIMA")
+	AddBackButton(menu)
+	menu:AddButton("Hora del Dia", "Amanecer, mediodia, atardecer, noche", QuickTimeMenu)
+	menu:AddButton("Camara Lenta / Velocidad", "0.25x, 0.5x, Normal, 1.5x, 2x", Script():CacheMenu(QuickSlowMoMenu))
+	menu:AddButton("Clima (Buscador)", "Cambia el tiempo al instante", Script():CacheMenu(QuickWeatherMenu))
+	menu:AddButton("Semaforos Globales", "Hackea todos los semaforos de la ciudad", Script():CacheMenu(QuickTrafficMenu))
+	menu:AddButton("Desactivar Policia (Sin Busqueda)", "La policia no te perseguira", function() FelonySystemEnable(false); ScriptHook.ShowNotification("Policia DESACTIVADA") end)
+	menu:AddButton("Activar Policia (Normal)", "Restaura el sistema de policia", function() FelonySystemEnable(true); ScriptHook.ShowNotification("Policia ACTIVADA") end)
+	return menu
+end
+
+table.insert(SimpleTrainerMenuItems, { "Mundo y Clima", "Hora, clima, slow-mo y semaforos", Script():CacheMenu(WorldQuickMenu) })
