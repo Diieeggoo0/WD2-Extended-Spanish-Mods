@@ -1,11 +1,12 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.5.0 EXPERIMENTAL - Main Entry Point
+-- DEDSEC TRAINER PRO v5.6.0 - Main Entry Point
 -- ============================================================================
 
 -- Nucleo: Watchdog, Utilidades, QuickSave, EntityMaster y Poderes
 include("player/StateWatcher.lua")
 include("menu/utils.lua")
 include("player/QuickSave.lua")
+include("player/OutfitManager.lua")
 include("entity/EntityManager.lua")
 include("powers/AIOverlord.lua")
 include("entity/EntityBrowser.lua")
@@ -35,7 +36,7 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v5.5.0 Experimental cargado correctamente!")
+	print("DedSec Trainer Pro v5.6.0 cargado correctamente!")
 end
 
 function script:OnUpdate()

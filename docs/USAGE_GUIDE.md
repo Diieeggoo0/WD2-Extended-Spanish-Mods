@@ -1,4 +1,4 @@
-# Guía de Uso — DedSec Trainer Pro v5.5 Experimental
+# Guía de Uso — DedSec Trainer Pro v5.6
 
 Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
 
@@ -51,9 +51,10 @@ Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al
 ### 6. Armería DedSec
 - Recarga completa, acceso rápido a armas especiales, silenciadas y DLC (*SpecOps*, *Biometric*, *Cyberpunk*, *Doradas*, *Taser*) y buscador completo por categorías.
 
-### 7. Packs de Ropa (1 Clic)
-- **42 Conjuntos Completos Instantáneos:** Equipa el cuerpo completo de Marcus en 1 clic (Policía SFPD, Bombero, Paramédico, BlackOps, Aiden Pearce WD1, T-Bone, Defalt, Shuffler, Neon, Al Capone, etc.) usando presets nativos del motor.
-- **Abrir Armario Aquí:** Abre el armario desde cualquier punto de la ciudad.
+### 7. Packs de Ropa y Modelos (61)
+- **61 Packs en 7 Categorías + Buscador Global:** Equipa en 1 clic a Wrench (3 variantes), Sitara, Josh, Horatio, T-Bone, Jordi Chin, Dusan, Jimmy Siska, Policía SFPD, Bombero, BlackOps, Aiden Pearce WD1, Shuffler, Neon y más.
+- **Outfit Saver (5 Slots):** Guarda tu modelo actual con nombre personalizado y cárgalo al instante.
+- **Model Tools y Armario:** Aplica modelos por string directo, `HumanConfig`, resetea a Marcus, abre el armario donde estés y desbloquea toda la ropa sin restricciones.
 
 ### 8. Mundo y Clima
 - Cambia la hora del día (con reloj en vivo en el título), ajusta la velocidad del tiempo (`0.25x` cámara lenta hasta `2.0x`), cambia el clima con buscador, manipula todos los semáforos o activa/desactiva el sistema policial.

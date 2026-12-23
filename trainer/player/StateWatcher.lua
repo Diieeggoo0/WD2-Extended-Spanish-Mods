@@ -123,7 +123,7 @@ function StateWatcher:BuildStatusString()
 	local w = (self.State["neverWanted"] == true) and 0 or 1
 	local v = (Script().VehicleGod == true) and 1 or 0
 	local adm = self:IsAdmin() and 1 or 0
-	return string.format("DedSec v5.5 EXP | G:%d A:%d B:%d W:%d V:%d Adm:%d", g, a, b, w, v, adm)
+	return string.format("DedSec v5.6 | G:%d A:%d B:%d W:%d V:%d Adm:%d", g, a, b, w, v, adm)
 end
 
 function StateWatcher:OnUpdate()

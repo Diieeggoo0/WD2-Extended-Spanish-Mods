@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.6.0] - 2026-12-23
+
+### Añadido
+- **`player/OutfitManager.lua`:** Outfit Saver de 5 slots nombrables (`SaveSlot`, `LoadSlot`, `RenameSlot`), Model Tools avanzados (`ApplyModel`, `ApplyHumanConfig`, `ResetMarcus`, `GetCurrentModel`) y herramientas de Armario (`OpenWardrobeSafe`, `UnlockWardrobeAndRestrictions`).
+- **Rediseño completo de `[8] Packs de Ropa (61)` (`menu/Packs.lua`):**
+  - **61 packs y personajes reales verificados** organizados en **7 categorías** (*DedSec*, *Policia / Emergencias*, *Criminales*, *Celebrities*, *Especiales*, *DLC*, *Custom*) + buscador global instantáneo.
+  - Incluye modelos reales de **Wrench (3 variantes)**, **Sitara**, **Josh**, **Horatio**, **T-Bone**, **Jordi Chin (WD1)**, **Lenni**, **Dusan Nemec**, **Jimmy Siska** y **Miranda**, además de los 47 Avatar Presets oficiales.
+
 ## [5.5.0] - 2026-12-23 (Experimental)
 
 ### Añadido
