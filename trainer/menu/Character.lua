@@ -1,7 +1,8 @@
 -- ============================================================================
--- [10] PERSONAJE, GADGETS Y CAMARA - DedSec Trainer Pro v5.0
+-- [10] PERSONAJE, GADGETS Y CAMARA - DedSec Trainer Pro v5.1
 -- ============================================================================
 local CharRef = nil
+local MinimapVisible = true
 
 local function ModelPickerMenu(kitName)
 	local menu = UI.SimpleMenu()
@@ -63,11 +64,18 @@ local function CharacterMenu()
 	local freecamIdx = menu:AddCheckbox("Camara Libre (FreeCam)", "Mueve la camara libremente", function()
 		ScriptHook.SetLocalPlayerFreeCamera(not ScriptHook.HasLocalPlayerFreeCamera())
 	end)
-	local hudIdx = menu:AddCheckbox("Mostrar HUD del Juego", "Oculta la interfaz para capturas", function()
+	local hudIdx = menu:AddCheckbox("Mostrar HUD Completo", "Oculta toda la interfaz para fotos", function()
 		if ScriptHook.IsIngameUIEnabled() then
 			SendShowOrHideAllUIEvent(0)
 		else
 			SendShowOrHideAllUIEvent(1)
+		end
+	end)
+	local mapIdx = menu:AddCheckbox("Mostrar Minimapa", "Oculta o muestra solo el minimapa", function()
+		MinimapVisible = not MinimapVisible
+		if type(SetMinimapVisibility) == "function" then
+			pcall(SetMinimapVisibility, MinimapVisible and 1 or 0)
+			ScriptHook.ShowNotification(MinimapVisible and "Minimapa: ON" or "Minimapa: OFF")
 		end
 	end)
 	menu:AddButton("Cambiar Modelo de Personaje (NPC)", "Transformate en cualquier NPC", Script():CacheMenu(ModelsCategoriesMenu))
@@ -90,6 +98,7 @@ local function CharacterMenu()
 	menu:OnUpdate(function()
 		menu:SetChecked(freecamIdx, ScriptHook.HasLocalPlayerFreeCamera())
 		menu:SetEntryEnabled(freecamIdx, not ScriptHook.HasLocalPlayerNoclip())
+		menu:SetChecked(mapIdx, MinimapVisible)
 		if ScriptHook.IsIngameUIEnabled then
 			menu:SetChecked(hudIdx, ScriptHook.IsIngameUIEnabled())
 		end
@@ -97,4 +106,4 @@ local function CharacterMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[10] Personaje, Gadgets y Camara", "FreeCam, HUD, NPCs, Dron y Jumper", Script():CacheMenu(CharacterMenu) })
+table.insert(SimpleTrainerMenuItems, { "[10] Personaje, Gadgets y Camara", "FreeCam, HUD, minimapa, NPCs y RC", Script():CacheMenu(CharacterMenu) })

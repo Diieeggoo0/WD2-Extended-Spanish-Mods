@@ -1,10 +1,50 @@
 -- ============================================================================
--- [2] PODERES DEDSEC (HACKEO EN VIVO) - DedSec Trainer Pro v5.0
+-- [2] PODERES DEDSEC (HACKEO EN VIVO) - DedSec Trainer Pro v5.1
 -- ============================================================================
+function DedSecExplodeTarget()
+	if type(GetReticleHitEntity) ~= "function" then return end
+	local ent = GetReticleHitEntity()
+	if ent == nil or ent == GetInvalidEntityId() then
+		ScriptHook.ShowNotification("Apunta a un vehiculo primero")
+		return
+	end
+	if type(ExplodeVehicle) == "function" then
+		pcall(ExplodeVehicle, ent)
+		ScriptHook.ShowNotification("BOOM! Vehiculo objetivo detonado")
+	end
+end
+
+function DedSecEnterTargetVehicle()
+	if type(GetReticleHitEntity) ~= "function" then return end
+	local ent = GetReticleHitEntity()
+	if ent == nil or ent == GetInvalidEntityId() then
+		ScriptHook.ShowNotification("Apunta a un vehiculo primero")
+		return
+	end
+	pcall(SetVehicleLockState, ent, 1)
+	ScriptHook.PutPlayerInVehicleDelayed(ent, 100)
+	ScriptHook.ShowNotification("Subiendo al vehiculo objetivo...")
+end
+
+local function DedSecRepairTarget()
+	if type(GetReticleHitEntity) ~= "function" then return end
+	local ent = GetReticleHitEntity()
+	if ent == nil or ent == GetInvalidEntityId() then
+		ScriptHook.ShowNotification("Apunta a un vehiculo primero")
+		return
+	end
+	pcall(ScriptHook.RepairVehicle, ent)
+	ScriptHook.ShowNotification("Vehiculo objetivo reparado al 100%")
+end
+
 local function DedSecPowersMenu()
 	local menu = UI.SimpleMenu()
 	menu:SetTitle("[2] PODERES DEDSEC (HACKEO)")
 	AddBackButton(menu)
+
+	menu:AddButton("Explotar Vehiculo al que Apuntas", "Detona el coche en tu mira al instante", DedSecExplodeTarget)
+	menu:AddButton("Subirse al Vehiculo que Apuntas", "Te teletransporta dentro del coche", DedSecEnterTargetVehicle)
+	menu:AddButton("Reparar Vehiculo al que Apuntas", "Repara al 100% el coche de tu mira", DedSecRepairTarget)
 
 	menu:AddButton("Apagon Total de la Ciudad (Blackout)", "Corta la energia en toda la zona", function()
 		local ok = false
@@ -17,14 +57,13 @@ local function DedSecPowersMenu()
 		ScriptHook.ShowNotification(ok and "BLACKOUT: Apagon activado!" or "Blackout no disponible aqui")
 	end)
 
-	menu:AddButton("Terminar Apagones Activos", "Restaura la electricidad de la ciudad", function()
-		if type(EndAllBlackoutsAfterFinished) == "function" then
-			pcall(EndAllBlackoutsAfterFinished)
-		end
+	menu:AddButton("Restaurar Electricidad (Fin Blackout)", "Enciende toda la red electrica", function()
+		if type(EndAllBlackoutsAfterFinished) == "function" then pcall(EndAllBlackoutsAfterFinished) end
+		if type(ForceElectricPowerOn) == "function" then pcall(ForceElectricPowerOn) end
 		ScriptHook.ShowNotification("Electricidad restaurada")
 	end)
 
-	menu:AddButton("Glitch Electrico Global: ACTIVAR", "Efecto de sobrecarga en toda la red", function()
+	menu:AddButton("Glitch Electrico Global: ACTIVAR", "Sobrecarga visual en toda la red", function()
 		if type(StartGlobalPowerGlitch) == "function" then
 			pcall(StartGlobalPowerGlitch)
 			ScriptHook.ShowNotification("Glitch Electrico Global: ON")
@@ -74,4 +113,4 @@ local function DedSecPowersMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[2] Poderes DedSec", "Blackout, glitch, marcar enemigos y mas", Script():CacheMenu(DedSecPowersMenu) })
+table.insert(SimpleTrainerMenuItems, { "[2] Poderes DedSec", "Mira explosiva, blackout y hackeo", Script():CacheMenu(DedSecPowersMenu) })

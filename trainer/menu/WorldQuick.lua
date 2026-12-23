@@ -1,5 +1,5 @@
 -- ============================================================================
--- [9] MUNDO Y CLIMA - DedSec Trainer Pro v5.0
+-- [9] MUNDO Y CLIMA - DedSec Trainer Pro v5.1
 -- ============================================================================
 local WorldRef = nil
 
@@ -15,6 +15,12 @@ local function QuickTimeMenu()
 	menu:AddButton("Medianoche (00:00)", "Cambiar a las 00:00", function() SetTimeOfDayHourAndMinute(0, 0); ScriptHook.ShowNotification("Hora: 00:00") end)
 	menu:AddButton("+1 Hora", "Adelantar 1 hora", function() SetTimeOfDayHourAndMinute((GetTimeOfDayHour() + 1) % 24, GetTimeOfDayMinute()) end)
 	menu:AddButton("-1 Hora", "Atrasar 1 hora", function() SetTimeOfDayHourAndMinute((GetTimeOfDayHour() + 23) % 24, GetTimeOfDayMinute()) end)
+	menu:AddButton("Timelapse Dia/Noche: ACTIVAR", "Ciclo acelerado cinematografico", function()
+		if type(StartTimeLapse) == "function" then pcall(StartTimeLapse); ScriptHook.ShowNotification("Timelapse: ON") end
+	end)
+	menu:AddButton("Timelapse Dia/Noche: DETENER", "Detiene el ciclo acelerado", function()
+		if type(StopTimeLapse) == "function" then pcall(StopTimeLapse); ScriptHook.ShowNotification("Timelapse: OFF") end
+	end)
 	return menu
 end
 
@@ -40,6 +46,12 @@ local function QuickWeatherMenu()
 			pcall(PopEnvironmentWeatherOverride)
 			ScriptHook.ShowNotification("Clima dinamico restaurado")
 		end
+	end)
+	menu:AddButton("Tormenta de Arena: 100%", "Activa tormenta de polvo intensa", function()
+		if type(SetSandstormIntensity) == "function" then pcall(SetSandstormIntensity, 1.0); ScriptHook.ShowNotification("Tormenta de arena: 100%") end
+	end)
+	menu:AddButton("Tormenta de Arena: OFF", "Desactiva tormenta de arena", function()
+		if type(SetSandstormIntensity) == "function" then pcall(SetSandstormIntensity, 0.0); ScriptHook.ShowNotification("Tormenta de arena: OFF") end
 	end)
 	for k, v in pairsByKeys(WeatherIDs) do
 		menu:AddButton(k:sub(9), "Aplicar clima: " .. k, function()
@@ -75,19 +87,38 @@ local function WorldQuickMenu()
 	WorldRef = menu
 	menu:SetTitle("[9] MUNDO Y CLIMA")
 	AddBackButton(menu)
-	menu:AddButton("Hora del Dia", "Amanecer, mediodia, atardecer, noche", QuickTimeMenu)
+	menu:AddButton("Hora del Dia y Timelapse", "Amanecer, noche y ciclo acelerado", QuickTimeMenu)
 	menu:AddButton("Camara Lenta / Velocidad", "0.25x, 0.5x, Normal, 1.5x, 2x", Script():CacheMenu(QuickSlowMoMenu))
-	menu:AddButton("Clima (Buscador + Dinamico)", "Cambia el tiempo al instante", Script():CacheMenu(QuickWeatherMenu))
+	menu:AddButton("Clima y Tormenta de Arena", "Buscador + clima dinamico", Script():CacheMenu(QuickWeatherMenu))
 	menu:AddButton("Calles Mojadas (Reflejos): ON", "Activa efecto asfalto mojado", function()
 		if type(StartAfterRain) == "function" then pcall(StartAfterRain); ScriptHook.ShowNotification("Calles mojadas: ON") end
 	end)
 	menu:AddButton("Calles Mojadas (Reflejos): OFF", "Desactiva efecto asfalto mojado", function()
 		if type(StopAfterRain) == "function" then pcall(StopAfterRain); ScriptHook.ShowNotification("Calles mojadas: OFF") end
 	end)
+	local spawnerIdx = menu:AddCheckbox("Trafico y Peatones (Spawner)", "Desactivalo para ciudad vacia (+FPS)", function()
+		if ScriptHook.ToggleWorldSpawner then
+			ScriptHook.ToggleWorldSpawner()
+			local st = ScriptHook.IsWorldSpawnerEnabled and ScriptHook.IsWorldSpawnerEnabled()
+			ScriptHook.ShowNotification(st and "Trafico y Peatones: ON" or "Ciudad Vacia (Spawner OFF)")
+		end
+	end)
 	menu:AddButton("Semaforos Globales", "Hackea todos los semaforos", Script():CacheMenu(QuickTrafficMenu))
+	menu:AddButton("Motion Blur (Desenfoque): OFF", "Quita el desenfoque al mover camara", function()
+		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 0); ScriptHook.ShowNotification("Motion Blur: OFF") end
+	end)
+	menu:AddButton("Motion Blur (Desenfoque): ON", "Restaura desenfoque de movimiento", function()
+		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 1); ScriptHook.ShowNotification("Motion Blur: ON") end
+	end)
 	menu:AddButton("Desactivar Policia (Sistema)", "La policia no te perseguira", function() FelonySystemEnable(false); ScriptHook.ShowNotification("Policia DESACTIVADA") end)
 	menu:AddButton("Activar Policia (Sistema)", "Restaura el sistema de policia", function() FelonySystemEnable(true); ScriptHook.ShowNotification("Policia ACTIVADA") end)
+
+	menu:OnUpdate(function()
+		if ScriptHook.IsWorldSpawnerEnabled then
+			menu:SetChecked(spawnerIdx, ScriptHook.IsWorldSpawnerEnabled())
+		end
+	end)
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[9] Mundo y Clima", "Hora, clima, calles mojadas y slow-mo", Script():CacheMenu(WorldQuickMenu) })
+table.insert(SimpleTrainerMenuItems, { "[9] Mundo y Clima", "Hora, timelapse, clima y ciudad vacia", Script():CacheMenu(WorldQuickMenu) })

@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v5.0
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v5.1
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.0** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.1** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -39,26 +39,26 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.0** en 
      - `[2]` **Modo Solitario: WATCH_DOGS 2 Extended (Español) + DedSec Trainer Pro (`F4`)**.
      - `[3]` **Modo Solitario: Mod Extra (`data_win64\mods\extra_mod`) + DedSec Trainer Pro (`F4`)**.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
-3. **DedSec Trainer Pro v5.0 (`trainer/`)**
+3. **DedSec Trainer Pro v5.1 (`trainer/`)**
    - Menú nativo (`UI.SimpleMenu` en `F4`), sin caída de FPS, sin textos corruptos y 100 % en español.
    - **Compatible con teclados 60 %:** cada submenú incluye `<< Volver` en la primera fila para navegar solo con `Flechas` + `Enter`.
 
 ---
 
-## Las 10 categorías de DedSec Trainer Pro v5.0
+## Las 10 categorías de DedSec Trainer Pro v5.1
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
 | 1 | **[1] Acciones Rápidas** | Modo Dios persistente, Munición, **BotNet (Batería) Infinita**, **Explosivos Infinitos**, Volar (Noclip), **Nunca Buscado**, Quitar Policía, **Guardar Partida Ahora**, Dinero y Seguidores. |
-| 2 | **[2] Poderes DedSec** | **Apagón Total (Blackout)**, Glitch Eléctrico Global, **Marcar Todos los Enemigos**, Recargar todo el equipo, Desvanecer escuadrones y Limpiar peatones cercanos. |
+| 2 | **[2] Poderes DedSec** | **Mira Explosiva / Subir o Reparar coche al que apuntas**, Apagón Total (*Blackout*), Glitch Eléctrico Global, Marcar Todos los Enemigos, Recargar equipo, Desvanecer escuadrones y Limpiar peatones. |
 | 3 | **[3] Desbloqueos y Progreso** | 84 vehículos + **Barcos (Yacht Club)** + Garajes Raros, Skill Tree + **Mejoras de Hackeo**, Subir Nivel (+10/11 RP), pinturas, skins de armas/RC, ropa de tiendas/DLC/recompensas y emotes. |
 | 4 | **[4] Misiones y Juego** | **Guardar Partida Ahora**, Completar misión actual (`SucceedMission_v2`), completar carreras, forzar interacción, cargar último checkpoint, abortar misión y Game Over. |
 | 5 | **[5] Teletransporte (50+)** | Coordenadas en vivo en el título, TP a la mira (`GetReticleHitLocation`), **3 Slots de Posiciones**, 30+ interiores secretos (LMA) y 20 ubicaciones de San Francisco con buscador. |
-| 6 | **[6] Garaje DedSec** | Spawner con buscador + **DedSec Customs** (reparar, **Auto-Reparación continua**, coche indestructible persistente, matrícula personalizada, motor, sirena, luces, desbloquear puertas, freno en seco, alarma y explotar). |
+| 6 | **[6] Garaje DedSec** | Spawner con buscador + **Limpiar Vehículos Spawneados** + **DedSec Customs** (reparar, **Voltear/Enderezar**, Auto-Reparación continua, coche indestructible, matrícula, motor, sirena, luces, freno y explotar). |
 | 7 | **[7] Armería DedSec** | Recargar Munición + BotNet + Granadas, armas especiales/silenciadas/DLC (*SpecOps*, *Biometric*, *Cyberpunk*, *Doradas*, *Taser*) y 6 categorías con buscador. |
 | 8 | **[8] Packs de Ropa (1 Clic)** | **42 conjuntos completos instantáneos** para Marcus (Policía SFPD, Bombero, Paramédico, BlackOps, Aiden Pearce WD1, T-Bone, Defalt, Shuffler, Neon, etc.) + abrir armario en cualquier lugar. |
-| 9 | **[9] Mundo y Clima** | Hora con reloj en vivo, cámara lenta (`0.25x` a `2.0x`), clima con buscador + **Clima Dinámico**, **Calles Mojadas (After-Rain)**, semáforos globales y policía. |
-| 10 | **[10] Personaje, Gadgets y Cámara** | Cámara libre (FreeCam), ocultar/mostrar HUD, modelos NPC, facciones, conectar/desconectar Dron y Jumper RC. |
+| 9 | **[9] Mundo y Clima** | Hora en vivo + **Timelapse**, cámara lenta (`0.25x–2x`), clima + **Tormenta de Arena**, Calles Mojadas, **Ciudad Vacía (Tráfico/Peatones)**, **Motion Blur**, semáforos y policía. |
+| 10 | **[10] Personaje, Gadgets y Cámara** | Cámara libre (FreeCam), ocultar HUD y **Minimapa independiente**, modelos NPC, facciones, conectar/desconectar Dron y Jumper RC. |
 
 ---
 

@@ -14,7 +14,7 @@ end
 -- Menu Principal
 local menu = UI.SimpleMenu()
 SimpleTrainerMenu = menu
-menu:SetTitle("DEDSEC TRAINER PRO v5.0")
+menu:SetTitle("DEDSEC TRAINER PRO v5.1")
 
 -- Helper para teclado 60%: boton "<< Volver" sin necesitar Supr/Escape
 function AddBackButton(submenu, targetMenu, label)

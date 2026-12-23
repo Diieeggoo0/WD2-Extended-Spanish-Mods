@@ -1,5 +1,5 @@
 -- ============================================================================
--- [6] GARAJE DEDSEC - DedSec Trainer Pro v5.0
+-- [6] GARAJE DEDSEC - DedSec Trainer Pro v5.1
 -- ============================================================================
 local function GetCurVeh()
 	local plyId = GetLocalPlayerEntityId()
@@ -15,6 +15,20 @@ Script().WarpIntoSpawnedVehicles = true
 Script().VehicleGod = false
 local VehMenuRef = nil
 
+function DedSecCleanSpawnedVehicles()
+	local ents = Script().Entities or {}
+	local count = 0
+	for i = #ents, 1, -1 do
+		local id = ents[i]
+		if id and id ~= GetInvalidEntityId() then
+			pcall(RemoveEntity, id)
+			count = count + 1
+		end
+		ents[i] = nil
+	end
+	ScriptHook.ShowNotification(string.format("Limpiados %d vehiculos spawneados", count))
+end
+
 local function SpawnVehByArchetype(name, archetype)
 	local pos = GetReticleHitLocation()
 	local x, y, z = pos[1], pos[2], pos[3]
@@ -29,6 +43,8 @@ local function SpawnVehByArchetype(name, archetype)
 		ScriptHook.ShowNotification("No se pudo generar: " .. name)
 		return
 	end
+	Script().Entities = Script().Entities or {}
+	table.insert(Script().Entities, veh)
 	SetVehicleLockState(veh, 1)
 	if Script().VehicleGod then
 		pcall(ActivateInvincibility, veh)
@@ -77,6 +93,19 @@ local function DedSecCustomsMenu()
 		local v = GetCurVeh()
 		if v ~= GetInvalidEntityId() then ScriptHook.RepairVehicle(v); ScriptHook.ShowNotification("Vehiculo reparado al 100%") end
 	end)
+	menu:AddButton("Enderezar / Voltear Vehiculo", "Pone el coche sobre sus ruedas", function()
+		local v = GetCurVeh()
+		if v ~= GetInvalidEntityId() then
+			local x = GetEntityPosition(v, 0)
+			local y = GetEntityPosition(v, 1)
+			local z = GetEntityPosition(v, 2)
+			local yaw = GetEntityAngle(v, 2)
+			pcall(SetEntityPosition, v, x, y, z + 1.2)
+			pcall(SetEntityAngle, v, 0, 0, yaw)
+			pcall(ScriptHook.RepairVehicle, v)
+			ScriptHook.ShowNotification("Vehiculo enderezado")
+		end
+	end)
 	local godIdx = menu:AddCheckbox("Vehiculo Indestructible (Persistente)", "Inmune a choques, balas y cambios coche", function(_, _, _, _, enabled)
 		Script().VehicleGod = enabled
 		local v = GetCurVeh()
@@ -124,7 +153,8 @@ local function VehicleMenu()
 
 	local warpIdx = menu:AddCheckbox("Entrar al Spawnear", "Te sube automaticamente al coche", function(_, _, _, _, enabled) Script().WarpIntoSpawnedVehicles = enabled end)
 	menu:AddButton("Spawnear Vehiculo (Buscador)", "Cualquier coche, moto, barco o avion", Script():CacheMenu(SpawnVehicleMenu))
-	local customsIdx = menu:AddButton("DedSec Customs (Mi Vehiculo)", "Reparar, auto-reparar, matricula y mas", Script():CacheMenu(DedSecCustomsMenu))
+	local customsIdx = menu:AddButton("DedSec Customs (Mi Vehiculo)", "Reparar, voltear, matricula y luces", Script():CacheMenu(DedSecCustomsMenu))
+	menu:AddButton("Limpiar Vehiculos Spawneados", "Elimina los coches generados (+FPS)", DedSecCleanSpawnedVehicles)
 
 	menu:OnUpdate(function()
 		menu:SetChecked(warpIdx, Script().WarpIntoSpawnedVehicles)
@@ -133,4 +163,4 @@ local function VehicleMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[6] Garaje DedSec", "Spawnear, auto-reparar, matricula y mas", Script():CacheMenu(VehicleMenu) })
+table.insert(SimpleTrainerMenuItems, { "[6] Garaje DedSec", "Spawnear, voltear, auto-reparar y mas", Script():CacheMenu(VehicleMenu) })

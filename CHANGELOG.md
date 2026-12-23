@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.1.0] - 2026-12-23
+
+### Añadido
+- **Poderes sobre el objetivo de la mira (`[2] Poderes DedSec`):** Explotar vehículo al que apuntas (`boom`), Subirse a distancia al vehículo al que apuntas (`enter`) y Reparar vehículo objetivo (`GetReticleHitEntity`).
+- **Control de Mundo y Rendimiento (`[9] Mundo y Clima`):** Tráfico y Peatones ON/OFF (**Ciudad Vacía / +FPS**), **Timelapse Día/Noche**, **Tormenta de Arena (100 % / OFF)** y **Motion Blur ON/OFF**.
+- **Gestión de Vehículos (`[6] Garaje DedSec`):** Seguimiento automático de vehículos spawneados + **Limpiar Vehículos Spawneados (`cleanvehs`)** y **Enderezar / Voltear Vehículo** en DedSec Customs.
+- **Minimapa independiente (`[10] Personaje`):** Toggle **Mostrar Minimapa** (`SetMinimapVisibility`) separado del HUD completo.
+- **7 nuevos comandos de consola `F1`:** `boom`, `enter`, `cleanvehs`, `traffic`, `minimap <on/off>`, `timelapse <on/off>` y `status` (14 comandos PRO en total).
+
 ## [5.0.0] - 2026-12-23
 
 ### Añadido
