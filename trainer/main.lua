@@ -1,15 +1,15 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.3.1 - Main Entry Point
+-- DEDSEC TRAINER PRO v5.5.0 EXPERIMENTAL - Main Entry Point
 -- ============================================================================
 
--- Watchdog de estados persistentes, permisos Admin y Entity GC
+-- Nucleo: Watchdog, Utilidades, QuickSave, EntityMaster y Poderes
 include("player/StateWatcher.lua")
-
--- Utilidades compartidas (SafeNotify, AddBackButton, Admin, Presets, Reset, GC)
 include("menu/utils.lua")
-
--- Quick Save / Quick Load (3 slots)
 include("player/QuickSave.lua")
+include("entity/EntityManager.lua")
+include("powers/AIOverlord.lua")
+include("entity/EntityBrowser.lua")
+include("powers/RealityBender.lua")
 
 -- Comandos de consola (F1)
 include("commands/spawn.lua")
@@ -28,14 +28,14 @@ include("commands/hud.lua")
 include("commands/dedsec_pro.lua")
 include("commands/dev_dumper.lua")
 
--- Menu unico F4
+-- Menu unico F4 (12 categorias)
 include("menu/menu.lua")
 
 local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v5.3.1 cargado correctamente!")
+	print("DedSec Trainer Pro v5.5.0 Experimental cargado correctamente!")
 end
 
 function script:OnUpdate()
@@ -48,7 +48,10 @@ end
 
 function script:OnUnload()
 	self.StateWatcher:Shutdown()
+	if EntityManager then
+		EntityManager:ClearAll()
+	end
 	for _, v in pairs(self.Entities) do
-		RemoveEntity(v)
+		pcall(RemoveEntity, v)
 	end
 end

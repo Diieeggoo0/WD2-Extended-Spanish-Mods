@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.3.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.5.0 EXP
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function(password)
@@ -207,6 +207,62 @@ end, {}, "Restaura el jugador y limpia estados activos")
 ScriptHook.RegisterCommand("gc", function()
 	RunEntityGC(0)
 end, {}, "Limpia todas las entidades spawneadas (+FPS)")
+
+ScriptHook.RegisterCommand("clearents", function()
+	RunEntityGC(0)
+end, {}, "Elimina todas las entidades spawneadas (Entity GC)")
+
+ScriptHook.RegisterCommand("glitch", function()
+	if RealityBender then RealityBender:GlobalPowerGlitch(true) end
+end, {}, "Activa Global Power Glitch en la ciudad")
+
+ScriptHook.RegisterCommand("blackoutmax", function()
+	if RealityBender then RealityBender:BlackoutMax() end
+end, {}, "Lanza BlackoutV2 + Global Power Glitch")
+
+ScriptHook.RegisterCommand("killdrones", function()
+	if RealityBender then RealityBender:KillAllDronesAndRC() end
+end, {}, "Destruye Drone, Jumper y RC activos")
+
+ScriptHook.RegisterCommand("slowmo", function()
+	if RealityBender then RealityBender:SetExtremeSlowMo(0.15) end
+end, {}, "Activa Extreme Slow-Mo (0.15x)")
+
+ScriptHook.RegisterCommand("normaltime", function()
+	if RealityBender then RealityBender:SetExtremeSlowMo(1.0) end
+end, {}, "Restaura el tiempo a velocidad normal (1.0x)")
+
+ScriptHook.RegisterCommand("tagall", function()
+	if AIOverlord then AIOverlord:TagAll() end
+end, {}, "Marca todos los enemigos cercanos")
+
+ScriptHook.RegisterCommand("vanish", function()
+	if AIOverlord then AIOverlord:VanishAllSquads() end
+end, {}, "Desvanece todos los escuadrones y patrullas")
+
+ScriptHook.RegisterCommand("clearheat", function()
+	if AIOverlord then AIOverlord:ClearHeatTotal() end
+end, {}, "Elimina nivel de busqueda y perseguidores")
+
+ScriptHook.RegisterCommand("realgod", function()
+	RequireAdmin(function()
+		local plyId = GetValidPlayer()
+		if not plyId then return end
+		local sw = Script().StateWatcher
+		sw:SetState("god", true)
+		sw:ApplyPlayerGod(plyId, true)
+		SafeNotify("Real God Tier: ACTIVADO")
+	end)
+end, {}, "[ADMIN] Activa invencibilidad real persistente")
+
+ScriptHook.RegisterCommand("ungod", function()
+	local plyId = GetValidPlayer()
+	if not plyId then return end
+	local sw = Script().StateWatcher
+	sw:SetState("god", false)
+	sw:ApplyPlayerGod(plyId, false)
+	SafeNotify("Real God Tier: DESACTIVADO")
+end, {}, "Desactiva invencibilidad real")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

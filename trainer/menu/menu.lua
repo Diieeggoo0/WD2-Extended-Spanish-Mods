@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.3.0 (Menu unico F4 | Sin duplicados | Apto teclado 60%)
+-- DEDSEC TRAINER PRO v5.5.0 EXP (Menu unico F4 | 12 Categorias | Teclado 60%)
 -- ============================================================================
 local script = Script()
 
@@ -20,7 +20,7 @@ menu:OnUpdate(function()
 	menu:SetTitle(BuildStatusString())
 end)
 
--- 10 Categorias ordenadas y sin duplicados
+-- 12 Categorias ordenadas y sin duplicados
 SimpleTrainerMenuItems = {}
 include("QuickActions.lua")
 include("DedSecPowers.lua")
@@ -32,6 +32,13 @@ include("Armory.lua")
 include("Packs.lua")
 include("WorldQuick.lua")
 include("Character.lua")
+
+if type(EntityMasterMenu) == "function" then
+	table.insert(SimpleTrainerMenuItems, { "[11] Entity Master", "Spawn hash, lista, IA y Entity GC", Script():CacheMenu(EntityMasterMenu) })
+end
+if type(RealityBenderMenu) == "function" then
+	table.insert(SimpleTrainerMenuItems, { "[12] Reality Bender", "Blackout Max, glitch, slowmo y AI", Script():CacheMenu(RealityBenderMenu) })
+end
 
 for _, data in ipairs(SimpleTrainerMenuItems) do
 	menu:AddButton(unpack(data))

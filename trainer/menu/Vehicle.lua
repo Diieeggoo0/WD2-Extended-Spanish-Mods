@@ -43,8 +43,12 @@ local function SpawnVehByArchetype(name, archetype)
 		ScriptHook.ShowNotification("No se pudo generar: " .. name)
 		return
 	end
-	Script().Entities = Script().Entities or {}
-	table.insert(Script().Entities, veh)
+	if EntityManager then
+		EntityManager:Track(veh, name)
+	else
+		Script().Entities = Script().Entities or {}
+		table.insert(Script().Entities, veh)
+	end
 	SetVehicleLockState(veh, 1)
 	if Script().VehicleGod then
 		pcall(ActivateInvincibility, veh)
@@ -129,6 +133,7 @@ local function DedSecCustomsMenu()
 	local engineIdx = menu:AddCheckbox("Motor Encendido", "Enciende o apaga el motor", function(_, _, _, _, enabled) local v = GetCurVeh(); if v ~= GetInvalidEntityId() then ScriptHook.EnableVehicleEngine(v, enabled) end end)
 	local sirenIdx = menu:AddCheckbox("Sirena Policial", "Activa o desactiva la sirena", function(_, _, _, _, enabled) local v = GetCurVeh(); if v ~= GetInvalidEntityId() then ScriptHook.EnableVehicleSiren(v, enabled) end end)
 	menu:AddButton("Luces del Vehiculo", "Luces largas, emergencias y foco", Script():CacheMenu(VehicleLightsCleanMenu))
+	menu:AddButton("Modo Autonomo (Conduccion IA)", "Convierte tu coche en autonomo", function() local v = GetCurVeh(); if v ~= GetInvalidEntityId() then pcall(SetIsVehicleAutonomous, v, 1); SafeNotify("Vehiculo autonomo: ON") end end)
 	menu:AddButton("Desbloquear Puertas", "Abre el cierre centralizado", function() local v = GetCurVeh(); if v ~= GetInvalidEntityId() then pcall(SetVehicleLockState, v, 1); ScriptHook.ShowNotification("Puertas desbloqueadas") end end)
 	menu:AddButton("Frenar en Seco", "Detiene el vehiculo inmediatamente", function() local v = GetCurVeh(); if v ~= GetInvalidEntityId() and type(ForceVehicleStop) == "function" then pcall(ForceVehicleStop, v) end end)
 	menu:AddButton("Activar Alarma", "Hace sonar la alarma del vehiculo", function() local v = GetCurVeh(); if v ~= GetInvalidEntityId() and type(ForceVehicleAlaram) == "function" then pcall(ForceVehicleAlaram, v) end end)

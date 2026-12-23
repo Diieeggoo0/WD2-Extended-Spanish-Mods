@@ -1,4 +1,4 @@
--- StateWatcher v5.3.0 - Throttled persistent states, Admin session & Entity GC
+-- StateWatcher v5.5.0 Experimental - Throttled watchdog, Admin & Entity GC
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -10,7 +10,7 @@ local StateWatcher = {
 	FallbackTicks = 0,
 	AdminPassword = "dedsec",
 	IsAdminSession = false,
-	MaxSpawnedEntities = 12
+	MaxSpawnedEntities = 25
 }
 
 Script().StateWatcher = StateWatcher
@@ -19,9 +19,7 @@ StateWatcher._type = StateWatcher
 local function SafeGetTime()
 	if type(GetGameTime) == "function" then
 		local ok, t = pcall(GetGameTime)
-		if ok and type(t) == "number" then
-			return t
-		end
+		if ok and type(t) == "number" then return t end
 	end
 	return nil
 end
@@ -62,9 +60,7 @@ end
 
 function StateWatcher:GetAllStates()
 	local copy = {}
-	for k, v in pairs(self.State) do
-		copy[k] = v
-	end
+	for k, v in pairs(self.State) do copy[k] = v end
 	return copy
 end
 
@@ -102,6 +98,9 @@ function StateWatcher:ApplyPlayerGod(plyId, enabled)
 end
 
 function StateWatcher:CollectEntities(maxKeep)
+	if EntityManager and type(EntityManager.GarbageCollect) == "function" then
+		return EntityManager:GarbageCollect(maxKeep)
+	end
 	local ents = Script().Entities
 	if type(ents) ~= "table" then return 0 end
 	local limit = tonumber(maxKeep)
@@ -124,7 +123,7 @@ function StateWatcher:BuildStatusString()
 	local w = (self.State["neverWanted"] == true) and 0 or 1
 	local v = (Script().VehicleGod == true) and 1 or 0
 	local adm = self:IsAdmin() and 1 or 0
-	return string.format("DedSec v5.3.0 | G:%d A:%d B:%d W:%d V:%d Admin:%d", g, a, b, w, v, adm)
+	return string.format("DedSec v5.5 EXP | G:%d A:%d B:%d W:%d V:%d Adm:%d", g, a, b, w, v, adm)
 end
 
 function StateWatcher:OnUpdate()
@@ -171,11 +170,9 @@ function StateWatcher:OnUpdate()
 	if self.State["infiniteBattery"] == true and type(LooterAddBattery) == "function" then
 		pcall(LooterAddBattery)
 	end
-
 	if self.State["infiniteGrenades"] == true and type(LooterAddGrenades) == "function" then
 		pcall(LooterAddGrenades)
 	end
-
 	if self.State["neverWanted"] == true then
 		self:ClearPolice(curPlyId)
 	end
@@ -192,12 +189,8 @@ function StateWatcher:OnUpdate()
 		end
 
 		if self.State["autoRepair"] == true then
-			if type(GetVehicleHealthPercentage) == "function" then
-				local okHp, hp = pcall(GetVehicleHealthPercentage, curVeh)
-				if okHp and type(hp) == "number" and hp < 0.99 then
-					pcall(ScriptHook.RepairVehicle, curVeh)
-				end
-			else
+			local okHp, hp = pcall(GetVehicleHealthPercentage, curVeh)
+			if not okHp or type(hp) ~= "number" or hp < 0.99 then
 				pcall(ScriptHook.RepairVehicle, curVeh)
 			end
 		end
@@ -205,10 +198,7 @@ function StateWatcher:OnUpdate()
 		self.VehicleId = nil
 	end
 
-	if type(Script().Entities) == "table" and #Script().Entities > self.MaxSpawnedEntities then
-		self:CollectEntities(self.MaxSpawnedEntities)
-	end
-
+	self:CollectEntities(self.MaxSpawnedEntities)
 	self.Dirty = {}
 end
 
@@ -227,12 +217,10 @@ end
 
 function TryAdminLogin(password)
 	local sw = Script().StateWatcher
-	if not sw then return false end
-	return sw:TryAdminLogin(password)
+	return sw ~= nil and sw:TryAdminLogin(password)
 end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	if sw then return sw:BuildStatusString() end
-	return "DedSec v5.3.0"
+	return sw and sw:BuildStatusString() or "DedSec v5.5 EXP"
 end

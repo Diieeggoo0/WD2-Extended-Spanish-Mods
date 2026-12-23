@@ -1,4 +1,4 @@
--- menu/utils.lua - Shared UI, State, Preset, Admin, GC and Reset helpers (v5.3.0)
+-- menu/utils.lua - Shared UI, Admin, State, GC and Reset helpers (v5.5.0 EXP)
 
 function SafeNotify(msg)
 	local text = tostring(msg or "")
@@ -15,11 +15,17 @@ function AddBackButton(submenu, targetMenu, label)
 	end)
 end
 
+function GetValidPlayer()
+	local ok, plyId = pcall(GetLocalPlayerEntityId)
+	if not ok or not plyId or plyId == GetInvalidEntityId() then
+		return nil
+	end
+	return plyId
+end
+
 function RequireAdmin(callback, denyMsg)
 	if IsAdmin() then
-		if type(callback) == "function" then
-			return callback()
-		end
+		if type(callback) == "function" then return callback() end
 		return true
 	end
 	SafeNotify(denyMsg or "Admin requerido: F1 -> admin <pass>")
@@ -28,15 +34,11 @@ end
 
 function AdminOnlyButton(menu, title, hint, callback)
 	local safeHint = tostring(hint or "Requiere permiso Admin")
-	if #safeHint > 42 then
-		safeHint = string.sub(safeHint, 1, 39) .. "..."
-	end
+	if #safeHint > 42 then safeHint = string.sub(safeHint, 1, 39) .. "..." end
 	return menu:AddButton("[ADMIN] " .. title, safeHint, function(...)
 		local args = { ... }
 		RequireAdmin(function()
-			if type(callback) == "function" then
-				callback(unpack(args))
-			end
+			if type(callback) == "function" then callback(unpack(args)) end
 		end)
 	end)
 end
@@ -45,9 +47,7 @@ function ToggleState(key, label, onApply)
 	local sw = Script().StateWatcher
 	if not sw then return false end
 	local nextVal = sw:ToggleStateKey(key)
-	if type(onApply) == "function" then
-		pcall(onApply, nextVal)
-	end
+	if type(onApply) == "function" then pcall(onApply, nextVal) end
 	SafeNotify(string.format("%s: %s", label, nextVal and "ON" or "OFF"))
 	return nextVal
 end
@@ -65,9 +65,7 @@ function ApplyPreset(presetName, stateMap, extraAction)
 			end
 		end
 	end
-	if type(extraAction) == "function" then
-		pcall(extraAction)
-	end
+	if type(extraAction) == "function" then pcall(extraAction) end
 	SafeNotify("Preset activo: " .. tostring(presetName))
 end
 
@@ -75,13 +73,13 @@ function RunEntityGC(maxKeep)
 	local sw = Script().StateWatcher
 	if not sw then return 0 end
 	local removed = sw:CollectEntities(maxKeep or 0)
-	SafeNotify(string.format("GC: %d entidades limpiadas", removed))
+	SafeNotify(string.format("GC: %d entidades eliminadas", removed))
 	return removed
 end
 
 function ResetPlayerSafe()
-	local okPly, plyId = pcall(GetLocalPlayerEntityId)
-	if not okPly or not plyId or plyId == GetInvalidEntityId() then
+	local plyId = GetValidPlayer()
+	if not plyId then
 		SafeNotify("Jugador no disponible")
 		return false
 	end
@@ -111,12 +109,15 @@ function ResetPlayerSafe()
 		pcall(ScriptHook.SetLocalPlayerFreeCamera, false)
 	end
 
-	if type(SetTimeScale) == "function" then pcall(SetTimeScale, 1.0) end
-	if type(SendShowOrHideAllUIEvent) == "function" then pcall(SendShowOrHideAllUIEvent, 1) end
-	if type(SetMinimapVisibility) == "function" then pcall(SetMinimapVisibility, 1) end
-	if type(FelonySystemEnable) == "function" then pcall(FelonySystemEnable, true) end
-	if type(FixPlayerCamera) == "function" then pcall(FixPlayerCamera) end
+	pcall(SetTimeScale, 1.0)
+	pcall(SendShowOrHideAllUIEvent, 1)
+	pcall(SetMinimapVisibility, 1)
+	pcall(FelonySystemEnable, true)
+	pcall(StopGlobalPowerGlitch)
+	pcall(StopCameraShake)
+	pcall(SetSandstormIntensity, 0.0)
+	pcall(FixPlayerCamera)
 
-	SafeNotify("Jugador restaurado a estado normal")
+	SafeNotify("Jugador y mundo restaurados")
 	return true
 end

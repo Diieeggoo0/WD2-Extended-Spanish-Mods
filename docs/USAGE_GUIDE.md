@@ -1,4 +1,4 @@
-# Guía de Uso — DedSec Trainer Pro v5.3
+# Guía de Uso — DedSec Trainer Pro v5.5 Experimental
 
 Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
 
@@ -82,6 +82,11 @@ Pulsa `F1` dentro del juego para escribir comandos directamente:
 - `tag` — Marca a todos los enemigos cercanos a través de paredes.
 - `tpme` — Teletransporta al punto exacto donde apuntas con la mira.
 - `outfit <nombre>` — Equipa un pack de ropa en 1 segundo (ej: `outfit policia`, `outfit aiden`, `outfit neon`).
+- `blackoutmax` / `glitch` — Lanza BlackoutV2 + Global Power Glitch o solo Glitch Eléctrico Global.
+- `clearents` / `killdrones` — Ejecuta Entity GC total o destruye Drones, Jumper y RC activos.
+- `slowmo` / `normaltime` — Activa Extreme Slow-Mo (`0.15x`) o restaura tiempo normal (`1.0x`).
+- `tagall` / `vanish` / `clearheat` — Marca enemigos, desvanece escuadrones o elimina toda búsqueda policial.
+- `realgod` / `ungod` — *(Admin)* Activa o desactiva invencibilidad real persistente.
 - `dumpfuncs` — *(Dev)* Vuelca todas las funciones Lua disponibles en `ScriptHook/data/wd2_functions_dump.txt`.
 - `dumpall` — *(Dev)* Genera 5 archivos completos con funciones, variables globales, `Globals.FREEROAM`, armas, vehículos, objetos/items y mundo.
 - `inspect <tabla>` — *(Dev)* Inspecciona en vivo cualquier tabla o variable global (ej. `inspect Globals.FREEROAM`, `inspect WeaponIDs`).

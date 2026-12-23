@@ -67,10 +67,14 @@ local function QuickActionsMenu()
 			vehicleGod = true,
 			autoRepair = true
 		}, function()
-			local ok = false
-			if type(StartBlackoutV2) == "function" then ok = pcall(StartBlackoutV2) end
-			if not ok and type(StartBlackout) == "function" then pcall(StartBlackout) end
-			if type(TagAllEnemies) == "function" then pcall(TagAllEnemies) end
+			if RealityBender then
+				RealityBender:BlackoutMax()
+			else
+				local ok = false
+				if type(StartBlackoutV2) == "function" then ok = pcall(StartBlackoutV2) end
+				if not ok and type(StartBlackout) == "function" then pcall(StartBlackout) end
+			end
+			if AIOverlord then AIOverlord:TagAll() elseif type(TagAllEnemies) == "function" then pcall(TagAllEnemies) end
 		end)
 	end)
 

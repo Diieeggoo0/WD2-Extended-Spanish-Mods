@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.5.0] - 2026-12-23 (Experimental)
+
+### Añadido
+- **Nueva categoría `[11] Entity Master`** (`entity/EntityManager.lua` y `entity/EntityBrowser.lua`):
+  - Spawn por Hash / Archetype delante, en la mira o en el jugador (`SpawnEntityFromArchetypeHash`).
+  - Lista dinámica de entidades spawneadas con TP a entidad, Invencible ON/OFF, Congelar físicas (`SetPhysicsEnabled`), Vehículo Autónomo IA (`SetIsVehicleAutonomous`), Hacer que NPC te siga (`SendAICommand_FollowTarget`), Explotar y Borrado individual o total.
+  - Inspeccionar entidad en la mira (imprime ID, Clase y Hash en consola `F1`).
+  - Entity GC agresivo integrado (máx. 25 entidades).
+- **Nueva categoría `[12] Reality Bender` + `AI Overlord`** (`powers/RealityBender.lua` y `powers/AIOverlord.lua`):
+  - **Blackout Max** (`StartBlackoutV2` + `StartGlobalPowerGlitch`), Global Power Glitch, Restaurar Energía Total (`ForceElectricPowerOn`).
+  - **Destruir Drones/Jumper/RC**, Limpiar Peatones en radio de 250 m, **Extreme Slow-Mo (`0.10x` / `0.20x`)** y **Tormenta Extrema + Terremoto**.
+  - **AI Overlord:** Tag All Enemies, Force Vanish All Squads (`SquadForceVanishAll` + `FelonyForceVanishAll`), Clear Heat Total y órdenes masivas a enemigos cercanos (`follow`, `goto`, `shoot`, `flee`).
+- **Modo Autónomo IA** añadido en `[6] Garaje DedSec -> DedSec Customs` + seguimiento automático de coches en `EntityManager`.
+- **11 nuevos comandos `F1` Experimentales:** `clearents`, `glitch`, `blackoutmax`, `killdrones`, `slowmo`, `normaltime`, `tagall`, `vanish`, `clearheat`, `realgod` (Admin) y `ungod`.
+
 ## [5.3.1] - 2026-12-23
 
 ### Añadido
