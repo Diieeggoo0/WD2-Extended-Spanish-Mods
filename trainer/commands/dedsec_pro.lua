@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.2.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.3.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function(password)
@@ -188,26 +188,35 @@ ScriptHook.RegisterCommand("outfit", function(query)
 	print("No se encontro ningun pack con: " .. tostring(query))
 end, { { name = "nombre", type = CommandArgumentType.String } }, "Equipa un pack de ropa (ej: outfit policia, outfit aiden)")
 
-ScriptHook.RegisterCommand("status", function()
-	local sw = Script().StateWatcher
-	local plyId = GetLocalPlayerEntityId()
-	local x, y, z = 0, 0, 0
-	if plyId ~= GetInvalidEntityId() then
-		x = GetEntityPosition(plyId, 0)
-		y = GetEntityPosition(plyId, 1)
-		z = GetEntityPosition(plyId, 2)
+ScriptHook.RegisterCommand("qs", function(slot)
+	if type(QuickSave) == "function" then
+		QuickSave(slot)
 	end
-	print("=== DEDSEC TRAINER PRO v5.2.0 STATUS ===")
-	print(string.format("Admin: %s | God: %s | Ammo: %s | BotNet: %s",
-		tostring(IsAdmin()),
-		tostring(sw:GetState("god") == true),
-		tostring(sw:GetState("unlimitedAmmo") == true),
-		tostring(sw:GetState("infiniteBattery") == true)))
-	print(string.format("Grenades: %s | NeverWanted: %s | VehGod: %s | AutoRep: %s",
-		tostring(sw:GetState("infiniteGrenades") == true),
-		tostring(sw:GetState("neverWanted") == true),
-		tostring(Script().VehicleGod == true),
-		tostring(sw:GetState("autoRepair") == true)))
-	print(string.format("SpawnedVehs: %d | Pos: (%.1f, %.1f, %.1f) | Hora: %02d:%02d",
-		#(Script().Entities or {}), x, y, z, GetTimeOfDayHour(), GetTimeOfDayMinute()))
-end, {}, "Muestra estado del trainer y permisos Admin")
+end, { { name = "slot", type = CommandArgumentType.String } }, "Guarda posicion rapida en slot 1-3 (qs 1)")
+
+ScriptHook.RegisterCommand("ql", function(slot)
+	if type(QuickLoad) == "function" then
+		QuickLoad(slot)
+	end
+end, { { name = "slot", type = CommandArgumentType.String } }, "Carga posicion rapida de slot 1-3 (ql 1)")
+
+ScriptHook.RegisterCommand("resetplayer", function()
+	ResetPlayerSafe()
+end, {}, "Restaura el jugador y limpia estados activos")
+
+ScriptHook.RegisterCommand("gc", function()
+	RunEntityGC(0)
+end, {}, "Limpia todas las entidades spawneadas (+FPS)")
+
+ScriptHook.RegisterCommand("status", function()
+	print(BuildStatusString())
+	local okPly, plyId = pcall(GetLocalPlayerEntityId)
+	local x, y, z = 0, 0, 0
+	if okPly and plyId and plyId ~= GetInvalidEntityId() then
+		_, x = pcall(GetEntityPosition, plyId, 0)
+		_, y = pcall(GetEntityPosition, plyId, 1)
+		_, z = pcall(GetEntityPosition, plyId, 2)
+	end
+	print(string.format("SpawnedEnts: %d | Pos: (%.1f, %.1f, %.1f) | Hora: %02d:%02d",
+		#(Script().Entities or {}), x or 0, y or 0, z or 0, GetTimeOfDayHour(), GetTimeOfDayMinute()))
+end, {}, "Muestra barra de estado, entidades y posicion")

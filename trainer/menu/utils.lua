@@ -1,4 +1,4 @@
--- menu/utils.lua - Shared UI, State, Preset and Admin helpers (v5.2.0)
+-- menu/utils.lua - Shared UI, State, Preset, Admin, GC and Reset helpers (v5.3.0)
 
 function SafeNotify(msg)
 	local text = tostring(msg or "")
@@ -22,7 +22,7 @@ function RequireAdmin(callback, denyMsg)
 		end
 		return true
 	end
-	SafeNotify(denyMsg or "Admin requerido: usa F1 -> admin <pass>")
+	SafeNotify(denyMsg or "Admin requerido: F1 -> admin <pass>")
 	return false
 end
 
@@ -69,4 +69,54 @@ function ApplyPreset(presetName, stateMap, extraAction)
 		pcall(extraAction)
 	end
 	SafeNotify("Preset activo: " .. tostring(presetName))
+end
+
+function RunEntityGC(maxKeep)
+	local sw = Script().StateWatcher
+	if not sw then return 0 end
+	local removed = sw:CollectEntities(maxKeep or 0)
+	SafeNotify(string.format("GC: %d entidades limpiadas", removed))
+	return removed
+end
+
+function ResetPlayerSafe()
+	local okPly, plyId = pcall(GetLocalPlayerEntityId)
+	if not okPly or not plyId or plyId == GetInvalidEntityId() then
+		SafeNotify("Jugador no disponible")
+		return false
+	end
+
+	local sw = Script().StateWatcher
+	if sw then
+		sw:SetState("god", false)
+		sw:SetState("unlimitedAmmo", false)
+		sw:SetState("infiniteBattery", false)
+		sw:SetState("infiniteGrenades", false)
+		sw:SetState("neverWanted", false)
+		sw:SetState("autoRepair", false)
+		sw:ApplyPlayerGod(plyId, false)
+		sw:ClearPolice(plyId)
+	end
+
+	Script().VehicleGod = false
+	local okVeh, veh = pcall(GetCurrentVehicleEntityId, plyId)
+	if okVeh and veh and veh ~= GetInvalidEntityId() then
+		pcall(RemoveInvincibility, veh)
+	end
+
+	if ScriptHook.HasLocalPlayerNoclip and ScriptHook.HasLocalPlayerNoclip() then
+		pcall(ScriptHook.SetLocalPlayerNoclip, false)
+	end
+	if ScriptHook.HasLocalPlayerFreeCamera and ScriptHook.HasLocalPlayerFreeCamera() then
+		pcall(ScriptHook.SetLocalPlayerFreeCamera, false)
+	end
+
+	if type(SetTimeScale) == "function" then pcall(SetTimeScale, 1.0) end
+	if type(SendShowOrHideAllUIEvent) == "function" then pcall(SendShowOrHideAllUIEvent, 1) end
+	if type(SetMinimapVisibility) == "function" then pcall(SetMinimapVisibility, 1) end
+	if type(FelonySystemEnable) == "function" then pcall(FelonySystemEnable, true) end
+	if type(FixPlayerCamera) == "function" then pcall(FixPlayerCamera) end
+
+	SafeNotify("Jugador restaurado a estado normal")
+	return true
 end

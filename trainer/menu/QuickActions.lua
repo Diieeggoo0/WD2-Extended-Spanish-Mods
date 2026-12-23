@@ -74,6 +74,14 @@ local function QuickActionsMenu()
 		end)
 	end)
 
+	menu:AddButton("Resetear Jugador (1 Clic)", "Restaura estados, camara y HUD", function()
+		ResetPlayerSafe()
+	end)
+
+	menu:AddButton("Limpiar Entidades Spawneadas (GC)", "Libera coches generados (+FPS)", function()
+		RunEntityGC(0)
+	end)
+
 	local godIdx = menu:AddCheckbox("Modo Dios (Persistente)", "Invencibilidad total permanente", function()
 		ToggleState("god", "Modo Dios", function(on)
 			local plyId = GetLocalPlayerEntityId()

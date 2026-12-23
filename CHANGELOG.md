@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.3.0] - 2026-12-23
+
+### Añadido
+- **Barra de estado dinámica en el título principal (`BuildStatusString()`):** `DedSec v5.3.0 | G:1 A:1 B:1 W:0 V:1 Admin:1` actualizada en vivo.
+- **Quick Save / Quick Load de 3 slots (`player/QuickSave.lua`):** funciones `QuickSave(slot)` / `QuickLoad(slot)` y comandos `F1` `qs <1-3>` y `ql <1-3>`.
+- **Player Reset en 1 clic (`ResetPlayerSafe()`):** restaura todos los estados activos, cámara, HUD, minimapa, policía y velocidad mediante botón en `[1] Acciones Rápidas` o comando `resetplayer`.
+- **Entity Garbage Collector (`CollectEntities` / `RunEntityGC`):** limpieza automática al superar 12 entidades spawneadas + botón en menú y comando `gc`.
+
 ## [5.2.0] - 2026-12-23
 
 ### Añadido

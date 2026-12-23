@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.2.0 (Menu unico F4 | Sin duplicados | Apto teclado 60%)
+-- DEDSEC TRAINER PRO v5.3.0 (Menu unico F4 | Sin duplicados | Apto teclado 60%)
 -- ============================================================================
 local script = Script()
 
@@ -11,10 +11,14 @@ function script:CacheMenu(menu_callback)
 	end
 end
 
--- Menu Principal
+-- Menu Principal con barra de estado dinamica
 local menu = UI.SimpleMenu()
 SimpleTrainerMenu = menu
-menu:SetTitle("DEDSEC TRAINER PRO v5.2")
+menu:SetTitle(BuildStatusString())
+
+menu:OnUpdate(function()
+	menu:SetTitle(BuildStatusString())
+end)
 
 -- 10 Categorias ordenadas y sin duplicados
 SimpleTrainerMenuItems = {}

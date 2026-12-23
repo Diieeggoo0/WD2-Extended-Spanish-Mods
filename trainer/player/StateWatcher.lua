@@ -1,4 +1,4 @@
--- StateWatcher v5.2.0 - Persistent states + Admin session permissions
+-- StateWatcher v5.3.0 - Throttled persistent states, Admin session & Entity GC
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -9,7 +9,8 @@ local StateWatcher = {
 	ThrottleSeconds = 0.25,
 	FallbackTicks = 0,
 	AdminPassword = "dedsec",
-	IsAdminSession = false
+	IsAdminSession = false,
+	MaxSpawnedEntities = 12
 }
 
 Script().StateWatcher = StateWatcher
@@ -100,6 +101,32 @@ function StateWatcher:ApplyPlayerGod(plyId, enabled)
 	end
 end
 
+function StateWatcher:CollectEntities(maxKeep)
+	local ents = Script().Entities
+	if type(ents) ~= "table" then return 0 end
+	local limit = tonumber(maxKeep)
+	if limit == nil or limit < 0 then limit = 0 end
+	local removed = 0
+	while #ents > limit do
+		local oldest = table.remove(ents, 1)
+		if oldest and oldest ~= GetInvalidEntityId() then
+			pcall(RemoveEntity, oldest)
+			removed = removed + 1
+		end
+	end
+	return removed
+end
+
+function StateWatcher:BuildStatusString()
+	local g = (self.State["god"] == true) and 1 or 0
+	local a = (self.State["unlimitedAmmo"] == true) and 1 or 0
+	local b = (self.State["infiniteBattery"] == true) and 1 or 0
+	local w = (self.State["neverWanted"] == true) and 0 or 1
+	local v = (Script().VehicleGod == true) and 1 or 0
+	local adm = self:IsAdmin() and 1 or 0
+	return string.format("DedSec v5.3.0 | G:%d A:%d B:%d W:%d V:%d Admin:%d", g, a, b, w, v, adm)
+end
+
 function StateWatcher:OnUpdate()
 	local okPly, curPlyId = pcall(GetLocalPlayerEntityId)
 	if not okPly or not curPlyId or curPlyId == GetInvalidEntityId() then return end
@@ -178,6 +205,10 @@ function StateWatcher:OnUpdate()
 		self.VehicleId = nil
 	end
 
+	if type(Script().Entities) == "table" and #Script().Entities > self.MaxSpawnedEntities then
+		self:CollectEntities(self.MaxSpawnedEntities)
+	end
+
 	self.Dirty = {}
 end
 
@@ -198,4 +229,10 @@ function TryAdminLogin(password)
 	local sw = Script().StateWatcher
 	if not sw then return false end
 	return sw:TryAdminLogin(password)
+end
+
+function BuildStatusString()
+	local sw = Script().StateWatcher
+	if sw then return sw:BuildStatusString() end
+	return "DedSec v5.3.0"
 end
