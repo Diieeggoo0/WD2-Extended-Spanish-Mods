@@ -1,4 +1,6 @@
--- Armeria DedSec (DedSec Trainer v4.0)
+-- ============================================================================
+-- [7] ARMERIA DEDSEC - DedSec Trainer Pro v5.0
+-- ============================================================================
 local ArmoryRef = nil
 
 local function GiveAndEquipWeapon(label, itemId)
@@ -36,7 +38,7 @@ local function SpecialWeaponsMenu()
 			local kl = string.lower(k)
 			if string.find(kl, "specops") or string.find(kl, "ulc") or string.find(kl, "gold") or string.find(kl, "chrome") or string.find(kl, "clara") or string.find(kl, "taser") or string.find(kl, "dedsec") or string.find(kl, "biometric") or string.find(kl, "cyberpunk") then
 				local shortName = k:gsub("^WD1_Weapon%.", ""):gsub("^Weapon%.", "")
-				menu:AddButton(shortName, "Variante especial/silenciada: " .. shortName, function() GiveAndEquipWeapon(shortName, id) end)
+				menu:AddButton(shortName, "Variante especial: " .. shortName, function() GiveAndEquipWeapon(shortName, id) end)
 			end
 		end
 	end
@@ -46,15 +48,17 @@ end
 local function ArmoryMenu()
 	local menu = UI.SimpleMenu()
 	ArmoryRef = menu
-	menu:SetTitle("ARMERIA DEDSEC")
+	menu:SetTitle("[7] ARMERIA DEDSEC")
 	AddBackButton(menu)
 
-	menu:AddButton("Rellenar Municion y Recargar", "Recarga el arma actual al maximo", function()
+	menu:AddButton("Rellenar Municion, BotNet y Granadas", "Recarga todo tu arsenal al 100%", function()
 		if type(LooterAddAmmo) == "function" then pcall(LooterAddAmmo) end
+		if type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
+		if type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
 		if type(ReloadWeaponPlayer) == "function" then pcall(ReloadWeaponPlayer) end
-		ScriptHook.ShowNotification("Municion recargada")
+		ScriptHook.ShowNotification("Municion, BotNet y granadas al 100%")
 	end)
-	menu:AddButton("Armas Especiales / Silenciadas / DLC", "SpecOps, Doradas, Biometric, Cyberpunk, Taser...", Script():CacheMenu(SpecialWeaponsMenu))
+	menu:AddButton("Armas Especiales / Silenciadas / DLC", "SpecOps, Doradas, Biometric, Taser...", Script():CacheMenu(SpecialWeaponsMenu))
 	menu:AddButton("Pistolas", "Todas las pistolas", Script():CacheMenu(function() return BuildFilteredWeaponMenu("PISTOLAS", "pistol") end))
 	menu:AddButton("Subfusiles (SMG)", "Todos los subfusiles", Script():CacheMenu(function() return BuildFilteredWeaponMenu("SUBFUSILES (SMG)", "smg") end))
 	menu:AddButton("Escopetas", "Todas las escopetas", Script():CacheMenu(function() return BuildFilteredWeaponMenu("ESCOPETAS", "shotgun") end))
@@ -65,4 +69,4 @@ local function ArmoryMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "Armeria DedSec", "Armas por categoria y especiales", Script():CacheMenu(ArmoryMenu) })
+table.insert(SimpleTrainerMenuItems, { "[7] Armeria DedSec", "Armas por categoria y especiales", Script():CacheMenu(ArmoryMenu) })

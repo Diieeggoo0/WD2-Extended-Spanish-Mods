@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.0.0] - 2026-12-23
+
+### Añadido
+- **Nueva categoría `[2] Poderes DedSec`:** Apagón total de la ciudad (*Blackout*), Glitch Eléctrico Global, Marcar todos los enemigos cercanos (`TagAllEnemies`), Recargar BotNet + Munición + Granadas, Desvanecer escuadrones enemigos y Limpiar peatones cercanos.
+- **Estados persistentes en `StateWatcher.lua`:** Modo Dios persistente tras reaparición, **BotNet (Batería) Infinita**, **Explosivos/Granadas Infinitas**, **Nunca Buscado (Sin Policía automático)**, **Vehículo Indestructible persistente** al cambiar de coche y **Auto-Reparación Continua**.
+- **Guardar Partida Ahora (`SaveTheGame`)** directamente en `[1] Acciones Rápidas` y `[4] Misiones y Juego`.
+- **3 Slots de Posiciones Guardadas** + coordenadas en vivo en el título de `[5] Teletransporte`.
+- **Calles Mojadas (Reflejos After-Rain ON/OFF)** y **Restaurar Clima Dinámico** en `[9] Mundo y Clima`.
+- **Desbloqueo de Barcos (Yacht Club), Garajes Raros y Mejoras de Hackeo (`ItemUpgrades`)** en `[3] Desbloqueos y Progreso`.
+- **7 nuevos comandos de consola `F1` (`commands/dedsec_pro.lua`):** `save`, `blackout`, `clearpolice`, `ammo`, `tag`, `tpme` y `outfit <nombre>`.
+
+### Mejorado
+- Menú principal rediseñado y numerado (`[1]` a `[10]`) con descripciones cortas sin recortes.
+- Eliminados 170+ líneas de código muerto en `Character.lua` y 5 módulos heredados sin uso.
+
 ## [4.2.0] - 2026-12-23
 
 ### Añadido

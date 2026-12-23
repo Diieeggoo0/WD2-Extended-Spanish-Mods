@@ -1,4 +1,8 @@
--- Commands
+-- ============================================================================
+-- DEDSEC TRAINER PRO v5.0 - Main Entry Point
+-- ============================================================================
+
+-- Comandos de consola (F1)
 include("commands/spawn.lua")
 include("commands/teleport.lua")
 include("commands/skin.lua")
@@ -13,38 +17,32 @@ include("commands/progression.lua")
 include("commands/getpos.lua")
 include("commands/camera.lua")
 include("commands/hud.lua")
+include("commands/dedsec_pro.lua")
 
--- Menu
+-- Menu unico F4
 include("menu/menu.lua")
 
--- Player
+-- Watchdog de estados persistentes
 include("player/StateWatcher.lua")
 
 local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("Script trainer main loaded!")
+	print("DedSec Trainer Pro v5.0 cargado correctamente!")
 end
 
 function script:OnUpdate()
-    self.StateWatcher:OnUpdate()
-end
-
-function script:OnRender()
-	if DedSecUI then
-		DedSecUI:Render()
-	end
+	self.StateWatcher:OnUpdate()
 end
 
 function script:InitCallbacks()
-    self.StateWatcher:Init()
+	self.StateWatcher:Init()
 end
 
 function script:OnUnload()
-    self.StateWatcher:Shutdown()
-
-    for _,v in pairs(self.Entities) do
-        RemoveEntity(v)
-    end
+	self.StateWatcher:Shutdown()
+	for _, v in pairs(self.Entities) do
+		RemoveEntity(v)
+	end
 end

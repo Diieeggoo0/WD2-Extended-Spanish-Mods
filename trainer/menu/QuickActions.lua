@@ -1,6 +1,8 @@
--- Acciones Rapidas (DedSec Trainer v4.0)
-local function QuickHasGod()
-	return Script().StateWatcher:GetState("god") == true
+-- ============================================================================
+-- [1] ACCIONES RAPIDAS - DedSec Trainer Pro v5.0
+-- ============================================================================
+local function QuickHasState(key)
+	return Script().StateWatcher:GetState(key) == true
 end
 
 local function QuickSetGod(on)
@@ -10,7 +12,7 @@ local function QuickSetGod(on)
 	if on then
 		ActivateInvincibility(playerid)
 		SetPawnImmuneToDeath(playerid, 1)
-		ScriptHook.ShowNotification("Modo Dios: ACTIVADO")
+		ScriptHook.ShowNotification("Modo Dios: ACTIVADO (persistente)")
 	else
 		RemoveInvincibility(playerid)
 		SetPawnImmuneToDeath(playerid, 0)
@@ -18,22 +20,12 @@ local function QuickSetGod(on)
 	end
 end
 
-local function QuickHasUnlAmmo()
-	return Script().StateWatcher:GetState("unlimitedAmmo") == true
-end
-
-local function QuickSetUnlAmmo(on)
-	Script().StateWatcher:SetState("unlimitedAmmo", on)
-	Script().StateWatcher:UnlimitedAmmo()
-	ScriptHook.ShowNotification(on and "Municion Infinita: ACTIVADA" or "Municion Infinita: DESACTIVADA")
-end
-
 local function QuickClearPolice()
 	local plyId = GetLocalPlayerEntityId()
 	if plyId == GetInvalidEntityId() then return end
 	local policeId = (Fractions and Fractions["Police"]) or 0
-	FelonyEndChaseOrSearch(plyId, policeId, 1)
-	ScriptHook.ClearHeatLevel(policeId)
+	pcall(FelonyEndChaseOrSearch, plyId, policeId, 1)
+	pcall(ScriptHook.ClearHeatLevel, policeId)
 	ScriptHook.ShowNotification("Policia y nivel de busqueda eliminados")
 end
 
@@ -49,22 +41,55 @@ end
 
 local function QuickActionsMenu()
 	local menu = UI.SimpleMenu()
-	menu:SetTitle("ACCIONES RAPIDAS")
+	menu:SetTitle("[1] ACCIONES RAPIDAS")
 	AddBackButton(menu)
 
-	local godIdx = menu:AddCheckbox("Modo Dios", "Invencibilidad total", function()
-		QuickSetGod(not QuickHasGod())
+	local godIdx = menu:AddCheckbox("Modo Dios (Persistente)", "Invencibilidad total permanente", function()
+		QuickSetGod(not QuickHasState("god"))
 	end)
 
-	local ammoIdx = menu:AddCheckbox("Municion Infinita", "Sin recargar nunca", function()
-		QuickSetUnlAmmo(not QuickHasUnlAmmo())
+	local ammoIdx = menu:AddCheckbox("Municion Infinita", "Cargador y reserva infinitos", function()
+		local nextVal = not QuickHasState("unlimitedAmmo")
+		Script().StateWatcher:SetState("unlimitedAmmo", nextVal)
+		if nextVal then Script().StateWatcher:UnlimitedAmmo() end
+		ScriptHook.ShowNotification(nextVal and "Municion Infinita: ON" or "Municion Infinita: OFF")
 	end)
 
-	local noclipIdx = menu:AddCheckbox("Volar (Noclip)", "Atraviesa edificios y llega rapido a cualquier mision", function()
+	local batIdx = menu:AddCheckbox("BotNet (Bateria) Infinita", "Mantiene tu bateria de hackeo al 100%", function()
+		local nextVal = not QuickHasState("infiniteBattery")
+		Script().StateWatcher:SetState("infiniteBattery", nextVal)
+		if nextVal and type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
+		ScriptHook.ShowNotification(nextVal and "BotNet Infinita: ON" or "BotNet Infinita: OFF")
+	end)
+
+	local grenIdx = menu:AddCheckbox("Explosivos / Granadas Infinitas", "Recarga IEDs y descargas automaticamente", function()
+		local nextVal = not QuickHasState("infiniteGrenades")
+		Script().StateWatcher:SetState("infiniteGrenades", nextVal)
+		if nextVal and type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
+		ScriptHook.ShowNotification(nextVal and "Explosivos Infinitos: ON" or "Explosivos Infinitos: OFF")
+	end)
+
+	local noclipIdx = menu:AddCheckbox("Volar (Noclip)", "Atraviesa edificios y vuela libre", function()
 		ScriptHook.SetLocalPlayerNoclip(not ScriptHook.HasLocalPlayerNoclip())
 	end)
 
-	menu:AddButton("Quitar Policia al Instante", "Elimina cualquier persecucion o busqueda policial", QuickClearPolice)
+	local noPolIdx = menu:AddCheckbox("Nunca Buscado (Sin Policia)", "Limpia cualquier busqueda automaticamente", function()
+		local nextVal = not QuickHasState("neverWanted")
+		Script().StateWatcher:SetState("neverWanted", nextVal)
+		if nextVal then QuickClearPolice() end
+		ScriptHook.ShowNotification(nextVal and "Nunca Buscado: ON" or "Nunca Buscado: OFF")
+	end)
+
+	menu:AddButton("Quitar Policia Ahora", "Elimina persecucion al instante", QuickClearPolice)
+
+	menu:AddButton("Guardar Partida Ahora", "Fuerza el guardado oficial del juego", function()
+		if type(SaveTheGame) == "function" then
+			pcall(SaveTheGame)
+			ScriptHook.ShowNotification("Partida guardada correctamente")
+		else
+			ScriptHook.ShowNotification("Usa Viaje Rapido para guardar")
+		end
+	end)
 
 	menu:AddButton("+100.000 $ (Dinero)", "Anade $100.000 a tu cartera", function()
 		ScriptHook.SetProgression(0, 100000)
@@ -85,13 +110,16 @@ local function QuickActionsMenu()
 	end)
 
 	menu:OnUpdate(function()
-		menu:SetChecked(godIdx, QuickHasGod())
-		menu:SetChecked(ammoIdx, QuickHasUnlAmmo())
+		menu:SetChecked(godIdx, QuickHasState("god"))
+		menu:SetChecked(ammoIdx, QuickHasState("unlimitedAmmo"))
+		menu:SetChecked(batIdx, QuickHasState("infiniteBattery"))
+		menu:SetChecked(grenIdx, QuickHasState("infiniteGrenades"))
 		menu:SetChecked(noclipIdx, ScriptHook.HasLocalPlayerNoclip())
+		menu:SetChecked(noPolIdx, QuickHasState("neverWanted"))
 		menu:SetEntryEnabled(noclipIdx, not ScriptHook.HasLocalPlayerFreeCamera())
 	end)
 
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "Acciones Rapidas", "Modo Dios, volar, policia y dinero", Script():CacheMenu(QuickActionsMenu) })
+table.insert(SimpleTrainerMenuItems, { "[1] Acciones Rapidas", "God, BotNet, volar, policia y guardar", Script():CacheMenu(QuickActionsMenu) })

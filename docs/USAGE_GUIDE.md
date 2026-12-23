@@ -1,4 +1,4 @@
-# Guía de Uso — DedSec Trainer Pro v4.2
+# Guía de Uso — DedSec Trainer Pro v5.0
 
 Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
 
@@ -75,6 +75,13 @@ Watch Dogs 2 utiliza **guardado automático (autosave)**; no existe un botón ma
 ## 4. Comandos útiles de la Consola (`F1`)
 
 Pulsa `F1` dentro del juego para escribir comandos directamente:
+- `save` — Guarda la partida al instante (`SaveTheGame`).
+- `blackout` — Lanza un apagón total en San Francisco.
+- `clearpolice` — Quita la policía y el nivel de búsqueda al instante.
+- `ammo` — Rellena munición, batería BotNet y explosivos al 100 %.
+- `tag` — Marca a todos los enemigos cercanos a través de paredes.
+- `tpme` — Teletransporta al punto exacto donde apuntas con la mira.
+- `outfit <nombre>` — Equipa un pack de ropa en 1 segundo (ej: `outfit policia`, `outfit aiden`, `outfit neon`).
 - `reloadall` — Recarga todos los scripts Lua sin reiniciar el juego.
 - `god on` / `god off` — Activa o desactiva Modo Dios.
 - `cash 500000` — Añade dinero al bolsillo.

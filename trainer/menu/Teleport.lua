@@ -1,4 +1,6 @@
--- Teletransporte Unificado (DedSec Trainer v4.0)
+-- ============================================================================
+-- [5] TELETRANSPORTE (50+ Y 3 SLOTS) - DedSec Trainer Pro v5.0
+-- ============================================================================
 function tablelength(T)
 	local count = 0
 	for _ in pairs(T) do count = count + 1 end
@@ -8,27 +10,29 @@ end
 include("teleporter_loader.lua")
 include("teleporter_data.lua")
 
-local function SaveCurrentPos()
+Script().SavedSlots = Script().SavedSlots or {}
+
+local function SavePosSlot(slot)
 	local plyId = GetLocalPlayerEntityId()
 	if plyId == GetInvalidEntityId() then return end
 	local x = GetEntityPosition(plyId, 0)
 	local y = GetEntityPosition(plyId, 1)
 	local z = GetEntityPosition(plyId, 2)
-	Script().SavedPosition = { x, y, z }
-	ScriptHook.ShowNotification(string.format("Posicion guardada (%.0f, %.0f, %.0f)", x, y, z))
+	Script().SavedSlots[slot] = { x, y, z }
+	ScriptHook.ShowNotification(string.format("Slot %d guardado (%.0f, %.0f, %.0f)", slot, x, y, z))
 end
 
-local function LoadSavedPos()
-	local pos = Script().SavedPosition
+local function LoadPosSlot(slot)
+	local pos = Script().SavedSlots[slot]
 	if not pos then
-		ScriptHook.ShowNotification("Primero guarda una posicion")
+		ScriptHook.ShowNotification("Slot " .. slot .. " vacio: guarda una posicion primero")
 		return
 	end
 	ScriptHook.Teleport(pos[1], pos[2], pos[3])
-	ScriptHook.ShowNotification("Teletransportado a tu posicion guardada")
+	ScriptHook.ShowNotification("TP al Slot " .. slot)
 end
 
-local function TeleportToReticle()
+function DedSecTeleportToReticle()
 	local pos = GetReticleHitLocation()
 	if pos == nil or (pos[1] == 0 and pos[2] == 0 and pos[3] == 0) then
 		ScriptHook.ShowNotification("Apunta a un suelo, tejado o carretera primero")
@@ -39,6 +43,18 @@ local function TeleportToReticle()
 end
 
 local WorldTeleportMenuRef = nil
+
+local function SavedSlotsMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("SLOTS DE POSICIONES (1-3)")
+	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
+
+	for s = 1, 3 do
+		menu:AddButton("Guardar Posicion -> Slot " .. s, "Guarda tus coordenadas en el Slot " .. s, function() SavePosSlot(s) end)
+		menu:AddButton("Ir a Posicion -> Slot " .. s, "Teletransporta al Slot " .. s, function() LoadPosSlot(s) end)
+	end
+	return menu
+end
 
 local function SecretInteriorsMenu()
 	local menu = UI.SimpleMenu()
@@ -101,20 +117,31 @@ end
 local function WorldTeleportMenu()
 	local menu = UI.SimpleMenu()
 	WorldTeleportMenuRef = menu
-	menu:SetTitle("TELETRANSPORTE")
+	menu:SetTitle("[5] TELETRANSPORTE")
 	AddBackButton(menu)
 
-	menu:AddButton("TP a donde apuntas (Mira)", "Teletransporte instantaneo al punto donde apunta tu camara", TeleportToReticle)
-	menu:AddButton("Guardar Posicion Actual", "Guarda tus coordenadas actuales", SaveCurrentPos)
-	menu:AddButton("Volver a Posicion Guardada", "Salta a la ubicacion que guardaste", LoadSavedPos)
-	menu:AddButton("Interiores y Zonas Secretas (30+)", "Alcatraz, Blume, FBI, Dusan, DedSec, Yate...", Script():CacheMenu(SecretInteriorsMenu))
-	menu:AddButton("Lugares de San Francisco (20)", "Golden Gate, Pier 39, Marin, Stanford...", Script():CacheMenu(SanFranciscoSpotsMenu))
+	menu:AddButton("TP a donde apuntas (Mira)", "Salta al punto donde apunta tu camara", DedSecTeleportToReticle)
+	menu:AddButton("Guardar Posicion Rapida (Slot 1)", "Guarda tu posicion actual en Slot 1", function() SavePosSlot(1) end)
+	menu:AddButton("Volver a Posicion Rapida (Slot 1)", "Regresa al Slot 1 guardado", function() LoadPosSlot(1) end)
+	menu:AddButton("Gestionar 3 Slots de Posicion", "Guarda y carga hasta 3 ubicaciones", Script():CacheMenu(SavedSlotsMenu))
+	menu:AddButton("Interiores y Zonas Secretas (30+)", "Alcatraz, Blume, FBI, Dusan, Yate...", Script():CacheMenu(SecretInteriorsMenu))
+	menu:AddButton("Lugares de San Francisco (20)", "Golden Gate, Pier 39, Marin, Stanford", Script():CacheMenu(SanFranciscoSpotsMenu))
 	menu:AddButton("Ver Coordenadas en Consola (F1)", "Imprime X, Y, Z en la consola F1", function()
 		ScriptHook.GetPlayerPosition()
 		ScriptHook.ShowNotification("Coordenadas enviadas a consola F1")
 	end)
 
+	menu:OnUpdate(function()
+		local plyId = GetLocalPlayerEntityId()
+		if plyId ~= GetInvalidEntityId() then
+			local x = GetEntityPosition(plyId, 0)
+			local y = GetEntityPosition(plyId, 1)
+			local z = GetEntityPosition(plyId, 2)
+			menu:SetTitle(string.format("[5] TP (%.0f, %.0f, %.0f)", x, y, z))
+		end
+	end)
+
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "Teletransporte (50+)", "TP a la mira e interiores secretos", Script():CacheMenu(WorldTeleportMenu) })
+table.insert(SimpleTrainerMenuItems, { "[5] Teletransporte (50+)", "TP mira, 3 slots e interiores secretos", Script():CacheMenu(WorldTeleportMenu) })

@@ -1,4 +1,6 @@
--- Mundo y Clima (DedSec Trainer v4.0)
+-- ============================================================================
+-- [9] MUNDO Y CLIMA - DedSec Trainer Pro v5.0
+-- ============================================================================
 local WorldRef = nil
 
 local function QuickTimeMenu()
@@ -33,6 +35,12 @@ local function QuickWeatherMenu()
 	menu:SetTitle("CAMBIAR CLIMA")
 	AddBackButton(menu, WorldRef, "<< Atras (Mundo)")
 	menu:AddSearch("Buscar clima...", "Escribe rain, fog, clear...")
+	menu:AddButton("Restaurar Clima Dinamico", "Vuelve al ciclo natural del juego", function()
+		if type(PopEnvironmentWeatherOverride) == "function" then
+			pcall(PopEnvironmentWeatherOverride)
+			ScriptHook.ShowNotification("Clima dinamico restaurado")
+		end
+	end)
 	for k, v in pairsByKeys(WeatherIDs) do
 		menu:AddButton(k:sub(9), "Aplicar clima: " .. k, function()
 			PushEnvironmentWeatherOverride(v, 1)
@@ -65,15 +73,21 @@ end
 local function WorldQuickMenu()
 	local menu = UI.SimpleMenu()
 	WorldRef = menu
-	menu:SetTitle("MUNDO Y CLIMA")
+	menu:SetTitle("[9] MUNDO Y CLIMA")
 	AddBackButton(menu)
 	menu:AddButton("Hora del Dia", "Amanecer, mediodia, atardecer, noche", QuickTimeMenu)
 	menu:AddButton("Camara Lenta / Velocidad", "0.25x, 0.5x, Normal, 1.5x, 2x", Script():CacheMenu(QuickSlowMoMenu))
-	menu:AddButton("Clima (Buscador)", "Cambia el tiempo al instante", Script():CacheMenu(QuickWeatherMenu))
-	menu:AddButton("Semaforos Globales", "Hackea todos los semaforos de la ciudad", Script():CacheMenu(QuickTrafficMenu))
-	menu:AddButton("Desactivar Policia (Sin Busqueda)", "La policia no te perseguira", function() FelonySystemEnable(false); ScriptHook.ShowNotification("Policia DESACTIVADA") end)
-	menu:AddButton("Activar Policia (Normal)", "Restaura el sistema de policia", function() FelonySystemEnable(true); ScriptHook.ShowNotification("Policia ACTIVADA") end)
+	menu:AddButton("Clima (Buscador + Dinamico)", "Cambia el tiempo al instante", Script():CacheMenu(QuickWeatherMenu))
+	menu:AddButton("Calles Mojadas (Reflejos): ON", "Activa efecto asfalto mojado", function()
+		if type(StartAfterRain) == "function" then pcall(StartAfterRain); ScriptHook.ShowNotification("Calles mojadas: ON") end
+	end)
+	menu:AddButton("Calles Mojadas (Reflejos): OFF", "Desactiva efecto asfalto mojado", function()
+		if type(StopAfterRain) == "function" then pcall(StopAfterRain); ScriptHook.ShowNotification("Calles mojadas: OFF") end
+	end)
+	menu:AddButton("Semaforos Globales", "Hackea todos los semaforos", Script():CacheMenu(QuickTrafficMenu))
+	menu:AddButton("Desactivar Policia (Sistema)", "La policia no te perseguira", function() FelonySystemEnable(false); ScriptHook.ShowNotification("Policia DESACTIVADA") end)
+	menu:AddButton("Activar Policia (Sistema)", "Restaura el sistema de policia", function() FelonySystemEnable(true); ScriptHook.ShowNotification("Policia ACTIVADA") end)
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "Mundo y Clima", "Hora, clima, slow-mo y semaforos", Script():CacheMenu(WorldQuickMenu) })
+table.insert(SimpleTrainerMenuItems, { "[9] Mundo y Clima", "Hora, clima, calles mojadas y slow-mo", Script():CacheMenu(WorldQuickMenu) })

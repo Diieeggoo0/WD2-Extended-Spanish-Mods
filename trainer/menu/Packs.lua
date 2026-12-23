@@ -1,6 +1,6 @@
 -- ============================================================================
--- PACKS DE ROPA (1 CLIC INSTANTANEO) - DedSec Trainer v4.2
--- Usa los 40+ Avatar Presets oficiales de Marcus con SetLocalPlayerGraphicKitModel
+-- [8] PACKS DE ROPA (1 CLIC INSTANTANEO) - DedSec Trainer Pro v5.0
+-- Usa los 42 Avatar Presets oficiales de Marcus con SetLocalPlayerGraphicKitModel
 -- ============================================================================
 
 local function ApplyPreset(modelPath, label)
@@ -8,7 +8,7 @@ local function ApplyPreset(modelPath, label)
 	ScriptHook.ShowNotification("Traje aplicado: " .. label)
 end
 
-local OutfitPresets = {
+DedSecOutfitPresets = {
 	-- Uniformes / Cosplay / ULC
 	{ "Policia SFPD",             "_W2CH_MOD_AVATARPRESETS_DONOTUSE.ULC_Police",             "Uniforme completo de policia" },
 	{ "Bombero",                  "_W2CH_MOD_AVATARPRESETS_DONOTUSE.ULC_Firefighter",        "Uniforme completo de bombero" },
@@ -60,17 +60,17 @@ local OutfitPresets = {
 
 local function PacksMenu()
 	local menu = UI.SimpleMenu()
-	menu:SetTitle("PACKS DE ROPA (1 CLIC)")
+	menu:SetTitle("[8] PACKS DE ROPA (1 CLIC)")
 	AddBackButton(menu)
-	menu:AddSearch("Buscar pack...", "Policia, Aiden, Shuffler, Neon, Al Capone...")
+	menu:AddSearch("Buscar pack...", "Policia, Aiden, Shuffler, Neon...")
 
-	menu:AddButton("Abrir Armario Aqui", "Abre el armario oficial en cualquier lugar", function()
+	menu:AddButton("Abrir Armario Aqui", "Abre el guardarropa en cualquier lugar", function()
 		if type(OpenMenuPage) == "function" then
 			pcall(OpenMenuPage, "UIMenuPageDB.9223372046350598820")
 		end
 	end)
 
-	for _, entry in ipairs(OutfitPresets) do
+	for _, entry in ipairs(DedSecOutfitPresets) do
 		local name, modelPath, hint = unpack(entry)
 		menu:AddButton(name, hint, function()
 			ApplyPreset(modelPath, name)
@@ -80,4 +80,4 @@ local function PacksMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "Packs de Ropa (1 Clic)", "42 conjuntos completos al instante", Script():CacheMenu(PacksMenu) })
+table.insert(SimpleTrainerMenuItems, { "[8] Packs de Ropa (1 Clic)", "42 conjuntos completos al instante", Script():CacheMenu(PacksMenu) })
