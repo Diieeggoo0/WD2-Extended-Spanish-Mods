@@ -1,6 +1,12 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.0 - Main Entry Point
+-- DEDSEC TRAINER PRO v5.2.0 - Main Entry Point
 -- ============================================================================
+
+-- Watchdog de estados persistentes y permisos Admin
+include("player/StateWatcher.lua")
+
+-- Utilidades compartidas (SafeNotify, AddBackButton, Admin helpers, Presets)
+include("menu/utils.lua")
 
 -- Comandos de consola (F1)
 include("commands/spawn.lua")
@@ -11,7 +17,6 @@ include("commands/timescale.lua")
 include("commands/cash.lua")
 include("commands/felony.lua")
 include("commands/weather.lua")
-include("commands/god.lua")
 include("commands/repairVehicle.lua")
 include("commands/progression.lua")
 include("commands/getpos.lua")
@@ -22,14 +27,11 @@ include("commands/dedsec_pro.lua")
 -- Menu unico F4
 include("menu/menu.lua")
 
--- Watchdog de estados persistentes
-include("player/StateWatcher.lua")
-
 local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v5.0 cargado correctamente!")
+	print("DedSec Trainer Pro v5.2.0 cargado correctamente!")
 end
 
 function script:OnUpdate()

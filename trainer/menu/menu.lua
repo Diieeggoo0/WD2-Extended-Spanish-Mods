@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.0 (Menu unico F4 | Sin duplicados | Apto teclado 60%)
+-- DEDSEC TRAINER PRO v5.2.0 (Menu unico F4 | Sin duplicados | Apto teclado 60%)
 -- ============================================================================
 local script = Script()
 
@@ -14,15 +14,7 @@ end
 -- Menu Principal
 local menu = UI.SimpleMenu()
 SimpleTrainerMenu = menu
-menu:SetTitle("DEDSEC TRAINER PRO v5.1")
-
--- Helper para teclado 60%: boton "<< Volver" sin necesitar Supr/Escape
-function AddBackButton(submenu, targetMenu, label)
-	submenu:AddButton(label or "<< Volver al Menu Principal", "Volver atras (apto teclado 60%)", function()
-		local dst = targetMenu or SimpleTrainerMenu
-		if dst then dst:Activate() end
-	end)
-end
+menu:SetTitle("DEDSEC TRAINER PRO v5.2")
 
 -- 10 Categorias ordenadas y sin duplicados
 SimpleTrainerMenuItems = {}

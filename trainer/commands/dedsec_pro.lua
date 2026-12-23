@@ -1,11 +1,94 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.1
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.2.0
 -- ============================================================================
+
+ScriptHook.RegisterCommand("admin", function(password)
+	if TryAdminLogin(password) then
+		SafeNotify("Admin ACTIVADO en esta sesion")
+		print("Admin login: OK")
+	else
+		SafeNotify("Contrasena Admin incorrecta")
+		print("Admin login: FAILED")
+	end
+end, { { name = "password", type = CommandArgumentType.String } }, "Activa permisos Admin (admin <password>)")
+
+ScriptHook.RegisterCommand("god", function(state)
+	RequireAdmin(function()
+		local plyId = GetLocalPlayerEntityId()
+		if plyId == GetInvalidEntityId() then return end
+		local arg = string.lower(state or "")
+		if arg ~= "on" and arg ~= "off" and arg ~= "1" and arg ~= "0" and arg ~= "true" and arg ~= "false" then
+			print("Uso: god <on/off>")
+			return
+		end
+		local on = (arg == "on" or arg == "1" or arg == "true")
+		local sw = Script().StateWatcher
+		sw:SetState("god", on)
+		sw:ApplyPlayerGod(plyId, on)
+		SafeNotify(on and "Modo Dios: ON" or "Modo Dios: OFF")
+	end)
+end, { { name = "on/off", type = CommandArgumentType.String } }, "[ADMIN] Activa/desactiva Modo Dios")
+
+ScriptHook.RegisterCommand("repair", function()
+	local plyId = GetLocalPlayerEntityId()
+	if plyId == GetInvalidEntityId() then return end
+	local veh = GetCurrentVehicleEntityId(plyId)
+	if veh == GetInvalidEntityId() then
+		SafeNotify("No estas dentro de un vehiculo")
+		return
+	end
+	pcall(ScriptHook.RepairVehicle, veh)
+	SafeNotify("Vehiculo reparado al 100%")
+end, {}, "Repara el vehiculo actual al 100%")
+
+ScriptHook.RegisterCommand("battery", function()
+	if type(LooterAddBattery) == "function" then
+		pcall(LooterAddBattery)
+		SafeNotify("BotNet recargada al 100%")
+	end
+end, {}, "Recarga la bateria BotNet al 100%")
+
+ScriptHook.RegisterCommand("clearpeds", function()
+	RequireAdmin(function()
+		local plyId = GetLocalPlayerEntityId()
+		if plyId == GetInvalidEntityId() then return end
+		if type(UnspawnAllPedestriansInRadius) == "function" then
+			local x = GetEntityPosition(plyId, 0)
+			local y = GetEntityPosition(plyId, 1)
+			local z = GetEntityPosition(plyId, 2)
+			pcall(UnspawnAllPedestriansInRadius, x, y, z, 80.0)
+			SafeNotify("Peatones cercanos eliminados")
+		end
+	end)
+end, {}, "[ADMIN] Limpia peatones cercanos (80m)")
+
+ScriptHook.RegisterCommand("wanted", function(levelStr)
+	RequireAdmin(function()
+		local plyId = GetLocalPlayerEntityId()
+		if plyId == GetInvalidEntityId() then return end
+		local lvl = tonumber(levelStr)
+		if not lvl then
+			print("Uso: wanted <0-5>")
+			return
+		end
+		if lvl < 0 then lvl = 0 end
+		if lvl > 5 then lvl = 5 end
+		local policeId = (Fractions and Fractions["Police"]) or 0
+		if lvl == 0 then
+			pcall(FelonyEndChaseOrSearch, plyId, policeId, 1)
+			pcall(ScriptHook.ClearHeatLevel, policeId)
+			SafeNotify("Nivel de busqueda: 0 (Limpio)")
+		else
+			pcall(ScriptHook.SetHeatLevel, policeId, lvl)
+			SafeNotify("Nivel de busqueda: " .. tostring(lvl))
+		end
+	end)
+end, { { name = "nivel", type = CommandArgumentType.String } }, "[ADMIN] Ajusta nivel de policia (0-5)")
 
 ScriptHook.RegisterCommand("save", function()
 	if type(SaveTheGame) == "function" then
 		pcall(SaveTheGame)
-		ScriptHook.ShowNotification("Partida guardada")
+		SafeNotify("Partida guardada")
 		print("Partida guardada correctamente.")
 	end
 end, {}, "Guarda la partida al instante")
@@ -14,16 +97,13 @@ ScriptHook.RegisterCommand("blackout", function()
 	local ok = false
 	if type(StartBlackoutV2) == "function" then ok = pcall(StartBlackoutV2) end
 	if not ok and type(StartBlackout) == "function" then ok = pcall(StartBlackout) end
-	ScriptHook.ShowNotification(ok and "BLACKOUT activado!" or "Blackout no disponible")
+	SafeNotify(ok and "BLACKOUT activado!" or "Blackout no disponible")
 end, {}, "Activa un apagon total en la ciudad")
 
 ScriptHook.RegisterCommand("clearpolice", function()
-	local plyId = GetLocalPlayerEntityId()
-	if plyId == GetInvalidEntityId() then return end
-	local policeId = (Fractions and Fractions["Police"]) or 0
-	pcall(FelonyEndChaseOrSearch, plyId, policeId, 1)
-	pcall(ScriptHook.ClearHeatLevel, policeId)
-	ScriptHook.ShowNotification("Policia eliminada")
+	local sw = Script().StateWatcher
+	if sw then sw:ClearPolice() end
+	SafeNotify("Policia eliminada")
 end, {}, "Quita la policia al instante")
 
 ScriptHook.RegisterCommand("ammo", function()
@@ -31,13 +111,13 @@ ScriptHook.RegisterCommand("ammo", function()
 	if type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
 	if type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
 	if type(ReloadWeaponPlayer) == "function" then pcall(ReloadWeaponPlayer) end
-	ScriptHook.ShowNotification("Municion, BotNet y granadas al 100%")
+	SafeNotify("Municion, BotNet y granadas al 100%")
 end, {}, "Rellena municion, bateria BotNet y explosivos")
 
 ScriptHook.RegisterCommand("tag", function()
 	if type(TagAllEnemies) == "function" then
 		pcall(TagAllEnemies)
-		ScriptHook.ShowNotification("Enemigos marcados")
+		SafeNotify("Enemigos marcados")
 	end
 end, {}, "Marca todos los enemigos cercanos")
 
@@ -69,7 +149,7 @@ ScriptHook.RegisterCommand("traffic", function()
 	if ScriptHook.ToggleWorldSpawner then
 		ScriptHook.ToggleWorldSpawner()
 		local st = ScriptHook.IsWorldSpawnerEnabled and ScriptHook.IsWorldSpawnerEnabled()
-		ScriptHook.ShowNotification(st and "Trafico y Peatones: ON" or "Ciudad Vacia: ON")
+		SafeNotify(st and "Trafico y Peatones: ON" or "Ciudad Vacia: ON")
 		print("World Spawner: " .. tostring(st))
 	end
 end, {}, "Activa o desactiva el trafico y peatones (ciudad vacia)")
@@ -78,7 +158,7 @@ ScriptHook.RegisterCommand("minimap", function(state)
 	local on = (string.lower(state or "on") == "on" or state == "1")
 	if type(SetMinimapVisibility) == "function" then
 		pcall(SetMinimapVisibility, on and 1 or 0)
-		ScriptHook.ShowNotification(on and "Minimapa: ON" or "Minimapa: OFF")
+		SafeNotify(on and "Minimapa: ON" or "Minimapa: OFF")
 	end
 end, { { name = "on/off", type = CommandArgumentType.String } }, "Muestra u oculta el minimapa (minimap on/off)")
 
@@ -86,10 +166,10 @@ ScriptHook.RegisterCommand("timelapse", function(state)
 	local on = (string.lower(state or "on") == "on" or state == "1")
 	if on and type(StartTimeLapse) == "function" then
 		pcall(StartTimeLapse)
-		ScriptHook.ShowNotification("Timelapse: ON")
+		SafeNotify("Timelapse: ON")
 	elseif (not on) and type(StopTimeLapse) == "function" then
 		pcall(StopTimeLapse)
-		ScriptHook.ShowNotification("Timelapse: OFF")
+		SafeNotify("Timelapse: OFF")
 	end
 end, { { name = "on/off", type = CommandArgumentType.String } }, "Activa o detiene el timelapse dia/noche (timelapse on/off)")
 
@@ -99,13 +179,13 @@ ScriptHook.RegisterCommand("outfit", function(query)
 	for _, entry in ipairs(DedSecOutfitPresets) do
 		local name, modelPath = unpack(entry)
 		if string.find(string.lower(name), q, 1, true) then
-			ScriptHook.SetLocalPlayerGraphicKitModel(modelPath)
-			ScriptHook.ShowNotification("Traje aplicado: " .. name)
+			pcall(ScriptHook.SetLocalPlayerGraphicKitModel, modelPath)
+			SafeNotify("Traje aplicado: " .. name)
 			print("Traje aplicado: " .. name)
 			return
 		end
 	end
-	print("No se encontro ningun pack con: " .. query)
+	print("No se encontro ningun pack con: " .. tostring(query))
 end, { { name = "nombre", type = CommandArgumentType.String } }, "Equipa un pack de ropa (ej: outfit policia, outfit aiden)")
 
 ScriptHook.RegisterCommand("status", function()
@@ -117,17 +197,17 @@ ScriptHook.RegisterCommand("status", function()
 		y = GetEntityPosition(plyId, 1)
 		z = GetEntityPosition(plyId, 2)
 	end
-	print("=== DEDSEC TRAINER PRO v5.1 STATUS ===")
-	print(string.format("God: %s | Ammo: %s | BotNet: %s | Grenades: %s",
+	print("=== DEDSEC TRAINER PRO v5.2.0 STATUS ===")
+	print(string.format("Admin: %s | God: %s | Ammo: %s | BotNet: %s",
+		tostring(IsAdmin()),
 		tostring(sw:GetState("god") == true),
 		tostring(sw:GetState("unlimitedAmmo") == true),
-		tostring(sw:GetState("infiniteBattery") == true),
-		tostring(sw:GetState("infiniteGrenades") == true)))
-	print(string.format("NeverWanted: %s | VehGod: %s | AutoRepair: %s | SpawnedVehs: %d",
+		tostring(sw:GetState("infiniteBattery") == true)))
+	print(string.format("Grenades: %s | NeverWanted: %s | VehGod: %s | AutoRep: %s",
+		tostring(sw:GetState("infiniteGrenades") == true),
 		tostring(sw:GetState("neverWanted") == true),
 		tostring(Script().VehicleGod == true),
-		tostring(sw:GetState("autoRepair") == true),
-		#(Script().Entities or {})))
-	print(string.format("Pos: (%.1f, %.1f, %.1f) | Hora: %02d:%02d",
-		x, y, z, GetTimeOfDayHour(), GetTimeOfDayMinute()))
-end, {}, "Muestra el estado completo de DedSec Trainer Pro en consola")
+		tostring(sw:GetState("autoRepair") == true)))
+	print(string.format("SpawnedVehs: %d | Pos: (%.1f, %.1f, %.1f) | Hora: %02d:%02d",
+		#(Script().Entities or {}), x, y, z, GetTimeOfDayHour(), GetTimeOfDayMinute()))
+end, {}, "Muestra estado del trainer y permisos Admin")

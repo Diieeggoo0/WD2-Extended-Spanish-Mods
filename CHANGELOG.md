@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [5.2.0] - 2026-12-23
+
+### Añadido
+- **Sistema de Permisos Admin de sesión:** contraseña por defecto `"dedsec"`, `IsAdmin()`, `SetAdmin()`, `TryAdminLogin()`, `RequireAdmin()` y `AdminOnlyButton()`.
+- **Utilidades compartidas (`menu/utils.lua`):** `SafeNotify` (máx. 42 chars), `AddBackButton`, `ToggleState`, `ApplyPreset`, `RequireAdmin` y `AdminOnlyButton`.
+- **Presets rápidos en `[1] Acciones Rápidas`:** `Stealth Mode` (libre), `[ADMIN] DedSec Mode` y `[ADMIN] Chaos Mode` (DedSec + Blackout + TagAll).
+- **Nuevos comandos `F1`:** `admin <password>`, `god <on/off>` (Admin), `repair`, `battery`, `clearpeds` (Admin), `wanted <0-5>` (Admin) y `status` actualizado con estado Admin.
+
+### Mejorado
+- **`StateWatcher.lua` optimizado:** throttle de `0.25s`, caché de `PlayerId` y `VehicleId`, detección de respawn, *dirty flags* y API pública (`SetState`, `GetState`, `GetAllStates`, `ToggleStateKey`).
+
 ## [5.1.0] - 2026-12-23
 
 ### Añadido

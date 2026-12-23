@@ -1,90 +1,201 @@
--- ============================================================================
--- StateWatcher v5.0 - Estados persistentes (God, Ammo, BotNet, VehGod, AutoRep)
--- ============================================================================
+-- StateWatcher v5.2.0 - Persistent states + Admin session permissions
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
-	LastVehId = nil,
-	TickCounter = 0
+	Dirty = {},
+	PlayerId = nil,
+	VehicleId = nil,
+	LastUpdateTime = 0,
+	ThrottleSeconds = 0.25,
+	FallbackTicks = 0,
+	AdminPassword = "dedsec",
+	IsAdminSession = false
 }
+
 Script().StateWatcher = StateWatcher
 StateWatcher._type = StateWatcher
 
+local function SafeGetTime()
+	if type(GetGameTime) == "function" then
+		local ok, t = pcall(GetGameTime)
+		if ok and type(t) == "number" then
+			return t
+		end
+	end
+	return nil
+end
+
 function StateWatcher:Init()
+	self.LastUpdateTime = SafeGetTime() or 0
 end
 
 function StateWatcher:Shutdown()
 end
 
-function StateWatcher:OnUpdate()
-	local curPlyId = GetLocalPlayerEntityId()
-	if curPlyId == GetInvalidEntityId() then return end
-
-	local respawned = (curPlyId ~= self.PlayerId)
-	self.PlayerId = curPlyId
-	self.TickCounter = self.TickCounter + 1
-
-	-- Reaplicar Modo Dios si el jugador reaparece o recarga
-	if self:GetState("god") and (respawned or (self.TickCounter % 60 == 0)) then
-		pcall(ActivateInvincibility, curPlyId)
-		pcall(SetPawnImmuneToDeath, curPlyId, 1)
-	end
-
-	-- Municion Infinita
-	if self:GetState("unlimitedAmmo") then
-		self:UnlimitedAmmo()
-	end
-
-	-- BotNet (Bateria) y Granadas Infinitas (cada ~30 frames para 0 impacto FPS)
-	if self.TickCounter % 30 == 0 then
-		if self:GetState("infiniteBattery") and type(LooterAddBattery) == "function" then
-			pcall(LooterAddBattery)
-		end
-		if self:GetState("infiniteGrenades") and type(LooterAddGrenades) == "function" then
-			pcall(LooterAddGrenades)
-		end
-		if self:GetState("neverWanted") then
-			local policeId = (Fractions and Fractions["Police"]) or 0
-			pcall(FelonyEndChaseOrSearch, curPlyId, policeId, 1)
-			pcall(ScriptHook.ClearHeatLevel, policeId)
-		end
-	end
-
-	-- Vehiculo Indestructible y Auto-Reparacion persistentes
-	local curVeh = GetCurrentVehicleEntityId(curPlyId)
-	if curVeh ~= GetInvalidEntityId() then
-		if Script().VehicleGod and (curVeh ~= self.LastVehId or self.TickCounter % 60 == 0) then
-			pcall(ActivateInvincibility, curVeh)
-		end
-		if self:GetState("autoRepair") and (self.TickCounter % 45 == 0) then
-			if type(GetVehicleHealthPercentage) == "function" then
-				local ok, hp = pcall(GetVehicleHealthPercentage, curVeh)
-				if ok and type(hp) == "number" and hp < 0.99 then
-					pcall(ScriptHook.RepairVehicle, curVeh)
-				end
-			else
-				pcall(ScriptHook.RepairVehicle, curVeh)
-			end
-		end
-	end
-	self.LastVehId = curVeh
+function StateWatcher:IsAdmin()
+	return self.IsAdminSession == true
 end
 
-function StateWatcher:OnDie()
+function StateWatcher:SetAdmin(enabled)
+	self.IsAdminSession = (enabled == true)
+end
+
+function StateWatcher:TryAdminLogin(password)
+	if type(password) == "string" and password == self.AdminPassword then
+		self.IsAdminSession = true
+		return true
+	end
+	return false
 end
 
 function StateWatcher:SetState(key, val)
-	self.State[key] = val
+	if self.State[key] ~= val then
+		self.State[key] = val
+		self.Dirty[key] = true
+	end
 end
 
 function StateWatcher:GetState(key)
 	return self.State[key]
 end
 
-function StateWatcher:UnlimitedAmmo()
-	local plyId = GetLocalPlayerEntityId()
-	if plyId == GetInvalidEntityId() then return end
-	for i = 0, 5, 1 do
-		ModifyBulletsInClip(plyId, i, 999, 9999)
+function StateWatcher:GetAllStates()
+	local copy = {}
+	for k, v in pairs(self.State) do
+		copy[k] = v
 	end
+	return copy
+end
+
+function StateWatcher:ToggleStateKey(key)
+	local nextVal = not (self.State[key] == true)
+	self:SetState(key, nextVal)
+	return nextVal
+end
+
+function StateWatcher:UnlimitedAmmo(plyId)
+	local target = plyId or self.PlayerId
+	if not target or target == GetInvalidEntityId() then return end
+	for i = 0, 5, 1 do
+		pcall(ModifyBulletsInClip, target, i, 999, 9999)
+	end
+end
+
+function StateWatcher:ClearPolice(plyId)
+	local target = plyId or self.PlayerId
+	if not target or target == GetInvalidEntityId() then return end
+	local policeId = (Fractions and Fractions["Police"]) or 0
+	pcall(FelonyEndChaseOrSearch, target, policeId, 1)
+	pcall(ScriptHook.ClearHeatLevel, policeId)
+end
+
+function StateWatcher:ApplyPlayerGod(plyId, enabled)
+	if not plyId or plyId == GetInvalidEntityId() then return end
+	if enabled then
+		pcall(ActivateInvincibility, plyId)
+		pcall(SetPawnImmuneToDeath, plyId, 1)
+	else
+		pcall(RemoveInvincibility, plyId)
+		pcall(SetPawnImmuneToDeath, plyId, 0)
+	end
+end
+
+function StateWatcher:OnUpdate()
+	local okPly, curPlyId = pcall(GetLocalPlayerEntityId)
+	if not okPly or not curPlyId or curPlyId == GetInvalidEntityId() then return end
+
+	local respawned = (self.PlayerId ~= nil and curPlyId ~= self.PlayerId)
+	self.PlayerId = curPlyId
+
+	if self.State["unlimitedAmmo"] == true then
+		self:UnlimitedAmmo(curPlyId)
+	end
+
+	local now = SafeGetTime()
+	local shouldRun = respawned or next(self.Dirty) ~= nil
+	if not shouldRun then
+		if now then
+			if (now - self.LastUpdateTime) >= self.ThrottleSeconds or now < self.LastUpdateTime then
+				self.LastUpdateTime = now
+				shouldRun = true
+			end
+		else
+			self.FallbackTicks = self.FallbackTicks + 1
+			if self.FallbackTicks >= 15 then
+				self.FallbackTicks = 0
+				shouldRun = true
+			end
+		end
+	elseif now then
+		self.LastUpdateTime = now
+	end
+
+	if not shouldRun then return end
+
+	if self.Dirty["god"] or respawned or self.State["god"] == true then
+		if self.State["god"] == true then
+			self:ApplyPlayerGod(curPlyId, true)
+		elseif self.Dirty["god"] then
+			self:ApplyPlayerGod(curPlyId, false)
+		end
+		self.Dirty["god"] = nil
+	end
+
+	if self.State["infiniteBattery"] == true and type(LooterAddBattery) == "function" then
+		pcall(LooterAddBattery)
+	end
+
+	if self.State["infiniteGrenades"] == true and type(LooterAddGrenades) == "function" then
+		pcall(LooterAddGrenades)
+	end
+
+	if self.State["neverWanted"] == true then
+		self:ClearPolice(curPlyId)
+	end
+
+	local okVeh, curVeh = pcall(GetCurrentVehicleEntityId, curPlyId)
+	if okVeh and curVeh and curVeh ~= GetInvalidEntityId() then
+		local vehChanged = (curVeh ~= self.VehicleId)
+		self.VehicleId = curVeh
+
+		if Script().VehicleGod == true and (vehChanged or self.Dirty["vehicleGod"]) then
+			pcall(ActivateInvincibility, curVeh)
+		elseif self.Dirty["vehicleGod"] and Script().VehicleGod ~= true then
+			pcall(RemoveInvincibility, curVeh)
+		end
+
+		if self.State["autoRepair"] == true then
+			if type(GetVehicleHealthPercentage) == "function" then
+				local okHp, hp = pcall(GetVehicleHealthPercentage, curVeh)
+				if okHp and type(hp) == "number" and hp < 0.99 then
+					pcall(ScriptHook.RepairVehicle, curVeh)
+				end
+			else
+				pcall(ScriptHook.RepairVehicle, curVeh)
+			end
+		end
+	else
+		self.VehicleId = nil
+	end
+
+	self.Dirty = {}
+end
+
+function StateWatcher:OnDie()
+end
+
+function IsAdmin()
+	local sw = Script().StateWatcher
+	return sw ~= nil and sw:IsAdmin()
+end
+
+function SetAdmin(enabled)
+	local sw = Script().StateWatcher
+	if sw then sw:SetAdmin(enabled) end
+end
+
+function TryAdminLogin(password)
+	local sw = Script().StateWatcher
+	if not sw then return false end
+	return sw:TryAdminLogin(password)
 end

@@ -1,4 +1,4 @@
-# Guía de Uso — DedSec Trainer Pro v5.1
+# Guía de Uso — DedSec Trainer Pro v5.2
 
 Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
 
@@ -82,6 +82,12 @@ Pulsa `F1` dentro del juego para escribir comandos directamente:
 - `tag` — Marca a todos los enemigos cercanos a través de paredes.
 - `tpme` — Teletransporta al punto exacto donde apuntas con la mira.
 - `outfit <nombre>` — Equipa un pack de ropa en 1 segundo (ej: `outfit policia`, `outfit aiden`, `outfit neon`).
+- `admin <password>` — Activa permisos Admin en la sesión actual (por defecto: `admin dedsec`).
+- `god <on/off>` — *(Admin)* Activa o desactiva Modo Dios persistente.
+- `repair` — Repara tu vehículo actual al 100 %.
+- `battery` — Recarga la batería BotNet al 100 %.
+- `clearpeds` — *(Admin)* Elimina peatones cercanos en un radio de 80 m.
+- `wanted <0-5>` — *(Admin)* Ajusta el nivel de persecución policial (`0` limpia la búsqueda).
 - `boom` — Explota el vehículo al que apuntas con la mira.
 - `enter` — Te sube a distancia al vehículo al que apuntas con la mira.
 - `cleanvehs` — Elimina todos los vehículos spawneados por el trainer (+FPS).

@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v5.1
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v5.2
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.1** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.2** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -39,17 +39,17 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.1** en 
      - `[2]` **Modo Solitario: WATCH_DOGS 2 Extended (Español) + DedSec Trainer Pro (`F4`)**.
      - `[3]` **Modo Solitario: Mod Extra (`data_win64\mods\extra_mod`) + DedSec Trainer Pro (`F4`)**.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
-3. **DedSec Trainer Pro v5.1 (`trainer/`)**
+3. **DedSec Trainer Pro v5.2 (`trainer/`)**
    - Menú nativo (`UI.SimpleMenu` en `F4`), sin caída de FPS, sin textos corruptos y 100 % en español.
    - **Compatible con teclados 60 %:** cada submenú incluye `<< Volver` en la primera fila para navegar solo con `Flechas` + `Enter`.
 
 ---
 
-## Las 10 categorías de DedSec Trainer Pro v5.1
+## Las 10 categorías de DedSec Trainer Pro v5.2
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
-| 1 | **[1] Acciones Rápidas** | Modo Dios persistente, Munición, **BotNet (Batería) Infinita**, **Explosivos Infinitos**, Volar (Noclip), **Nunca Buscado**, Quitar Policía, **Guardar Partida Ahora**, Dinero y Seguidores. |
+| 1 | **[1] Acciones Rápidas** | **Presets** (*Stealth*, `[ADMIN]` *DedSec Mode* y *Chaos Mode*), Modo Dios persistente, Munición/BotNet/Granadas infinitas, Noclip, Nunca Buscado, Quitar Policía, Guardar Partida, Dinero y Seguidores. |
 | 2 | **[2] Poderes DedSec** | **Mira Explosiva / Subir o Reparar coche al que apuntas**, Apagón Total (*Blackout*), Glitch Eléctrico Global, Marcar Todos los Enemigos, Recargar equipo, Desvanecer escuadrones y Limpiar peatones. |
 | 3 | **[3] Desbloqueos y Progreso** | 84 vehículos + **Barcos (Yacht Club)** + Garajes Raros, Skill Tree + **Mejoras de Hackeo**, Subir Nivel (+10/11 RP), pinturas, skins de armas/RC, ropa de tiendas/DLC/recompensas y emotes. |
 | 4 | **[4] Misiones y Juego** | **Guardar Partida Ahora**, Completar misión actual (`SucceedMission_v2`), completar carreras, forzar interacción, cargar último checkpoint, abortar misión y Game Over. |
