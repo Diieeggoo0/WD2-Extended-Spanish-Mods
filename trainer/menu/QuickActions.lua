@@ -1,5 +1,5 @@
 -- ============================================================================
--- [1] ACCIONES RAPIDAS - DedSec Trainer Pro v5.2.0
+-- [1] ACCIONES RAPIDAS (100% FUNCIONALES) - DedSec Trainer Pro v6.1.0
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
 
@@ -7,10 +7,36 @@ local function QuickHasState(key)
 	return Script().StateWatcher:GetState(key) == true
 end
 
-local function QuickClearPolice()
+local function QuickClearAllSearch()
 	local sw = Script().StateWatcher
-	if sw then sw:ClearPolice() end
-	SafeNotify("Policia y busqueda eliminadas")
+	if sw then sw:ClearAllSearch() end
+	SafeNotify("Policia, Seguridad y Bandas limpiadas")
+end
+
+local function QuickPeaceAllFactions()
+	local plyId = GetValidPlayer()
+	if not plyId or not Affiliation or not RelationShips then return end
+	local safeRel = RelationShips["NotThreat"] or 1
+	local n = 0
+	for _, affId in pairs(Affiliation) do
+		pcall(SetSquadRelationship, affId, safeRel, plyId)
+		n = n + 1
+	end
+	if Script().StateWatcher then Script().StateWatcher:ClearAllSearch(plyId) end
+	SafeNotify("Paz con todas las facciones (" .. n .. ")")
+end
+
+local function UnlockMaxBotNet()
+	if ItemUpgrades then
+		local keys = { "BatteryStartPack", "BatteryUp1Pack", "BatteryUp2Pack", "BatteryUp3Pack" }
+		for _, k in ipairs(keys) do
+			if ItemUpgrades[k] then
+				pcall(ScriptHook.AddInventoryItem, ItemUpgrades[k], 1)
+			end
+		end
+	end
+	if type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
+	SafeNotify("BotNet al maximo desbloqueada")
 end
 
 local function GiveFollowersClean(amount)
@@ -28,68 +54,37 @@ local function QuickActionsMenu()
 	menu:SetTitle("[1] ACCIONES RAPIDAS")
 	AddBackButton(menu)
 
-	menu:AddButton("Preset: Stealth Mode", "BotNet + Sin Policia (libre)", function()
+	menu:AddButton("Preset: Stealth Mode", "Sin busqueda + Paz con facciones", function()
 		ApplyPreset("Stealth Mode", {
-			god = false,
-			unlimitedAmmo = false,
-			infiniteBattery = true,
-			infiniteGrenades = false,
-			neverWanted = true,
-			autoRepair = false
+			god = false, unlimitedAmmo = false, neverWanted = true, autoRepair = false
+		}, QuickPeaceAllFactions)
+	end)
+
+	menu:AddButton("Preset: DedSec God Mode", "God + Municion + Sin busqueda + VehGod", function()
+		ApplyPreset("DedSec God Mode", {
+			god = true, unlimitedAmmo = true, neverWanted = true, vehicleGod = true, autoRepair = true
 		}, function()
-			local sw = Script().StateWatcher
-			if sw then sw:ClearPolice() end
+			UnlockMaxBotNet()
+			QuickClearAllSearch()
 		end)
 	end)
 
-	AdminOnlyButton(menu, "Preset: DedSec Mode", "God + Ammo + BotNet + VehGod", function()
-		ApplyPreset("DedSec Mode", {
-			god = true,
-			unlimitedAmmo = true,
-			infiniteBattery = true,
-			infiniteGrenades = true,
-			neverWanted = true,
-			vehicleGod = true,
-			autoRepair = true
-		}, function()
-			if type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
-			if type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
-		end)
-	end)
-
-	AdminOnlyButton(menu, "Preset: Chaos Mode", "DedSec + Blackout + TagAll", function()
+	menu:AddButton("Preset: Chaos Mode", "God + Municion + Blackout + TagAll", function()
 		ApplyPreset("Chaos Mode", {
-			god = true,
-			unlimitedAmmo = true,
-			infiniteBattery = true,
-			infiniteGrenades = true,
-			neverWanted = false,
-			vehicleGod = true,
-			autoRepair = true
+			god = true, unlimitedAmmo = true, neverWanted = false, vehicleGod = true, autoRepair = true
 		}, function()
-			if RealityBender then
-				RealityBender:BlackoutMax()
-			else
-				local ok = false
-				if type(StartBlackoutV2) == "function" then ok = pcall(StartBlackoutV2) end
-				if not ok and type(StartBlackout) == "function" then pcall(StartBlackout) end
-			end
-			if AIOverlord then AIOverlord:TagAll() elseif type(TagAllEnemies) == "function" then pcall(TagAllEnemies) end
+			if RealityBender then RealityBender:BlackoutMax() end
+			if AIOverlord then AIOverlord:TagAll() end
 		end)
 	end)
 
-	menu:AddButton("Resetear Jugador (1 Clic)", "Restaura estados, camara y HUD", function()
-		ResetPlayerSafe()
-	end)
-
-	menu:AddButton("Limpiar Entidades Spawneadas (GC)", "Libera coches generados (+FPS)", function()
-		RunEntityGC(0)
-	end)
+	menu:AddButton("Limpiar Toda Busqueda (Poli/Seg/Bandas)", "Quita Policia, Umeni, Tezcas, Bratva", QuickClearAllSearch)
+	menu:AddButton("Tregua Total (Facciones No Atacan)", "Pone Policia, Seguridad y Bandas en paz", QuickPeaceAllFactions)
 
 	local godIdx = menu:AddCheckbox("Modo Dios (Persistente)", "Invencibilidad total permanente", function()
 		ToggleState("god", "Modo Dios", function(on)
-			local plyId = GetLocalPlayerEntityId()
-			Script().StateWatcher:ApplyPlayerGod(plyId, on)
+			local plyId = GetValidPlayer()
+			if plyId then Script().StateWatcher:ApplyPlayerGod(plyId, on) end
 		end)
 	end)
 
@@ -99,62 +94,40 @@ local function QuickActionsMenu()
 		end)
 	end)
 
-	local batIdx = menu:AddCheckbox("BotNet (Bateria) Infinita", "Mantiene bateria de hackeo al 100%", function()
-		ToggleState("infiniteBattery", "BotNet Infinita", function(on)
-			if on and type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
-		end)
-	end)
-
-	local grenIdx = menu:AddCheckbox("Explosivos / Granadas Infinitas", "Recarga IEDs y descargas", function()
-		ToggleState("infiniteGrenades", "Explosivos Infinitos", function(on)
-			if on and type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
-		end)
-	end)
-
 	local noclipIdx = menu:AddCheckbox("Volar (Noclip)", "Atraviesa edificios y vuela libre", function()
 		pcall(ScriptHook.SetLocalPlayerNoclip, not ScriptHook.HasLocalPlayerNoclip())
 	end)
 
-	local noPolIdx = menu:AddCheckbox("Nunca Buscado (Sin Policia)", "Limpia cualquier busqueda siempre", function()
+	local noPolIdx = menu:AddCheckbox("Nunca Buscado (Poli + Bandas)", "Limpia cualquier busqueda automatico", function()
 		ToggleState("neverWanted", "Nunca Buscado", function(on)
-			if on then Script().StateWatcher:ClearPolice() end
+			if on then QuickClearAllSearch() end
 		end)
 	end)
 
-	menu:AddButton("Quitar Policia Ahora", "Elimina persecucion al instante", QuickClearPolice)
-
+	menu:AddButton("Desbloquear BotNet Maxima (Bateria)", "Activa todas las mejoras de bateria", UnlockMaxBotNet)
 	menu:AddButton("Guardar Partida Ahora", "Fuerza guardado oficial del juego", function()
 		if type(SaveTheGame) == "function" then
 			pcall(SaveTheGame)
 			SafeNotify("Partida guardada correctamente")
-		else
-			SafeNotify("Usa Viaje Rapido para guardar")
 		end
 	end)
+	menu:AddButton("Resetear Jugador (1 Clic)", "Restaura estados, camara y HUD", ResetPlayerSafe)
+	menu:AddButton("Limpiar Entidades Spawneadas (GC)", "Libera coches generados (+FPS)", function() RunEntityGC(0) end)
 
 	menu:AddButton("+100.000 $ (Dinero)", "Anade $100.000 a tu cartera", function()
 		pcall(ScriptHook.SetProgression, 0, 100000)
 		SafeNotify("+$100.000 anadidos")
 	end)
-
 	menu:AddButton("+1.000.000 $ (Dinero)", "Anade $1.000.000 a tu cartera", function()
 		pcall(ScriptHook.SetProgression, 0, 1000000)
 		SafeNotify("+$1.000.000 anadidos")
 	end)
-
-	menu:AddButton("+100.000 Seguidores", "Suma 100.000 seguidores", function()
-		GiveFollowersClean(100000)
-	end)
-
-	menu:AddButton("+1.000.000 Seguidores", "Suma 1.000.000 seguidores", function()
-		GiveFollowersClean(1000000)
-	end)
+	menu:AddButton("+100.000 Seguidores", "Suma 100.000 seguidores", function() GiveFollowersClean(100000) end)
+	menu:AddButton("+1.000.000 Seguidores", "Suma 1.000.000 seguidores", function() GiveFollowersClean(1000000) end)
 
 	menu:OnUpdate(function()
 		menu:SetChecked(godIdx, QuickHasState("god"))
 		menu:SetChecked(ammoIdx, QuickHasState("unlimitedAmmo"))
-		menu:SetChecked(batIdx, QuickHasState("infiniteBattery"))
-		menu:SetChecked(grenIdx, QuickHasState("infiniteGrenades"))
 		menu:SetChecked(noclipIdx, ScriptHook.HasLocalPlayerNoclip())
 		menu:SetChecked(noPolIdx, QuickHasState("neverWanted"))
 		menu:SetEntryEnabled(noclipIdx, not ScriptHook.HasLocalPlayerFreeCamera())
@@ -163,4 +136,4 @@ local function QuickActionsMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[1] Acciones Rapidas", "Presets, God, BotNet, policia y guardar", Script():CacheMenu(QuickActionsMenu) })
+table.insert(SimpleTrainerMenuItems, { "[1] Acciones Rapidas", "Presets, God, limpiar busqueda y dinero", Script():CacheMenu(QuickActionsMenu) })

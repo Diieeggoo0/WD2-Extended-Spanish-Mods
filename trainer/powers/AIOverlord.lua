@@ -15,11 +15,10 @@ end
 function AIOverlord:ClearHeatTotal()
 	local plyId = GetValidPlayer()
 	if not plyId then return end
-	local policeId = (Fractions and Fractions["Police"]) or 0
-	pcall(FelonyEndChaseOrSearch, plyId, policeId, 1)
-	pcall(ScriptHook.ClearHeatLevel, policeId)
-	pcall(FelonyForceVanishAll)
-	SafeNotify("Heat policial borrado al 100%")
+	if Script().StateWatcher then
+		Script().StateWatcher:ClearAllSearch(plyId)
+	end
+	SafeNotify("Policia, Seguridad y Bandas limpias")
 end
 
 function AIOverlord:CommandNearbyEnemies(mode)

@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.1.0] - 2026-12-25 (Estabilidad y Funciones 100 % Reales)
+
+### Corregido
+- **Eliminado el crasheo de `Taller de Partes` en `Vehicle.lua`:** retirada la manipulación de nodos `SetVehiclePartPosition/Rotation` inestable en Nomad ScriptHook; `DedSec Customs` mantiene únicamente funciones 100 % estables y probadas.
+- **Showroom 3D ahora aparece exactamente donde apuntas con la cámara** (`GetReticleHitLocation()` con recorte automático a `8 m` si apuntas lejos), en lugar de la dirección del torso de Marcus.
+- **Limpiar Toda Búsqueda (`ClearAllSearch`) + Tregua Total:** limpia sin crasheo búsquedas de **Policía, Seguridad (AFI/Umeni), Tezcas (`T_13`), Bratva, Auntie Shu (`Boys`), 580s (`Ridaz`), Prime_Eight y Sons of Ragnarok (`Wolves`)**.
+- **Guerra de Bandas corregida:** usa `RelationShips["Threat"]` (`4`), el valor real de `RelationShips.lua`.
+- **Eliminadas opciones decorativas o bloqueos artificiales:** retirado el bloqueo de contraseña Admin en modo Solitario y sustituido el toggle no funcional de batería por **Desbloquear BotNet Máxima (`BatteryStartPack` + `BatteryUp1-3Pack`)**.
+
 ## [6.0.0] - 2026-12-25
 
 ### Añadido

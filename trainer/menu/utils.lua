@@ -1,4 +1,4 @@
--- menu/utils.lua - Shared UI, Admin, State, GC and Reset helpers (v5.5.0 EXP)
+-- menu/utils.lua - Shared UI, State, Preset, GC and Reset helpers (v6.1.0)
 
 function SafeNotify(msg)
 	local text = tostring(msg or "")
@@ -21,26 +21,6 @@ function GetValidPlayer()
 		return nil
 	end
 	return plyId
-end
-
-function RequireAdmin(callback, denyMsg)
-	if IsAdmin() then
-		if type(callback) == "function" then return callback() end
-		return true
-	end
-	SafeNotify(denyMsg or "Admin requerido: F1 -> admin <pass>")
-	return false
-end
-
-function AdminOnlyButton(menu, title, hint, callback)
-	local safeHint = tostring(hint or "Requiere permiso Admin")
-	if #safeHint > 42 then safeHint = string.sub(safeHint, 1, 39) .. "..." end
-	return menu:AddButton("[ADMIN] " .. title, safeHint, function(...)
-		local args = { ... }
-		RequireAdmin(function()
-			if type(callback) == "function" then callback(unpack(args)) end
-		end)
-	end)
 end
 
 function ToggleState(key, label, onApply)
@@ -88,12 +68,10 @@ function ResetPlayerSafe()
 	if sw then
 		sw:SetState("god", false)
 		sw:SetState("unlimitedAmmo", false)
-		sw:SetState("infiniteBattery", false)
-		sw:SetState("infiniteGrenades", false)
 		sw:SetState("neverWanted", false)
 		sw:SetState("autoRepair", false)
 		sw:ApplyPlayerGod(plyId, false)
-		sw:ClearPolice(plyId)
+		sw:ClearAllSearch(plyId)
 	end
 
 	Script().VehicleGod = false

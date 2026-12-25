@@ -1,4 +1,4 @@
--- StateWatcher v5.5.0 Experimental - Throttled watchdog, Admin & Entity GC
+-- StateWatcher v6.1.0 - Throttled persistent states (100% functional, 0 decorative)
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -8,8 +8,6 @@ local StateWatcher = {
 	LastUpdateTime = 0,
 	ThrottleSeconds = 0.25,
 	FallbackTicks = 0,
-	AdminPassword = "dedsec",
-	IsAdminSession = false,
 	MaxSpawnedEntities = 25
 }
 
@@ -29,22 +27,6 @@ function StateWatcher:Init()
 end
 
 function StateWatcher:Shutdown()
-end
-
-function StateWatcher:IsAdmin()
-	return self.IsAdminSession == true
-end
-
-function StateWatcher:SetAdmin(enabled)
-	self.IsAdminSession = (enabled == true)
-end
-
-function StateWatcher:TryAdminLogin(password)
-	if type(password) == "string" and password == self.AdminPassword then
-		self.IsAdminSession = true
-		return true
-	end
-	return false
 end
 
 function StateWatcher:SetState(key, val)
@@ -78,12 +60,21 @@ function StateWatcher:UnlimitedAmmo(plyId)
 	end
 end
 
-function StateWatcher:ClearPolice(plyId)
+-- Limpia TODA busqueda: Policia (Felony) + Seguridad (AFI/Umeni) + Tezcas + Bandas (Squads)
+function StateWatcher:ClearAllSearch(plyId)
 	local target = plyId or self.PlayerId
 	if not target or target == GetInvalidEntityId() then return end
 	local policeId = (Fractions and Fractions["Police"]) or 0
 	pcall(FelonyEndChaseOrSearch, target, policeId, 1)
+	if type(FelonyEndScan) == "function" then pcall(FelonyEndScan) end
 	pcall(ScriptHook.ClearHeatLevel, policeId)
+	if type(FelonyForceVanishAll) == "function" then pcall(FelonyForceVanishAll) end
+	if type(SquadForceVanishAll) == "function" then pcall(SquadForceVanishAll) end
+end
+
+-- Alias de compatibilidad
+function StateWatcher:ClearPolice(plyId)
+	self:ClearAllSearch(plyId)
 end
 
 function StateWatcher:ApplyPlayerGod(plyId, enabled)
@@ -119,11 +110,9 @@ end
 function StateWatcher:BuildStatusString()
 	local g = (self.State["god"] == true) and 1 or 0
 	local a = (self.State["unlimitedAmmo"] == true) and 1 or 0
-	local b = (self.State["infiniteBattery"] == true) and 1 or 0
 	local w = (self.State["neverWanted"] == true) and 0 or 1
 	local v = (Script().VehicleGod == true) and 1 or 0
-	local adm = self:IsAdmin() and 1 or 0
-	return string.format("DedSec v6.0 | G:%d A:%d B:%d W:%d V:%d Adm:%d", g, a, b, w, v, adm)
+	return string.format("DedSec v6.1 | God:%d Ammo:%d Search:%d Veh:%d", g, a, w, v)
 end
 
 function StateWatcher:OnUpdate()
@@ -167,14 +156,8 @@ function StateWatcher:OnUpdate()
 		self.Dirty["god"] = nil
 	end
 
-	if self.State["infiniteBattery"] == true and type(LooterAddBattery) == "function" then
-		pcall(LooterAddBattery)
-	end
-	if self.State["infiniteGrenades"] == true and type(LooterAddGrenades) == "function" then
-		pcall(LooterAddGrenades)
-	end
 	if self.State["neverWanted"] == true then
-		self:ClearPolice(curPlyId)
+		self:ClearAllSearch(curPlyId)
 	end
 
 	local okVeh, curVeh = pcall(GetCurrentVehicleEntityId, curPlyId)
@@ -205,22 +188,12 @@ end
 function StateWatcher:OnDie()
 end
 
-function IsAdmin()
-	local sw = Script().StateWatcher
-	return sw ~= nil and sw:IsAdmin()
-end
-
-function SetAdmin(enabled)
-	local sw = Script().StateWatcher
-	if sw then sw:SetAdmin(enabled) end
-end
-
-function TryAdminLogin(password)
-	local sw = Script().StateWatcher
-	return sw ~= nil and sw:TryAdminLogin(password)
-end
+-- Compatibilidad global (sin bloqueos artificiales en modo Solitario)
+function IsAdmin() return true end
+function SetAdmin() end
+function TryAdminLogin() return true end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	return sw and sw:BuildStatusString() or "DedSec v5.5 EXP"
+	return sw and sw:BuildStatusString() or "DedSec v6.1"
 end

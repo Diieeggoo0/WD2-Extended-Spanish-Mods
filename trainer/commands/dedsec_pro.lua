@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.0.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.1.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function(password)
@@ -13,21 +13,19 @@ ScriptHook.RegisterCommand("admin", function(password)
 end, { { name = "password", type = CommandArgumentType.String } }, "Activa permisos Admin (admin <password>)")
 
 ScriptHook.RegisterCommand("god", function(state)
-	RequireAdmin(function()
-		local plyId = GetLocalPlayerEntityId()
-		if plyId == GetInvalidEntityId() then return end
-		local arg = string.lower(state or "")
-		if arg ~= "on" and arg ~= "off" and arg ~= "1" and arg ~= "0" and arg ~= "true" and arg ~= "false" then
-			print("Uso: god <on/off>")
-			return
-		end
-		local on = (arg == "on" or arg == "1" or arg == "true")
-		local sw = Script().StateWatcher
-		sw:SetState("god", on)
-		sw:ApplyPlayerGod(plyId, on)
-		SafeNotify(on and "Modo Dios: ON" or "Modo Dios: OFF")
-	end)
-end, { { name = "on/off", type = CommandArgumentType.String } }, "[ADMIN] Activa/desactiva Modo Dios")
+	local plyId = GetValidPlayer()
+	if not plyId then return end
+	local arg = string.lower(state or "")
+	if arg ~= "on" and arg ~= "off" and arg ~= "1" and arg ~= "0" and arg ~= "true" and arg ~= "false" then
+		print("Uso: god <on/off>")
+		return
+	end
+	local on = (arg == "on" or arg == "1" or arg == "true")
+	local sw = Script().StateWatcher
+	sw:SetState("god", on)
+	sw:ApplyPlayerGod(plyId, on)
+	SafeNotify(on and "Modo Dios: ON" or "Modo Dios: OFF")
+end, { { name = "on/off", type = CommandArgumentType.String } }, "Activa/desactiva Modo Dios persistente")
 
 ScriptHook.RegisterCommand("repair", function()
 	local plyId = GetLocalPlayerEntityId()
@@ -49,41 +47,36 @@ ScriptHook.RegisterCommand("battery", function()
 end, {}, "Recarga la bateria BotNet al 100%")
 
 ScriptHook.RegisterCommand("clearpeds", function()
-	RequireAdmin(function()
-		local plyId = GetLocalPlayerEntityId()
-		if plyId == GetInvalidEntityId() then return end
-		if type(UnspawnAllPedestriansInRadius) == "function" then
-			local x = GetEntityPosition(plyId, 0)
-			local y = GetEntityPosition(plyId, 1)
-			local z = GetEntityPosition(plyId, 2)
-			pcall(UnspawnAllPedestriansInRadius, x, y, z, 80.0)
-			SafeNotify("Peatones cercanos eliminados")
-		end
-	end)
-end, {}, "[ADMIN] Limpia peatones cercanos (80m)")
+	local plyId = GetValidPlayer()
+	if not plyId then return end
+	if type(UnspawnAllPedestriansInRadius) == "function" then
+		local _, x = pcall(GetEntityPosition, plyId, 0)
+		local _, y = pcall(GetEntityPosition, plyId, 1)
+		local _, z = pcall(GetEntityPosition, plyId, 2)
+		pcall(UnspawnAllPedestriansInRadius, x, y, z, 80.0)
+		SafeNotify("Peatones cercanos eliminados")
+	end
+end, {}, "Limpia peatones cercanos (80m)")
 
 ScriptHook.RegisterCommand("wanted", function(levelStr)
-	RequireAdmin(function()
-		local plyId = GetLocalPlayerEntityId()
-		if plyId == GetInvalidEntityId() then return end
-		local lvl = tonumber(levelStr)
-		if not lvl then
-			print("Uso: wanted <0-5>")
-			return
-		end
-		if lvl < 0 then lvl = 0 end
-		if lvl > 5 then lvl = 5 end
-		local policeId = (Fractions and Fractions["Police"]) or 0
-		if lvl == 0 then
-			pcall(FelonyEndChaseOrSearch, plyId, policeId, 1)
-			pcall(ScriptHook.ClearHeatLevel, policeId)
-			SafeNotify("Nivel de busqueda: 0 (Limpio)")
-		else
-			pcall(ScriptHook.SetHeatLevel, policeId, lvl)
-			SafeNotify("Nivel de busqueda: " .. tostring(lvl))
-		end
-	end)
-end, { { name = "nivel", type = CommandArgumentType.String } }, "[ADMIN] Ajusta nivel de policia (0-5)")
+	local plyId = GetValidPlayer()
+	if not plyId then return end
+	local lvl = tonumber(levelStr)
+	if not lvl then
+		print("Uso: wanted <0-5>")
+		return
+	end
+	if lvl < 0 then lvl = 0 end
+	if lvl > 5 then lvl = 5 end
+	local policeId = (Fractions and Fractions["Police"]) or 0
+	if lvl == 0 then
+		Script().StateWatcher:ClearAllSearch(plyId)
+		SafeNotify("Busqueda limpia (Poli/Seg/Bandas)")
+	else
+		pcall(ScriptHook.SetHeatLevel, policeId, lvl)
+		SafeNotify("Nivel de busqueda: " .. tostring(lvl))
+	end
+end, { { name = "nivel", type = CommandArgumentType.String } }, "Ajusta nivel de policia (0 limpia toda busqueda)")
 
 ScriptHook.RegisterCommand("save", function()
 	if type(SaveTheGame) == "function" then
@@ -245,15 +238,13 @@ ScriptHook.RegisterCommand("clearheat", function()
 end, {}, "Elimina nivel de busqueda y perseguidores")
 
 ScriptHook.RegisterCommand("realgod", function()
-	RequireAdmin(function()
-		local plyId = GetValidPlayer()
-		if not plyId then return end
-		local sw = Script().StateWatcher
-		sw:SetState("god", true)
-		sw:ApplyPlayerGod(plyId, true)
-		SafeNotify("Real God Tier: ACTIVADO")
-	end)
-end, {}, "[ADMIN] Activa invencibilidad real persistente")
+	local plyId = GetValidPlayer()
+	if not plyId then return end
+	local sw = Script().StateWatcher
+	sw:SetState("god", true)
+	sw:ApplyPlayerGod(plyId, true)
+	SafeNotify("Real God Tier: ACTIVADO")
+end, {}, "Activa invencibilidad real persistente")
 
 ScriptHook.RegisterCommand("ungod", function()
 	local plyId = GetValidPlayer()
