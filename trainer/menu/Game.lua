@@ -1,5 +1,5 @@
 -- ============================================================================
--- [4] MISIONES Y JUEGO (ASISTENTE INFALIBLE) - DedSec Trainer Pro v6.0.0
+-- [4] MISIONES Y JUEGO (ASISTENTE REAL) - DedSec Trainer Pro v6.5.1
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
 
@@ -18,7 +18,7 @@ function DedSecClearMissionEnemies()
 	end
 	pcall(SquadForceVanishAll)
 	pcall(FelonyForceVanishAll)
-	if Script().StateWatcher then Script().StateWatcher:ClearPolice(plyId) end
+	if Script().StateWatcher then Script().StateWatcher:ClearAllSearch(plyId) end
 	SafeNotify(string.format("Zona limpia (%d enemigos neutralizados)", count))
 end
 
@@ -36,34 +36,32 @@ local function OpenOrHackTarget()
 	SafeNotify("Puerta / Terminal hackeada")
 end
 
-local function CompleteMissionCall()
-	-- Secuencia completa: interaccion + objetivo + exito de mision + guardado
-	if type(ForceCompleteInteraction) == "function" then pcall(ForceCompleteInteraction) end
-	if type(ScriptUIObjectiveSuccess) == "function" then pcall(ScriptUIObjectiveSuccess) end
-	local ok = false
-	if type(SucceedMission_v2) == "function" then
-		ok = pcall(SucceedMission_v2, 1)
-	end
-	if not ok and type(SucceedMission) == "function" then
-		ok = pcall(SucceedMission, 1)
-	end
-	if ok then
-		pcall(ScriptUIMissionSuccess_v2)
-		pcall(MissionEnded)
-		if type(SaveTheGame) == "function" then pcall(SaveTheGame) end
-		SafeNotify("Mision completada y guardada")
-	else
-		SafeNotify("Usa Asistente de Mision para fases")
-	end
+local function EasyRaceMode()
+	ApplyPreset("Carrera Facil", {
+		god = true, neverWanted = true, vehicleGod = true, autoRepair = true
+	}, function()
+		if Script().StateWatcher then Script().StateWatcher:ClearAllSearch() end
+		if type(ScriptHook.IsWorldSpawnerEnabled) == "function" and type(ScriptHook.ToggleWorldSpawner) == "function" then
+			local ok, on = pcall(ScriptHook.IsWorldSpawnerEnabled)
+			if ok and on then pcall(ScriptHook.ToggleWorldSpawner) end
+		end
+		if type(UnspawnAllPedestriansInRadius) == "function" then
+			local p = GetValidPlayer()
+			if p then pcall(UnspawnAllPedestriansInRadius, p, 250.0) end
+		end
+		if type(DedSecCleanSpawnedVehicles) == "function" then
+			pcall(DedSecCleanSpawnedVehicles)
+		end
+	end)
+	SafeNotify("Carrera Facil: Sin trafico + Veh God")
 end
 
-local function CompleteAllRacesCall()
-	pcall(CompletedOneBoatRace)
-	pcall(CompletedOneDroneRace)
-	pcall(CompletedOneEKartRace)
-	pcall(CompletedOneMotocrossRace)
-	pcall(CompletedOneTimeTrialRace)
-	SafeNotify("Carreras marcadas como completadas")
+local function RestoreTrafficMode()
+	if type(ScriptHook.IsWorldSpawnerEnabled) == "function" and type(ScriptHook.ToggleWorldSpawner) == "function" then
+		local ok, on = pcall(ScriptHook.IsWorldSpawnerEnabled)
+		if ok and not on then pcall(ScriptHook.ToggleWorldSpawner) end
+	end
+	SafeNotify("Trafico y peatones restaurados")
 end
 
 local function GameMenu()
@@ -71,24 +69,24 @@ local function GameMenu()
 	menu:SetTitle("[4] MISIONES Y JUEGO")
 	AddBackButton(menu)
 
-	menu:AddButton("Modo Pasar Mision Rapido (1 Clic)", "God + BotNet + Sin Policia", function()
+	menu:AddButton("Modo Pasar Mision Rapido (1 Clic)", "God + BotNet + Municion + Sin Policia", function()
 		ApplyPreset("Mision Rapida", {
 			god = true, unlimitedAmmo = true, infiniteBattery = true,
 			infiniteGrenades = true, neverWanted = true, autoRepair = true
 		}, function()
-			if Script().StateWatcher then Script().StateWatcher:ClearPolice() end
+			if Script().StateWatcher then Script().StateWatcher:ClearAllSearch() end
 		end)
 	end)
-	menu:AddButton("Limpiar Zona de Mision (Enemigos)", "Neutraliza enemigos para coger rehen", DedSecClearMissionEnemies)
+	menu:AddButton("Limpiar Zona de Mision (Enemigos)", "Neutraliza enemigos para coger objetivo", DedSecClearMissionEnemies)
 	menu:AddButton("Hackear / Abrir Puerta en Mira", "Abre puertas y terminales cerradas", OpenOrHackTarget)
-	menu:AddButton("Completar Mision Actual (Forzar)", "Finaliza mision directa y guarda", CompleteMissionCall)
 	menu:AddButton("Completar Interaccion Actual", "Fuerza completar hackeo en curso", function()
 		if type(ForceCompleteInteraction) == "function" then
 			pcall(ForceCompleteInteraction)
 			SafeNotify("Interaccion completada")
 		end
 	end)
-	menu:AddButton("Completar Carreras (Dron/Kart/Moto)", "Marca logros de carreras", CompleteAllRacesCall)
+	menu:AddButton("Modo Carrera Facil (Oro Garantizado)", "Sin trafico + Veh God + Auto-Repair", EasyRaceMode)
+	menu:AddButton("Restaurar Trafico Normal", "Reactiva trafico tras terminar carrera", RestoreTrafficMode)
 	menu:AddButton("Guardar Partida Ahora", "Fuerza guardado inmediato", function()
 		if type(SaveTheGame) == "function" then
 			pcall(SaveTheGame)
@@ -98,18 +96,9 @@ local function GameMenu()
 	menu:AddButton("Cargar Ultimo Checkpoint", "Recarga el ultimo punto de control", function()
 		if type(LoadLastCheckpoint) == "function" then pcall(LoadLastCheckpoint) end
 	end)
-	menu:AddButton("Abortar Mision Actual", "Cancela la mision en curso", function()
-		pcall(AbortMission_v2, 1)
-		pcall(MissionEnded)
-		SafeNotify("Mision abortada")
-	end)
 	menu:AddButton("Forzar Game Over", "Reinicia desde ultimo checkpoint", function() pcall(GameOver, 1) end)
-	menu:AddButton("Limpiar Recompensas", "Reinicia recompensas activas", function()
-		pcall(ClearRewards, 1)
-		SafeNotify("Recompensas limpiadas")
-	end)
 
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[4] Misiones y Juego", "Asistente 100%, limpiar zona y mision", Script():CacheMenu(GameMenu) })
+table.insert(SimpleTrainerMenuItems, { "[4] Misiones y Juego", "Asistente real, limpiar zona y carreras", Script():CacheMenu(GameMenu) })

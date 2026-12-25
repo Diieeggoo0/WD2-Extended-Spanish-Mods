@@ -260,3 +260,38 @@ ScriptHook.RegisterCommand("scanmarker", function()
 	print(string.format("[ScanMarker] %d entidades escaneadas, %d coincidencias -> %s", #ents, hits, path))
 	SafeNotify(string.format("ScanMarker: %d hits", hits))
 end, {}, "Escanea todas las entidades para localizar el marcador del mapa (M)")
+
+ScriptHook.RegisterCommand("scanmissions", function()
+	local f, path = OpenDumpFile("wd2_missions_scan.txt")
+	if not f then
+		print("[ScanMissions] No se pudo crear wd2_missions_scan.txt")
+		return
+	end
+
+	DumpTableToFile(f, "Mission", Mission)
+	DumpTableToFile(f, "Game", Game)
+	DumpTableToFile(f, "CDominoManager", CDominoManager)
+	DumpTableToFile(f, "CScriptCallbackSystem", CScriptCallbackSystem)
+	DumpTableToFile(f, "LuaLibCore", LuaLibCore)
+	DumpTableToFile(f, "LuaLibEvents", LuaLibEvents)
+
+	if type(Boxes) == "table" then
+		local bkeys = SortedKeys(Boxes)
+		f:write(string.format("=== Boxes (%d) ===\n", #bkeys))
+		for _, k in ipairs(bkeys) do
+			local v = Boxes[k]
+			f:write(string.format("%s = %s\n", k, tostring(v)))
+			local low = string.lower(k)
+			if type(v) == "table" and (string.find(low, "mission") or string.find(low, "race") or string.find(low, "objective") or string.find(low, "reward") or string.find(low, "progression") or string.find(low, "activity")) then
+				for subk, subv in pairsByKeys(v) do
+					f:write(string.format("    .%s (%s) = %s\n", tostring(subk), type(subv), tostring(subv)))
+				end
+			end
+		end
+		f:write("\n")
+	end
+
+	f:close()
+	print("[ScanMissions] Guardado en " .. tostring(path))
+	SafeNotify("ScanMissions guardado")
+end, {}, "Inspecciona API real de Mission, Game, CDominoManager y Boxes")

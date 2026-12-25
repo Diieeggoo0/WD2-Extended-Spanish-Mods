@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.5.1] - 2026-12-25
+
+### Arreglado y Mejorado
+- **`[4] Misiones y Juego` (`menu/Game.lua`):** eliminados los botones sin efecto real del motor (`SucceedMission_v2(1)` y `CompletedOne*Race()`, ya que Disrupt exige un `CDominoBoxInstance` interno para completar misiones y no expone API para escribir medallas en el mapa).
+- **Añadido `Modo Carrera Facil (Oro Garantizado)` y `Restaurar Trafico Normal`:** desactiva el tráfico/peatones (`ToggleWorldSpawner` + limpieza de zona) y activa `VehicleGod` + `AutoRepair` + `ClearAllSearch` para ganar cualquier carrera de Motocross, eKart o Dron y registrar medallas de Oro reales en el mapa.
+- **Corregido `DedSecClearMissionEnemies()` y `Modo Pasar Mision Rapido`:** ahora llaman a `StateWatcher:ClearAllSearch()` (policía + seguridad + bandas).
+- **Comando dev `scanmissions`** añadido en `commands/dev_dumper.lua`.
+
 ## [6.5.0] - 2026-12-25
 
 ### Añadido
