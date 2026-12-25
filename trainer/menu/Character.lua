@@ -1,8 +1,32 @@
 -- ============================================================================
--- [10] PERSONAJE, GADGETS Y CAMARA - DedSec Trainer Pro v5.1
+-- [10] PERSONAJE, GADGETS Y CAMARA (MODO FOTO PRO) - DedSec Trainer Pro v6.0
 -- ============================================================================
+if not SafeNotify then include("utils.lua") end
+
 local CharRef = nil
 local MinimapVisible = true
+local PhotoModeActive = false
+
+function DedSecTogglePhotoMode()
+	PhotoModeActive = not PhotoModeActive
+	if PhotoModeActive then
+		pcall(ScriptHook.SetLocalPlayerFreeCamera, true)
+		pcall(SendShowOrHideAllUIEvent, 0)
+		pcall(SetMinimapVisibility, 0)
+		pcall(SetTimeScale, 0.05)
+		pcall(StartAfterRain)
+		MinimapVisible = false
+		SafeNotify("MODO FOTO PRO: ON")
+	else
+		pcall(ScriptHook.SetLocalPlayerFreeCamera, false)
+		pcall(SendShowOrHideAllUIEvent, 1)
+		pcall(SetMinimapVisibility, 1)
+		pcall(SetTimeScale, 1.0)
+		pcall(StopAfterRain)
+		MinimapVisible = true
+		SafeNotify("MODO FOTO PRO: OFF")
+	end
+end
 
 local function ModelPickerMenu(kitName)
 	local menu = UI.SimpleMenu()
@@ -12,8 +36,8 @@ local function ModelPickerMenu(kitName)
 	if GraphicKitModels and GraphicKitModels[kitName] then
 		for k, v in pairsByKeys(GraphicKitModels[kitName]) do
 			menu:AddButton(k, v, function()
-				ScriptHook.SetEntityGraphicKitModel(GetLocalPlayerEntityId(), v)
-				ScriptHook.ShowNotification("Modelo aplicado: " .. k)
+				pcall(ScriptHook.SetEntityGraphicKitModel, GetLocalPlayerEntityId(), v)
+				SafeNotify("Modelo aplicado: " .. k)
 			end)
 		end
 	end
@@ -44,8 +68,8 @@ local function FactionsRelMenu()
 				AddBackButton(sub, menu, "<< Atras (Facciones)")
 				for relName, relId in pairsByKeys(RelationShips) do
 					sub:AddButton(relName, "Poner " .. affName .. " en " .. relName, function()
-						SetSquadRelationship(affId, relId, GetLocalPlayerEntityId())
-						ScriptHook.ShowNotification(affName .. " ahora es: " .. relName)
+						pcall(SetSquadRelationship, affId, relId, GetLocalPlayerEntityId())
+						SafeNotify(affName .. " -> " .. relName)
 					end)
 				end
 				return sub
@@ -61,34 +85,35 @@ local function CharacterMenu()
 	menu:SetTitle("[10] PERSONAJE, GADGETS Y CAMARA")
 	AddBackButton(menu)
 
+	local photoIdx = menu:AddCheckbox("Modo Foto Pro (1 Clic)", "FreeCam + Sin HUD + SlowMo + Lluvia", function()
+		DedSecTogglePhotoMode()
+	end)
 	local freecamIdx = menu:AddCheckbox("Camara Libre (FreeCam)", "Mueve la camara libremente", function()
-		ScriptHook.SetLocalPlayerFreeCamera(not ScriptHook.HasLocalPlayerFreeCamera())
+		pcall(ScriptHook.SetLocalPlayerFreeCamera, not ScriptHook.HasLocalPlayerFreeCamera())
 	end)
 	local hudIdx = menu:AddCheckbox("Mostrar HUD Completo", "Oculta toda la interfaz para fotos", function()
 		if ScriptHook.IsIngameUIEnabled() then
-			SendShowOrHideAllUIEvent(0)
+			pcall(SendShowOrHideAllUIEvent, 0)
 		else
-			SendShowOrHideAllUIEvent(1)
+			pcall(SendShowOrHideAllUIEvent, 1)
 		end
 	end)
 	local mapIdx = menu:AddCheckbox("Mostrar Minimapa", "Oculta o muestra solo el minimapa", function()
 		MinimapVisible = not MinimapVisible
-		if type(SetMinimapVisibility) == "function" then
-			pcall(SetMinimapVisibility, MinimapVisible and 1 or 0)
-			ScriptHook.ShowNotification(MinimapVisible and "Minimapa: ON" or "Minimapa: OFF")
-		end
+		pcall(SetMinimapVisibility, MinimapVisible and 1 or 0)
+		SafeNotify(MinimapVisible and "Minimapa: ON" or "Minimapa: OFF")
 	end)
 	menu:AddButton("Cambiar Modelo de Personaje (NPC)", "Transformate en cualquier NPC", Script():CacheMenu(ModelsCategoriesMenu))
 	menu:AddButton("Relaciones con Facciones", "Hazte aliado o enemigo de bandas", Script():CacheMenu(FactionsRelMenu))
 	menu:AddButton("Conectar al Dron (Cuadricoptero)", "Despliega y controla el dron", function()
-		SetFlyingDroneAvailable(1); SetFlyingDroneCannotDeploy(0); MakeRCEntityDisconnectAvailable(1); ConnectToFlyingDrone(GetLocalPlayerEntityId())
+		pcall(SetFlyingDroneAvailable, 1); pcall(SetFlyingDroneCannotDeploy, 0); pcall(MakeRCEntityDisconnectAvailable, 1); pcall(ConnectToFlyingDrone, GetLocalPlayerEntityId())
 	end)
 	menu:AddButton("Desconectar Dron", "Recoge el cuadricoptero", function()
 		local p = GetLocalPlayerEntityId()
 		pcall(DisconnectFromFlyingDrone, p); pcall(CallBackFlyingDrone, p)
 	end)
 	menu:AddButton("Conectar al Jumper RC", "Despliega y controla el Jumper RC", function()
-		SetToyCarAvailable(1); SetToyCarCannotDeploy(0); MakeRCEntityDisconnectAvailable(1); ConnectToToyCar(GetLocalPlayerEntityId())
+		pcall(SetToyCarAvailable, 1); pcall(SetToyCarCannotDeploy, 0); pcall(MakeRCEntityDisconnectAvailable, 1); pcall(ConnectToToyCar, GetLocalPlayerEntityId())
 	end)
 	menu:AddButton("Desconectar Jumper RC", "Recoge el Jumper RC", function()
 		local p = GetLocalPlayerEntityId()
@@ -96,6 +121,7 @@ local function CharacterMenu()
 	end)
 
 	menu:OnUpdate(function()
+		menu:SetChecked(photoIdx, PhotoModeActive)
 		menu:SetChecked(freecamIdx, ScriptHook.HasLocalPlayerFreeCamera())
 		menu:SetEntryEnabled(freecamIdx, not ScriptHook.HasLocalPlayerNoclip())
 		menu:SetChecked(mapIdx, MinimapVisible)
@@ -106,4 +132,4 @@ local function CharacterMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[10] Personaje, Gadgets y Camara", "FreeCam, HUD, minimapa, NPCs y RC", Script():CacheMenu(CharacterMenu) })
+table.insert(SimpleTrainerMenuItems, { "[10] Personaje, Gadgets y Camara", "Modo Foto Pro, FreeCam, HUD y RC", Script():CacheMenu(CharacterMenu) })

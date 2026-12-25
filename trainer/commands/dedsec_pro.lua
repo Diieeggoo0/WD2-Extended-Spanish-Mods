@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v5.5.0 EXP
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.0.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function(password)
@@ -263,6 +263,18 @@ ScriptHook.RegisterCommand("ungod", function()
 	sw:ApplyPlayerGod(plyId, false)
 	SafeNotify("Real God Tier: DESACTIVADO")
 end, {}, "Desactiva invencibilidad real")
+
+ScriptHook.RegisterCommand("photomode", function()
+	if type(DedSecTogglePhotoMode) == "function" then DedSecTogglePhotoMode() end
+end, {}, "Activa o desactiva Modo Foto Pro en 1 clic")
+
+ScriptHook.RegisterCommand("cloneveh", function()
+	if type(DedSecCloneTargetVehicle) == "function" then DedSecCloneTargetVehicle() end
+end, {}, "Clona delante de ti el vehiculo al que apuntas")
+
+ScriptHook.RegisterCommand("cleanmission", function()
+	if type(DedSecClearMissionEnemies) == "function" then DedSecClearMissionEnemies() end
+end, {}, "Limpia enemigos y policia de la zona de mision")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

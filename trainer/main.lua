@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.6.0 - Main Entry Point
+-- DEDSEC TRAINER PRO v6.0.0 - Main Entry Point
 -- ============================================================================
 
 -- Nucleo: Watchdog, Utilidades, QuickSave, EntityMaster y Poderes
@@ -36,7 +36,7 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v5.6.0 cargado correctamente!")
+	print("DedSec Trainer Pro v6.0.0 cargado correctamente!")
 end
 
 function script:OnUpdate()

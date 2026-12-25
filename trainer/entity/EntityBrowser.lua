@@ -84,9 +84,13 @@ function EntityMasterMenu()
 	menu:AddButton("Inspeccionar Entidad en Mira", "Imprime ID, Clase y Hash en F1", function()
 		EntityManager:InspectReticleTarget()
 	end)
-	menu:AddButton("Mira: Hacer que NPC me Siga", "Ordena seguir al NPC apuntado", function()
+	menu:AddButton("Mira: Hacer que NPC me Siga (Escolta)", "Convierte NPC apuntado en escolta", function()
 		local ent = EntityManager:GetTargetOrNearest()
-		if ent then EntityManager:MakeFollowPlayer(ent) end
+		if ent then
+			EntityManager:SetInvincible(ent, true)
+			EntityManager:MakeFollowPlayer(ent)
+			SafeNotify("Escolta invencible asignado")
+		end
 	end)
 	menu:AddButton("Mira: Vehiculo Autonomo ON", "Convierte coche apuntado en IA", function()
 		local ent = EntityManager:GetTargetOrNearest()

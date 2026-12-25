@@ -1,13 +1,13 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v5.6
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v6.0
 
-[![Release](https://img.shields.io/github/v/release/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20PC-lightgrey.svg)](docs/INSTALL_GUIDE.md)
 [![Mode](https://img.shields.io/badge/Mode-Offline%20Single--Player%20Only-green.svg)](LEGAL_AND_POLICY.md)
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.6** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.0** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -39,26 +39,27 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.6** en 
      - `[2]` **Modo Solitario: WATCH_DOGS 2 Extended (Español) + DedSec Trainer Pro (`F4`)**.
      - `[3]` **Modo Solitario: Mod Extra (`data_win64\mods\extra_mod`) + DedSec Trainer Pro (`F4`)**.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
-3. **DedSec Trainer Pro v5.6 (`trainer/`)**
+3. **DedSec Trainer Pro v6.0 (`trainer/`)**
    - Menú nativo (`UI.SimpleMenu` en `F4`), sin caída de FPS, sin textos corruptos y 100 % en español.
    - **Compatible con teclados 60 %:** cada submenú incluye `<< Volver` en la primera fila para navegar solo con `Flechas` + `Enter`.
 
 ---
 
-## Las 12 categorías de DedSec Trainer Pro v5.6
+## Las 13 categorías de DedSec Trainer Pro v6.0
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
+| 0 | **[0] Favoritos (1 Clic)** | Guardar Partida, Quitar Policía, TP a la Mira, Reparar Coche, Limpiar Enemigos de Misión, **Modo Foto Pro** y Resetear Jugador. |
 | 1 | **[1] Acciones Rápidas** | **Presets** (*Stealth*, `[ADMIN]` *DedSec* y *Chaos*), **Resetear Jugador (1 Clic)**, **Entity GC (+FPS)**, Modo Dios persistente, Munición/BotNet/Granadas infinitas, Noclip, Nunca Buscado, Guardar Partida, Dinero y Seguidores. |
 | 2 | **[2] Poderes DedSec** | **Mira Explosiva / Subir o Reparar coche al que apuntas**, Apagón Total (*Blackout*), Glitch Eléctrico Global, Marcar Todos los Enemigos, Recargar equipo, Desvanecer escuadrones y Limpiar peatones. |
 | 3 | **[3] Desbloqueos y Progreso** | 84 vehículos + **Barcos (Yacht Club)** + Garajes Raros, Skill Tree + **Mejoras de Hackeo**, Subir Nivel (+10/11 RP), pinturas, skins de armas/RC, ropa de tiendas/DLC/recompensas y emotes. |
-| 4 | **[4] Misiones y Juego** | **Guardar Partida Ahora**, Completar misión actual (`SucceedMission_v2`), completar carreras, forzar interacción, cargar último checkpoint, abortar misión y Game Over. |
+| 4 | **[4] Misiones y Juego** | **Asistente de Misiones** (Modo Pasar Misión Rápido, Limpiar Enemigos de Zona, Hackear/Abrir Puertas en Mira), Completar Misión + Guardado, Carreras, Checkpoint y Abortar. |
 | 5 | **[5] Teletransporte (50+)** | Coordenadas en vivo en el título, TP a la mira (`GetReticleHitLocation`), **3 Slots de Posiciones**, 30+ interiores secretos (LMA) y 20 ubicaciones de San Francisco con buscador. |
-| 6 | **[6] Garaje DedSec** | Spawner con buscador + **Limpiar Vehículos Spawneados** + **DedSec Customs** (reparar, **Voltear/Enderezar**, Auto-Reparación continua, coche indestructible, matrícula, motor, sirena, luces, freno y explotar). |
+| 6 | **[6] Garaje DedSec** | **Showroom 3D (Vista Previa en Vivo antes de Spawnear)** por categorías, **Clonar Coche en Mira**, **Taller de Partes** (mover, abrir/inclinar, desmontar y 75+ pinturas), Piloto Autónomo ON/OFF, Voltear, Auto-Reparación, Matrícula y Luces. |
 | 7 | **[7] Armería DedSec** | Recargar Munición + BotNet + Granadas, armas especiales/silenciadas/DLC (*SpecOps*, *Biometric*, *Cyberpunk*, *Doradas*, *Taser*) y 6 categorías con buscador. |
 | 8 | **[8] Packs de Ropa (61)** | **61 packs y personajes reales en 7 categorías** (Wrench, Sitara, Josh, Dusan, Jordi Chin, Policía SFPD, Aiden WD1, Shuffler, Neon...), **Outfit Saver (5 slots nombrables)**, **Model Tools** y **Armario sin restricciones**. |
 | 9 | **[9] Mundo y Clima** | Hora en vivo + **Timelapse**, cámara lenta (`0.25x–2x`), clima + **Tormenta de Arena**, Calles Mojadas, **Ciudad Vacía (Tráfico/Peatones)**, **Motion Blur**, semáforos y policía. |
-| 10 | **[10] Personaje, Gadgets y Cámara** | Cámara libre (FreeCam), ocultar HUD y **Minimapa independiente**, modelos NPC, facciones, conectar/desconectar Dron y Jumper RC. |
+| 10 | **[10] Personaje, Gadgets y Cámara** | **Modo Foto Pro (1 Clic)**, FreeCam, ocultar HUD y Minimapa independiente, modelos NPC, facciones, conectar/desconectar Dron y Jumper RC. |
 | 11 | **[11] Entity Master *(EXP)*** | Spawn por Hash/Archetype, lista dinámica de entidades (TP, congelar, invencible, autónomo IA, seguir), inspeccionar mira y **Entity GC** (máx. 25). |
 | 12 | **[12] Reality Bender & AI Overlord *(EXP)*** | **Blackout Max**, Global Power Glitch, Kill Drones/RC, Clear Peds 250 m, Extreme Slow-Mo (`0.10x`), Tormenta + Terremoto y **AI Overlord** (vanish, follow, flee, shoot). |
 
@@ -74,7 +75,7 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v5.6** en 
    - *(Opcional)* **SlimeSpanish (Traducción Español WD2E)** en Nexus Mods.
 2. Descarga o clona este repositorio:
    ```bash
-   git clone https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods.git
+   git clone https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods.git
    ```
 3. Ejecuta **`Install_DedSec_Trainer.bat`** y sigue los 5 pasos guiados en pantalla.
 4. Abre **`Watch_Dogs_2_Launcher.bat`** desde tu Escritorio y elige la opción **`[2]`** (Solitario).

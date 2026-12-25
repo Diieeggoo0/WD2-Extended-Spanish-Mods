@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.0.0] - 2026-12-25
+
+### Añadido
+- **`[0] Favoritos (Acceso Rápido 1 Clic)` (`menu/Favorites.lua`):** Guardar Partida, Quitar Policía, TP a la Mira, Reparar Coche, Limpiar Enemigos de Misión, Modo Foto Pro y Resetear Jugador arriba del todo.
+- **Showroom 3D (Vista Previa en Vivo) + Clonador + Taller de Partes (`menu/Vehicle.lua`):**
+  - **Vista Previa 3D antes de Spawnear:** muestra el coche real en 3D delante de Marcus antes de confirmar y subirte (categorizado en Deportivos, Muscle, Motos/Offroad, Policía, Barcos y Todos).
+  - **Clonar Vehículo al que Apuntas (`cloneveh`):** copia exacta del coche en tu mira (`GetArchetypeHashByEntityId` + `SpawnEntityFromArchetypeHash`).
+  - **Taller de Partes (`GetVehiclePartCount` / `SetVehiclePartPosition` / `SetVehiclePartRotation`):** elevar, bajar, adelantar, inclinar/abrir o desmontar partes individuales del chasis + botón de desbloquear 75+ pinturas oficiales + checkbox **Piloto Autónomo IA (ON/OFF)**.
+- **Asistente de Misiones Infalible (`menu/Game.lua`):** secuencia completa en *Completar Misión Actual*, **Limpiar Zona de Misión (`cleanmission`)**, **Hackear / Abrir Puerta en Mira** y **Modo Pasar Misión Rápido (1 clic)**.
+- **Modo Foto Pro en 1 Clic (`photomode`)** en `Character.lua`, **Escolta Invencible en Mira** en `EntityBrowser.lua` y **Guerra de Bandas** en `RealityBender.lua`.
+
 ## [5.6.0] - 2026-12-23
 
 ### Añadido

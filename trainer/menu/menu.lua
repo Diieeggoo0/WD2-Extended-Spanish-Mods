@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v5.5.0 EXP (Menu unico F4 | 12 Categorias | Teclado 60%)
+-- DEDSEC TRAINER PRO v6.0.0 (Menu unico F4 | 13 Categorias | Teclado 60%)
 -- ============================================================================
 local script = Script()
 
@@ -20,8 +20,9 @@ menu:OnUpdate(function()
 	menu:SetTitle(BuildStatusString())
 end)
 
--- 12 Categorias ordenadas y sin duplicados
+-- 13 Categorias ordenadas y sin duplicados
 SimpleTrainerMenuItems = {}
+include("Favorites.lua")
 include("QuickActions.lua")
 include("DedSecPowers.lua")
 include("Unlocks.lua")

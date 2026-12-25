@@ -102,6 +102,19 @@ function RealityBenderMenu()
 	menu:AddButton("Detener Tormenta y Terremoto", "Restaura clima y camara", function()
 		RealityBender:ExtremeStorm(false)
 	end)
+	menu:AddButton("GUERRA DE BANDAS (Caos Total)", "Pone facciones hostiles al instante", function()
+		local plyId = GetValidPlayer()
+		if not plyId or not Affiliation or not RelationShips then return end
+		local hostileId = RelationShips["Hostile"] or RelationShips["Enemy"]
+		local n = 0
+		if hostileId then
+			for _, affId in pairs(Affiliation) do
+				pcall(SetSquadRelationship, affId, hostileId, plyId)
+				n = n + 1
+			end
+		end
+		SafeNotify("Guerra de Bandas activa (" .. n .. " fac.)")
+	end)
 	if AIOverlord and type(AIOverlord.BuildMenu) == "function" then
 		menu:AddButton(">> AI Overlord (Control NPCs)", "Facciones, vanish y ordenes IA", function()
 			return AIOverlord:BuildMenu(RealityRef)

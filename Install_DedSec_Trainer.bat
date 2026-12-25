@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title DedSec Trainer Pro v5.6 + WD2 Extended Espanol - Instalador Paso a Paso
+title DedSec Trainer Pro v6.0 + WD2 Extended Espanol - Instalador Paso a Paso
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
@@ -31,7 +31,7 @@ if not errorlevel 1 (
 :STEP1_DETECT
 cls
 echo ====================================================================
-echo     DEDSEC TRAINER PRO v5.6 + WD2 EXTENDED ESPANOL + MODS
+echo     DEDSEC TRAINER PRO v6.0 + WD2 EXTENDED ESPANOL + MODS
 echo                   INSTALADOR PASO A PASO (PC)
 echo ====================================================================
 echo.
@@ -102,7 +102,7 @@ echo [OK] Nomad ScriptHook detectado correctamente.
 echo.
 
 echo ====================================================================
-echo [PASO 3/5] Instalando DedSec Trainer Pro v5.6...
+echo [PASO 3/5] Instalando DedSec Trainer Pro v6.0...
 echo ====================================================================
 echo.
 
@@ -119,7 +119,7 @@ if exist "%SH_DIR%\data\scripts\teleporter" (
     )
 )
 
-echo Copiando scripts de DedSec Trainer Pro v5.6...
+echo Copiando scripts de DedSec Trainer Pro v6.0...
 xcopy "%TRAINER_SRC%" "%SH_DIR%\data\scripts\trainer\" /E /I /Y /Q >nul
 if errorlevel 1 (
     echo [ERROR] No se pudieron copiar los archivos. Ejecuta como Administrador.
@@ -130,7 +130,7 @@ if errorlevel 1 (
 if exist "%SH_DIR%\data\config.json" (
     powershell -NoProfile -Command "$p='%SH_DIR%\data\config.json'; $t=[System.IO.File]::ReadAllText($p).Replace('\"enableAutoRefresh\": true','\"enableAutoRefresh\": false'); [System.IO.File]::WriteAllText($p,$t,(New-Object System.Text.UTF8Encoding $false))" >nul 2>&1
 )
-echo [OK] DedSec Trainer Pro v5.6 instalado y optimizado (enableAutoRefresh=false).
+echo [OK] DedSec Trainer Pro v6.0 instalado y optimizado (enableAutoRefresh=false).
 echo.
 
 echo ====================================================================
