@@ -220,3 +220,43 @@ ScriptHook.RegisterCommand("inspect", function(targetName)
 		print(string.format("  ... y %d mas (usa dumpall para ver todo en archivo)", #keys - 40))
 	end
 end, { { name = "nombre", type = CommandArgumentType.String } }, "Inspecciona cualquier tabla o variable global en consola (ej: inspect Globals.FREEROAM)")
+
+ScriptHook.RegisterCommand("scanmarker", function()
+	local f, path = OpenDumpFile("wd2_marker_scan.txt")
+	if not f then
+		print("[ScanMarker] No se pudo abrir archivo")
+		return
+	end
+	local ok, ents = pcall(ScriptHook.GetAllEntities)
+	if not ok or type(ents) ~= "table" then
+		f:write("GetAllEntities no devolvio tabla\n")
+		f:close()
+		print("[ScanMarker] GetAllEntities fallo")
+		return
+	end
+	local hits = 0
+	local classes = {}
+	for _, id in ipairs(ents) do
+		local _, cls = pcall(ScriptHook.GetEntityClassName, id)
+		local _, ename = pcall(GetEntityName, id)
+		local cs = tostring(cls or "")
+		local ns = tostring(ename or "")
+		classes[cs] = (classes[cs] or 0) + 1
+		local low = string.lower(cs .. " " .. ns)
+		if string.find(low, "marker") or string.find(low, "gps") or string.find(low, "waypoint") or string.find(low, "map") or string.find(low, "beacon") or string.find(low, "objective") or string.find(low, "pin") then
+			local _, x = pcall(GetEntityPosition, id, 0)
+			local _, y = pcall(GetEntityPosition, id, 1)
+			local _, z = pcall(GetEntityPosition, id, 2)
+			f:write(string.format("HIT id=%s | class=%s | name=%s | pos=(%.1f, %.1f, %.1f)\n",
+				tostring(id), cs, ns, x or 0, y or 0, z or 0))
+			hits = hits + 1
+		end
+	end
+	f:write(string.format("\n=== TOTAL ENTITIES: %d | HITS: %d ===\n", #ents, hits))
+	for c, cnt in pairsByKeys(classes) do
+		f:write(string.format("CLASS %s = %d\n", c, cnt))
+	end
+	f:close()
+	print(string.format("[ScanMarker] %d entidades escaneadas, %d coincidencias -> %s", #ents, hits, path))
+	SafeNotify(string.format("ScanMarker: %d hits", hits))
+end, {}, "Escanea todas las entidades para localizar el marcador del mapa (M)")

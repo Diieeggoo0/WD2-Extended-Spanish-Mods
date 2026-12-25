@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.5.0] - 2026-12-25
+
+### Añadido
+- **80+ Barrios y Monumentos del Mapa en vivo (`MapIcon.AreaOfInterest.*`):** nuevo submenú con buscador en `[5] Teletransporte (130+)` cubriendo todo San Francisco, Oakland, Marin y Silicon Valley.
+- **Comando `tp <lugar>` ampliado:** ahora busca también en los 80+ barrios y monumentos del mapa (ej. `tp chinatown`, `tp castro`, `tp twinpeaks`, `tp paloalto`, `tp union`).
+- **Comando dev `scanmarker`** en `commands/dev_dumper.lua`.
+
 ## [6.4.0] - 2026-12-25 (Integración Nativa en Vivo con WD2 Extended)
 
 ### Añadido

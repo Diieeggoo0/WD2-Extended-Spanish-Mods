@@ -137,6 +137,46 @@ local function KeyLocationsMenu()
 	return menu
 end
 
+function DedSecGetMapAreaIcons()
+	local list = {}
+	local ok, ents = pcall(ScriptHook.GetAllEntities)
+	if not ok or type(ents) ~= "table" then return list end
+	local seen = {}
+	for _, id in ipairs(ents) do
+		local _, ename = pcall(GetEntityName, id)
+		if type(ename) == "string" and string.sub(ename, 1, 23) == "MapIcon.AreaOfInterest." then
+			local shortName = string.sub(ename, 24)
+			if not seen[shortName] then
+				seen[shortName] = true
+				local _, x = pcall(GetEntityPosition, id, 0)
+				local _, y = pcall(GetEntityPosition, id, 1)
+				local _, z = pcall(GetEntityPosition, id, 2)
+				if x and y and z then
+					table.insert(list, { shortName, x, y, z + 2.0 })
+				end
+			end
+		end
+	end
+	table.sort(list, function(a, b) return a[1] < b[1] end)
+	return list
+end
+
+local function MapAreaIconsMenu()
+	local icons = DedSecGetMapAreaIcons()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("BARRIOS Y MONUMENTOS (" .. #icons .. ")")
+	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
+	menu:AddSearch("Buscar barrio/zona...", "Chinatown, Castro, Alcatraz, Nudle...")
+	for _, entry in ipairs(icons) do
+		local name, x, y, z = entry[1], entry[2], entry[3], entry[4]
+		menu:AddButton(name, "TP a " .. name, function()
+			pcall(ScriptHook.Teleport, x, y, z)
+			SafeNotify("TP: " .. name)
+		end)
+	end
+	return menu
+end
+
 local function WorldTeleportMenu()
 	local menu = UI.SimpleMenu()
 	WorldTeleportMenuRef = menu
@@ -144,6 +184,7 @@ local function WorldTeleportMenu()
 	AddBackButton(menu)
 
 	menu:AddButton("TP a donde apuntas (Mira)", "Salta al punto donde apunta tu camara", DedSecTeleportToReticle)
+	menu:AddButton("Barrios y Monumentos del Mapa (80+)", "Todo SF, Oakland, Marin y Silicon Valley", MapAreaIconsMenu)
 	menu:AddButton("Concesionarios y Bases Clave", "Auto Elite, Total Motors, Yacht, HQ", Script():CacheMenu(KeyLocationsMenu))
 	menu:AddButton("Guardar Posicion Rapida (Slot 1)", "Guarda tu posicion en disco (Slot 1)", function() QuickSave(1) end)
 	menu:AddButton("Volver a Posicion Rapida (Slot 1)", "Regresa al Slot 1 guardado", function() QuickLoad(1) end)
@@ -168,4 +209,4 @@ local function WorldTeleportMenu()
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[5] Teletransporte (50+)", "TP mira, 3 slots e interiores secretos", Script():CacheMenu(WorldTeleportMenu) })
+table.insert(SimpleTrainerMenuItems, { "[5] Teletransporte (130+)", "TP mira, 80+ barrios, 3 slots e interiores", Script():CacheMenu(WorldTeleportMenu) })

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.3.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.5.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function(password)
@@ -290,7 +290,18 @@ ScriptHook.RegisterCommand("tp", function(query)
 			end
 		end
 	end
-	-- 2. Lugares de San Francisco
+	-- 2. Barrios y Monumentos del Mapa (80+ MapIcon.AreaOfInterest)
+	if type(DedSecGetMapAreaIcons) == "function" then
+		for _, entry in ipairs(DedSecGetMapAreaIcons()) do
+			if string.find(string.lower(entry[1]), q, 1, true) then
+				pcall(ScriptHook.Teleport, entry[2], entry[3], entry[4])
+				SafeNotify("TP: " .. entry[1])
+				print("TP Mapa -> " .. entry[1])
+				return
+			end
+		end
+	end
+	-- 3. Lugares de San Francisco
 	if TeleportSpots then
 		for _, spot in pairs(TeleportSpots) do
 			local name, pos = spot[1], spot[2]
