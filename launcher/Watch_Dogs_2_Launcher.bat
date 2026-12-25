@@ -5,7 +5,7 @@ setlocal EnableDelayedExpansion
 
 rem ============================================================================
 rem  Watch Dogs 2 - Selector de Modo Seguro (Online / WD2E Español + Mods)
-rem  Repositorio: https://github.com/Diieeggoo0/watch-dogs-2-extended-spanish-trainer-mods
+rem  Repositorio: https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
 rem  Licencia: MIT (Solo uso offline en modo Solitario con -eac_launcher)
 rem ============================================================================
 

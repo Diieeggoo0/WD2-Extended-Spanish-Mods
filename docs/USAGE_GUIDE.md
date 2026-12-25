@@ -1,4 +1,4 @@
-# Guía de Uso — DedSec Trainer Pro v6.0
+# Guía de Uso — DedSec Trainer Pro v6.1
 
 Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
 
@@ -97,12 +97,11 @@ Pulsa `F1` dentro del juego para escribir comandos directamente:
 - `qs <1-3>` / `ql <1-3>` — Guarda o carga tu posición rápida en los slots 1 a 3 (`qs 1`, `ql 1`).
 - `resetplayer` — Restaura al jugador a estado normal en 1 clic (estados, cámara, HUD, policía y velocidad).
 - `gc` — Ejecuta el Garbage Collector de entidades spawneadas (+FPS).
-- `admin <password>` — Activa permisos Admin en la sesión actual (por defecto: `admin dedsec`).
-- `god <on/off>` — *(Admin)* Activa o desactiva Modo Dios persistente.
+- `god <on/off>` — Activa o desactiva Modo Dios persistente.
 - `repair` — Repara tu vehículo actual al 100 %.
-- `battery` — Recarga la batería BotNet al 100 %.
-- `clearpeds` — *(Admin)* Elimina peatones cercanos en un radio de 80 m.
-- `wanted <0-5>` — *(Admin)* Ajusta el nivel de persecución policial (`0` limpia la búsqueda).
+- `battery` — Intenta recargar batería BotNet.
+- `clearpeds` — Elimina peatones cercanos en un radio de 80 m.
+- `wanted <0-5>` — Ajusta el nivel de policía (`0` limpia Policía, Seguridad y Bandas).
 - `boom` — Explota el vehículo al que apuntas con la mira.
 - `enter` — Te sube a distancia al vehículo al que apuntas con la mira.
 - `cleanvehs` — Elimina todos los vehículos spawneados por el trainer (+FPS).

@@ -50,18 +50,18 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.1** en 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
 | 0 | **[0] Favoritos (1 Clic)** | Guardar Partida, Quitar Policía, TP a la Mira, Reparar Coche, Limpiar Enemigos de Misión, **Modo Foto Pro** y Resetear Jugador. |
-| 1 | **[1] Acciones Rápidas** | **Presets** (*Stealth*, `[ADMIN]` *DedSec* y *Chaos*), **Resetear Jugador (1 Clic)**, **Entity GC (+FPS)**, Modo Dios persistente, Munición/BotNet/Granadas infinitas, Noclip, Nunca Buscado, Guardar Partida, Dinero y Seguidores. |
+| 1 | **[1] Acciones Rápidas** | **Presets en 1 clic** (*Stealth*, *DedSec God* y *Chaos*), **Limpiar Toda Búsqueda** (Policía, Seguridad Umeni/AFI, Tezcas, Bratva y todas las bandas), **Tregua Total**, **BotNet Máxima**, Modo Dios, Munición Infinita, Noclip, Guardar Partida, Resetear Jugador, Entity GC, Dinero y Seguidores. |
 | 2 | **[2] Poderes DedSec** | **Mira Explosiva / Subir o Reparar coche al que apuntas**, Apagón Total (*Blackout*), Glitch Eléctrico Global, Marcar Todos los Enemigos, Recargar equipo, Desvanecer escuadrones y Limpiar peatones. |
 | 3 | **[3] Desbloqueos y Progreso** | 84 vehículos + **Barcos (Yacht Club)** + Garajes Raros, Skill Tree + **Mejoras de Hackeo**, Subir Nivel (+10/11 RP), pinturas, skins de armas/RC, ropa de tiendas/DLC/recompensas y emotes. |
 | 4 | **[4] Misiones y Juego** | **Asistente de Misiones** (Modo Pasar Misión Rápido, Limpiar Enemigos de Zona, Hackear/Abrir Puertas en Mira), Completar Misión + Guardado, Carreras, Checkpoint y Abortar. |
 | 5 | **[5] Teletransporte (50+)** | Coordenadas en vivo en el título, TP a la mira (`GetReticleHitLocation`), **3 Slots de Posiciones**, 30+ interiores secretos (LMA) y 20 ubicaciones de San Francisco con buscador. |
-| 6 | **[6] Garaje DedSec** | **Showroom 3D (Vista Previa en Vivo antes de Spawnear)** por categorías, **Clonar Coche en Mira**, **Taller de Partes** (mover, abrir/inclinar, desmontar y 75+ pinturas), Piloto Autónomo ON/OFF, Voltear, Auto-Reparación, Matrícula y Luces. |
+| 6 | **[6] Garaje DedSec** | **Showroom 3D en tu mira** (vista previa en vivo antes de confirmar y subir, por categorías), **Clonar Coche en Mira**, **DedSec Customs** 100 % estable (Reparar, 75+ pinturas oficiales, Matrícula, Indestructible, Auto-Reparación, Voltear, Motor, Sirena y Luces). |
 | 7 | **[7] Armería DedSec** | Recargar Munición + BotNet + Granadas, armas especiales/silenciadas/DLC (*SpecOps*, *Biometric*, *Cyberpunk*, *Doradas*, *Taser*) y 6 categorías con buscador. |
 | 8 | **[8] Packs de Ropa (61)** | **61 packs y personajes reales en 7 categorías** (Wrench, Sitara, Josh, Dusan, Jordi Chin, Policía SFPD, Aiden WD1, Shuffler, Neon...), **Outfit Saver (5 slots nombrables)**, **Model Tools** y **Armario sin restricciones**. |
 | 9 | **[9] Mundo y Clima** | Hora en vivo + **Timelapse**, cámara lenta (`0.25x–2x`), clima + **Tormenta de Arena**, Calles Mojadas, **Ciudad Vacía (Tráfico/Peatones)**, **Motion Blur**, semáforos y policía. |
 | 10 | **[10] Personaje, Gadgets y Cámara** | **Modo Foto Pro (1 Clic)**, FreeCam, ocultar HUD y Minimapa independiente, modelos NPC, facciones, conectar/desconectar Dron y Jumper RC. |
-| 11 | **[11] Entity Master *(EXP)*** | Spawn por Hash/Archetype, lista dinámica de entidades (TP, congelar, invencible, autónomo IA, seguir), inspeccionar mira y **Entity GC** (máx. 25). |
-| 12 | **[12] Reality Bender & AI Overlord *(EXP)*** | **Blackout Max**, Global Power Glitch, Kill Drones/RC, Clear Peds 250 m, Extreme Slow-Mo (`0.10x`), Tormenta + Terremoto y **AI Overlord** (vanish, follow, flee, shoot). |
+| 11 | **[11] Entity Master** | Spawn por Hash/Archetype, lista dinámica de entidades (TP, congelar, invencible, autónomo IA, seguir), **Escolta Invencible en Mira**, inspeccionar mira y **Entity GC** (máx. 25). |
+| 12 | **[12] Reality Bender & AI Overlord** | **Blackout Max**, Global Power Glitch, Kill Drones/RC, Clear Peds 250 m, Extreme Slow-Mo (`0.10x`), Tormenta + Terremoto, **Guerra de Bandas** y **AI Overlord** (vanish, follow, flee, shoot). |
 
 ---
 
@@ -73,7 +73,7 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.1** en 
    - **Nomad ScriptHook r185** para Watch Dogs 2 → extrae `dinput8.dll` y `ScriptHook\` en `WATCH_DOGS2\bin\`.
    - *(Opcional)* **WATCH_DOGS 2 Extended (WD2E)** en Nexus Mods.
    - *(Opcional)* **SlimeSpanish (Traducción Español WD2E)** en Nexus Mods.
-2. Descarga o clona este repositorio:
+2. Descarga la última versión lista para usar desde **[Releases](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)** *(recomendado)* o clona este repositorio:
    ```bash
    git clone https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods.git
    ```
@@ -91,7 +91,7 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.1** en 
 | **`Flechas Arriba / Abajo`** | Desplazarse por las opciones |
 | **`Enter`** | Seleccionar / activar (y usar **`<< Volver`** en teclados 60 %) |
 | **`Supr` (`Delete`)** / **`Numpad 0`** | Retroceder al menú anterior |
-| **`F1`** | Consola de comandos (`reloadall`, `help`, `god`, `cash`, `spawn`, etc.) |
+| **`F1`** | Consola de comandos (`reloadall`, `god`, `wanted 0`, `photomode`, `cloneveh`, `cleanmission`, `blackoutmax`, `slowmo`, `qs`/`ql`, `outfit`, `dumpall`, `status`, `help`) |
 
 ---
 
