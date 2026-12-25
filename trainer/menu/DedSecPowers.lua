@@ -103,11 +103,75 @@ local function SandboxChallengesMenu()
 	return menu
 end
 
+local function WD2ExtendedLiveMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("WD2 EXTENDED EN VIVO (SIN REINICIAR)")
+	AddBackButton(menu, PowersRef, "<< Atras (Poderes)")
+
+	if not (Globals and Globals.FREEROAM) then
+		menu:AddButton("(WD2 Extended no detectado)", "Inicia con opcion [2] del Launcher", function() end)
+		return menu
+	end
+	local fr = Globals.FREEROAM
+
+	local chaosIdx = menu:AddCheckbox("ctOS Chaos (Bolardos/Pinchos Locos)", "Activa ctOSChaos_Toggle en vivo", function(_, _, _, _, en)
+		fr.ctOSChaos_Toggle = en and 1 or 0
+		SafeNotify(en and "ctOS Chaos: ON" or "ctOS Chaos: OFF")
+	end)
+	menu:AddButton("Lanzar Emboscada Ahora Mismo", "Activa TriggerAmbushNow de WD2E", function()
+		fr.TriggerAmbushNow = 1
+		SafeNotify("Emboscada activada!")
+	end)
+	local paintIdx = menu:AddCheckbox("Talleres de Pintura en Mapa (PaintShops)", "Habilita PaintShops_Enabled en vivo", function(_, _, _, _, en)
+		fr.PaintShops_Enabled = en and 1 or 0
+		SafeNotify(en and "PaintShops: ON" or "PaintShops: OFF")
+	end)
+	local helmetIdx = menu:AddCheckbox("Casco Automatico en Moto", "Activa BikeHelmet_Enabled", function(_, _, _, _, en)
+		fr.BikeHelmet_Enabled = en and 1 or 0
+		SafeNotify(en and "Casco Moto: ON" or "Casco Moto: OFF")
+	end)
+	local fpIdx = menu:AddCheckbox("Primera Persona (WD2E)", "First_Person_Enabled en vivo", function(_, _, _, _, en)
+		fr.First_Person_Enabled = en and 1 or 0
+		SafeNotify(en and "Primera Persona: ON" or "Primera Persona: OFF")
+	end)
+	local focusIdx = menu:AddCheckbox("Modo Focus (WD1)", "Focus_Enabled en vivo", function(_, _, _, _, en)
+		fr.Focus_Enabled = en and 1 or 0
+		SafeNotify(en and "Modo Focus: ON" or "Modo Focus: OFF")
+	end)
+	local taserIdx = menu:AddCheckbox("Taser en Jumper RC (Sin Cooldown)", "RC_Taser_Enabled + Cooldown 1s", function(_, _, _, _, en)
+		fr.RC_Taser_Enabled = en and 2 or 0
+		fr.RC_Taser_Cooldown = en and 1 or 30
+		SafeNotify(en and "Taser Jumper RC: ON (1s)" or "Taser Jumper RC: OFF")
+	end)
+	local repIdx = menu:AddCheckbox("Sistema de Reputacion (WD1)", "Reputation_Enabled en vivo", function(_, _, _, _, en)
+		fr.Reputation_Enabled = en and 1 or 0
+		SafeNotify(en and "Reputacion: ON" or "Reputacion: OFF")
+	end)
+	local devIdx = menu:AddCheckbox("Modo Developer WD2E", "Activa LocalPlayerIsADev", function(_, _, _, _, en)
+		fr.LocalPlayerIsADev = en and 1 or 0
+		SafeNotify(en and "WD2E Dev Mode: ON" or "WD2E Dev Mode: OFF")
+	end)
+
+	menu:OnUpdate(function()
+		menu:SetChecked(chaosIdx, fr.ctOSChaos_Toggle == 1)
+		menu:SetChecked(paintIdx, fr.PaintShops_Enabled == 1)
+		menu:SetChecked(helmetIdx, fr.BikeHelmet_Enabled == 1)
+		menu:SetChecked(fpIdx, fr.First_Person_Enabled == 1)
+		menu:SetChecked(focusIdx, fr.Focus_Enabled == 1)
+		menu:SetChecked(taserIdx, (fr.RC_Taser_Enabled or 0) > 0)
+		menu:SetChecked(repIdx, fr.Reputation_Enabled == 1)
+		menu:SetChecked(devIdx, fr.LocalPlayerIsADev == 1)
+	end)
+	return menu
+end
+
 local function DedSecPowersMenu()
 	local menu = UI.SimpleMenu()
 	PowersRef = menu
 	menu:SetTitle("[2] PODERES DEDSEC Y CAOS")
 	AddBackButton(menu)
+
+	menu:AddButton(">> WD2 Extended En Vivo (Sin Reiniciar)", "ctOS Chaos, PaintShops, Taser RC, Focus", Script():CacheMenu(WD2ExtendedLiveMenu))
 
 	menu:AddButton("Explotar Vehiculo al que Apuntas", "Detona el coche en tu mira", DedSecExplodeTarget)
 	menu:AddButton("Subirse al Vehiculo que Apuntas", "Te teletransporta dentro del coche", DedSecEnterTargetVehicle)

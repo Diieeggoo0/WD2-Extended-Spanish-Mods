@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.4.0] - 2026-12-25 (Integración Nativa en Vivo con WD2 Extended)
+
+### Añadido
+- **Cheats nativos reales de `Globals.FREEROAM` en `[1] Acciones Rápidas`:**
+  - **BotNet (Batería) Infinita REAL** (`Trainer_InfiniteBattery`).
+  - **Sin Retroceso / No Recoil** (`Trainer_NoRecoil`).
+  - **Dron Sin Cooldown** (`Trainer_DroneCooldown`).
+  - **Munición Infinita nativa** (`Trainer_InfiniteAmmo`) integrada con el preset *DedSec God Mode*.
+- **Submenú `WD2 Extended En Vivo (Sin Reiniciar)` en `[2] Poderes DedSec y Caos`:**
+  - **ctOS Chaos** (`ctOSChaos_Toggle`), **Lanzar Emboscada Ahora** (`TriggerAmbushNow`), **Talleres de Pintura en Mapa** (`PaintShops_Enabled`), **Casco Automático en Moto**, **Taser Jumper RC (Cooldown 1s)**, **Primera Persona**, **Modo Focus WD1**, **Reputación** y **Modo Developer WD2E** — todo activable en vivo sin reiniciar el juego.
+
 ## [6.3.0] - 2026-12-25
 
 ### Añadido

@@ -1,7 +1,7 @@
 {
 	"name": "DedSec Trainer Pro",
 	"author": "Diieeggoo0 + Nomad Group",
-	"version": "6.3.0",
+	"version": "6.4.0",
 
 	"entrypoint": "main.lua",
 	"keyBinds": {

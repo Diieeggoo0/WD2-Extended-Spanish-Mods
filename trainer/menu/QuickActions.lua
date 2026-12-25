@@ -1,5 +1,5 @@
 -- ============================================================================
--- [1] ACCIONES RAPIDAS (100% FUNCIONALES) - DedSec Trainer Pro v6.1.0
+-- [1] ACCIONES RAPIDAS (100% FUNCIONALES + WD2E NATIVO) - DedSec Trainer Pro v6.4.0
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
 
@@ -60,10 +60,16 @@ local function QuickActionsMenu()
 		}, QuickPeaceAllFactions)
 	end)
 
-	menu:AddButton("Preset: DedSec God Mode", "God + Municion + Sin busqueda + VehGod", function()
+	menu:AddButton("Preset: DedSec God Mode", "God + Municion + BotNet + Sin Retroceso", function()
 		ApplyPreset("DedSec God Mode", {
 			god = true, unlimitedAmmo = true, neverWanted = true, vehicleGod = true, autoRepair = true
 		}, function()
+			if Globals and Globals.FREEROAM then
+				Globals.FREEROAM.Trainer_InfiniteBattery = true
+				Globals.FREEROAM.Trainer_NoRecoil = true
+				Globals.FREEROAM.Trainer_DroneCooldown = true
+				Globals.FREEROAM.Trainer_InfiniteAmmo = true
+			end
 			UnlockMaxBotNet()
 			QuickClearAllSearch()
 		end)
@@ -90,8 +96,36 @@ local function QuickActionsMenu()
 
 	local ammoIdx = menu:AddCheckbox("Municion Infinita", "Cargador y reserva infinitos", function()
 		ToggleState("unlimitedAmmo", "Municion Infinita", function(on)
+			if Globals and Globals.FREEROAM then Globals.FREEROAM.Trainer_InfiniteAmmo = on end
 			if on then Script().StateWatcher:UnlimitedAmmo() end
 		end)
+	end)
+
+	local batIdx = menu:AddCheckbox("BotNet (Bateria) Infinita REAL", "Activa Trainer_InfiniteBattery de WD2E", function(_, _, _, _, en)
+		if Globals and Globals.FREEROAM then
+			Globals.FREEROAM.Trainer_InfiniteBattery = en
+			SafeNotify(en and "BotNet Infinita REAL: ON" or "BotNet Infinita REAL: OFF")
+		else
+			SafeNotify("Requiere WD2 Extended activo")
+		end
+	end)
+
+	local recoilIdx = menu:AddCheckbox("Sin Retroceso (No Recoil)", "Elimina el retroceso de todas las armas", function(_, _, _, _, en)
+		if Globals and Globals.FREEROAM then
+			Globals.FREEROAM.Trainer_NoRecoil = en
+			SafeNotify(en and "No Recoil: ON" or "No Recoil: OFF")
+		else
+			SafeNotify("Requiere WD2 Extended activo")
+		end
+	end)
+
+	local droneCdIdx = menu:AddCheckbox("Dron Sin Cooldown (Instantaneo)", "Sin espera al destruir o recoger dron", function(_, _, _, _, en)
+		if Globals and Globals.FREEROAM then
+			Globals.FREEROAM.Trainer_DroneCooldown = en
+			SafeNotify(en and "Dron Sin Cooldown: ON" or "Dron Sin Cooldown: OFF")
+		else
+			SafeNotify("Requiere WD2 Extended activo")
+		end
 	end)
 
 	local noclipIdx = menu:AddCheckbox("Volar (Noclip)", "Atraviesa edificios y vuela libre", function()
@@ -128,6 +162,9 @@ local function QuickActionsMenu()
 	menu:OnUpdate(function()
 		menu:SetChecked(godIdx, QuickHasState("god"))
 		menu:SetChecked(ammoIdx, QuickHasState("unlimitedAmmo"))
+		menu:SetChecked(batIdx, Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_InfiniteBattery == true or false)
+		menu:SetChecked(recoilIdx, Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_NoRecoil == true or false)
+		menu:SetChecked(droneCdIdx, Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_DroneCooldown == true or false)
 		menu:SetChecked(noclipIdx, ScriptHook.HasLocalPlayerNoclip())
 		menu:SetChecked(noPolIdx, QuickHasState("neverWanted"))
 		menu:SetEntryEnabled(noclipIdx, not ScriptHook.HasLocalPlayerFreeCamera())

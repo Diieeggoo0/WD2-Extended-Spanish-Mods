@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v6.3
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v6.4
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.3** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.4** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -39,19 +39,19 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.3** en 
      - `[2]` **Modo Solitario: WATCH_DOGS 2 Extended (Español) + DedSec Trainer Pro (`F4`)**.
      - `[3]` **Modo Solitario: Mod Extra (`data_win64\mods\extra_mod`) + DedSec Trainer Pro (`F4`)**.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
-3. **DedSec Trainer Pro v6.3 (`trainer/`)**
+3. **DedSec Trainer Pro v6.4 (`trainer/`)**
    - Menú nativo (`UI.SimpleMenu` en `F4`), sin caída de FPS, sin textos corruptos y 100 % en español.
    - **Compatible con teclados 60 %:** cada submenú incluye `<< Volver` en la primera fila para navegar solo con `Flechas` + `Enter`.
 
 ---
 
-## Las 11 categorías compactas de DedSec Trainer Pro v6.3
+## Las 11 categorías compactas de DedSec Trainer Pro v6.4
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
 | 0 | **[0] Favoritos (1 Clic)** | Guardar Partida, Quitar Policía, TP a la Mira, Reparar Coche, Limpiar Enemigos de Misión, **Modo Foto Pro** y Resetear Jugador. |
-| 1 | **[1] Acciones Rápidas** | **Presets en 1 clic** (*Stealth*, *DedSec God* y *Chaos*), **Limpiar Toda Búsqueda** (Policía, Seguridad Umeni/AFI, Tezcas, Bratva y todas las bandas), **Tregua Total**, **BotNet Máxima**, Modo Dios, Munición Infinita, Noclip, Guardar Partida, Resetear Jugador, Entity GC, Dinero y Seguidores. |
-| 2 | **[2] Poderes DedSec y Caos** | **Mira Explosiva / Subir o Reparar coche**, **Pantallas de la Ciudad (32 Broadcasts)**, **Retos Sandbox** (*Supervivencia* y *Sigilo Cinematográfico*), **Reality Bender** (*Blackout Max*, *Extreme Slow-Mo*, *Guerra de Bandas*) y **AI Overlord**. |
+| 1 | **[1] Acciones Rápidas** | **Presets en 1 clic**, **BotNet (Batería) Infinita REAL**, **Sin Retroceso (No Recoil)**, **Dron Sin Cooldown**, **Limpiar Toda Búsqueda** (Poli/Seg/Bandas), **Tregua Total**, Modo Dios, Munición, Noclip, Guardar Partida, Resetear, Dinero y Seguidores. |
+| 2 | **[2] Poderes DedSec y Caos** | **WD2 Extended En Vivo** (*ctOS Chaos*, *PaintShops*, *Emboscada*, *Taser RC 1s*, *Focus*, *1ra Persona*), **Mira Explosiva**, **Pantallas de la Ciudad (32 Broadcasts)**, **Retos Sandbox**, **Reality Bender** y **AI Overlord**. |
 | 3 | **[3] Desbloqueos y Progreso** | 84 vehículos + **Barcos (Yacht Club)** + Garajes Raros, Skill Tree + **Mejoras de Hackeo**, Subir Nivel (+10/11 RP), pinturas, skins de armas/RC, ropa de tiendas/DLC/recompensas y emotes. |
 | 4 | **[4] Misiones y Juego** | **Asistente de Misiones** (Modo Pasar Misión Rápido, Limpiar Enemigos de Zona, Hackear/Abrir Puertas en Mira), Completar Misión + Guardado, Carreras, Checkpoint y Abortar. |
 | 5 | **[5] Teletransporte (50+)** | Coordenadas en vivo, TP a la mira, **Concesionarios y Bases Clave** (*Auto Elite*, *Total Motors*, *Yacht Club*, *HQ*), **3 Slots persistentes en disco**, 30+ interiores (LMA) y 20 lugares de SF. |

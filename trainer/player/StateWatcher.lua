@@ -110,9 +110,10 @@ end
 function StateWatcher:BuildStatusString()
 	local g = (self.State["god"] == true) and 1 or 0
 	local a = (self.State["unlimitedAmmo"] == true) and 1 or 0
+	local b = (Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_InfiniteBattery == true) and 1 or 0
 	local w = (self.State["neverWanted"] == true) and 0 or 1
 	local v = (Script().VehicleGod == true) and 1 or 0
-	return string.format("DedSec v6.3 | God:%d Ammo:%d Search:%d Veh:%d", g, a, w, v)
+	return string.format("DedSec v6.4 | G:%d A:%d B:%d W:%d V:%d", g, a, b, w, v)
 end
 
 function StateWatcher:OnUpdate()
