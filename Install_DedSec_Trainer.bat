@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title DedSec Trainer Pro v6.1 + WD2 Extended Espanol - Instalador Paso a Paso
+title DedSec Trainer Pro v6.2 + WD2 Extended Espanol - Instalador Paso a Paso
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
@@ -31,7 +31,7 @@ if not errorlevel 1 (
 :STEP1_DETECT
 cls
 echo ====================================================================
-echo     DEDSEC TRAINER PRO v6.1 + WD2 EXTENDED ESPANOL + MODS
+echo     DEDSEC TRAINER PRO v6.2 + WD2 EXTENDED ESPANOL + MODS
 echo                   INSTALADOR PASO A PASO (PC)
 echo ====================================================================
 echo.
@@ -102,7 +102,7 @@ echo [OK] Nomad ScriptHook detectado correctamente.
 echo.
 
 echo ====================================================================
-echo [PASO 3/5] Instalando DedSec Trainer Pro v6.1...
+echo [PASO 3/5] Instalando DedSec Trainer Pro v6.2...
 echo ====================================================================
 echo.
 
@@ -119,7 +119,7 @@ if exist "%SH_DIR%\data\scripts\teleporter" (
     )
 )
 
-echo Copiando scripts de DedSec Trainer Pro v6.1...
+echo Copiando scripts de DedSec Trainer Pro v6.2...
 xcopy "%TRAINER_SRC%" "%SH_DIR%\data\scripts\trainer\" /E /I /Y /Q >nul
 if errorlevel 1 (
     echo [ERROR] No se pudieron copiar los archivos. Ejecuta como Administrador.
@@ -130,7 +130,21 @@ if errorlevel 1 (
 if exist "%SH_DIR%\data\config.json" (
     powershell -NoProfile -Command "$p='%SH_DIR%\data\config.json'; $t=[System.IO.File]::ReadAllText($p).Replace('\"enableAutoRefresh\": true','\"enableAutoRefresh\": false'); [System.IO.File]::WriteAllText($p,$t,(New-Object System.Text.UTF8Encoding $false))" >nul 2>&1
 )
-echo [OK] DedSec Trainer Pro v6.1 instalado y optimizado (enableAutoRefresh=false).
+echo [OK] DedSec Trainer Pro v6.2 instalado y optimizado (enableAutoRefresh=false).
+rem Comprobar Ubisoft Connect Overlay (causa habitual de crashes con ScriptHook)
+set "UBI_CFG=%LOCALAPPDATA%\Ubisoft Game Launcher\settings.yaml"
+if exist "%UBI_CFG%" (
+    findstr /I /C:"overlay.enabled: true" "%UBI_CFG%" >nul 2>&1
+    if not errorlevel 1 (
+        echo.
+        echo [AVISO] Se detecto Ubisoft Connect Overlay ACTIVADO (puede causar crashes al iniciar).
+        set /p "FIX_OV=Quieres desactivar Ubisoft Overlay automaticamente? (S/N): "
+        if /I "!FIX_OV!"=="S" (
+            powershell -NoProfile -Command "$p='%UBI_CFG%'; $t=[System.IO.File]::ReadAllText($p).Replace('overlay.enabled: true','overlay.enabled: false'); [System.IO.File]::WriteAllText($p,$t,(New-Object System.Text.UTF8Encoding $false))"
+            echo [OK] Ubisoft Connect Overlay desactivado correctamente.
+        )
+    )
+)
 echo.
 
 echo ====================================================================

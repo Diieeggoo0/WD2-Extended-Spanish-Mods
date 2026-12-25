@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v6.0.0 (Menu unico F4 | 13 Categorias | Teclado 60%)
+-- DEDSEC TRAINER PRO v6.2.0 (Menu compacto 11 Categorias | Teclado 60%)
 -- ============================================================================
 local script = Script()
 
@@ -20,7 +20,7 @@ menu:OnUpdate(function()
 	menu:SetTitle(BuildStatusString())
 end)
 
--- 13 Categorias ordenadas y sin duplicados
+-- 11 Categorias compactas (Reality Bender + AI integrados en [2] Poderes DedSec y Caos)
 SimpleTrainerMenuItems = {}
 include("Favorites.lua")
 include("QuickActions.lua")
@@ -35,10 +35,7 @@ include("WorldQuick.lua")
 include("Character.lua")
 
 if type(EntityMasterMenu) == "function" then
-	table.insert(SimpleTrainerMenuItems, { "[11] Entity Master", "Spawn hash, lista, IA y Entity GC", Script():CacheMenu(EntityMasterMenu) })
-end
-if type(RealityBenderMenu) == "function" then
-	table.insert(SimpleTrainerMenuItems, { "[12] Reality Bender", "Blackout Max, glitch, slowmo y AI", Script():CacheMenu(RealityBenderMenu) })
+	table.insert(SimpleTrainerMenuItems, { "[11] Entity Master", "Spawn hash, escolta y Entity GC", Script():CacheMenu(EntityMasterMenu) })
 end
 
 for _, data in ipairs(SimpleTrainerMenuItems) do

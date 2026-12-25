@@ -1,6 +1,6 @@
 -- player/OutfitManager.lua - 5-slot Outfit Saver & Model Manager (v5.6.0)
 OutfitManager = {
-	Slots = {},
+	Slots = (Storage and Storage.Data and Storage.Data.OutfitSlots) or {},
 	MaxSlots = 5,
 	DefaultMarcusModel = "_W2CH_MOD_AVATARPRESETS_DONOTUSE.avatar_Dedsec",
 	LastAppliedModel = nil
@@ -99,6 +99,10 @@ function OutfitManager:SaveSlot(slot, customName)
 	end
 	local label = (type(customName) == "string" and #customName > 0) and customName or ("Outfit " .. idx)
 	self.Slots[idx] = { name = label, model = model }
+	if Storage then
+		Storage.Data.OutfitSlots = self.Slots
+		Storage:Save()
+	end
 	SafeNotify(string.format("Slot %d guardado: %s", idx, label))
 	return true
 end

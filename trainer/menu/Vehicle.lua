@@ -15,9 +15,9 @@ local function IsPlayerInVehicle()
 	return GetCurVeh() ~= GetInvalidEntityId()
 end
 
-Script().WarpIntoSpawnedVehicles = true
+Script().WarpIntoSpawnedVehicles = (Storage and Storage.Data and Storage.Data.WarpIntoSpawnedVehicles ~= nil) and Storage.Data.WarpIntoSpawnedVehicles or true
 Script().VehicleGod = false
-Script().PreviewMode3D = true
+Script().PreviewMode3D = (Storage and Storage.Data and Storage.Data.PreviewMode3D ~= nil) and Storage.Data.PreviewMode3D or true
 local PreviewVehId = nil
 local PreviewVehName = nil
 local VehMenuRef = nil
@@ -163,6 +163,7 @@ local function SpawnCategoriesMenu()
 
 	local prevIdx = menu:AddCheckbox("Vista Previa 3D (Donde Miras)", "Aparece en tu mira antes de subir", function(_, _, _, _, en)
 		Script().PreviewMode3D = en
+		if Storage then Storage.Data.PreviewMode3D = en; Storage:Save() end
 		if not en then ClearPreviewVehicle() end
 		SafeNotify(en and "Showroom 3D: ON" or "Spawn Directo: ON")
 	end)
@@ -286,7 +287,10 @@ local function VehicleMenu()
 	menu:SetTitle("[6] GARAJE DEDSEC")
 	AddBackButton(menu)
 
-	local warpIdx = menu:AddCheckbox("Entrar al Spawnear / Confirmar", "Te sube automaticamente al coche", function(_, _, _, _, enabled) Script().WarpIntoSpawnedVehicles = enabled end)
+	local warpIdx = menu:AddCheckbox("Entrar al Spawnear / Confirmar", "Te sube automaticamente al coche", function(_, _, _, _, enabled)
+		Script().WarpIntoSpawnedVehicles = enabled
+		if Storage then Storage.Data.WarpIntoSpawnedVehicles = enabled; Storage:Save() end
+	end)
 	menu:AddButton("Showroom 3D / Spawnear Vehiculo", "Vista previa 3D donde apuntas", Script():CacheMenu(SpawnCategoriesMenu))
 	menu:AddButton("Clonar Vehiculo al que Apuntas", "Copia exacta del coche en mira", DedSecCloneTargetVehicle)
 	local customsIdx = menu:AddButton("DedSec Customs (Mi Vehiculo)", "Reparar, pinturas, matricula y luces", Script():CacheMenu(DedSecCustomsMenu))

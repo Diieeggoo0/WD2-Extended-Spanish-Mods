@@ -114,6 +114,29 @@ local function SanFranciscoSpotsMenu()
 	return menu
 end
 
+local KeyLocations = {
+	{ "Auto Elite (Concesionario SF)",   1142.0,  295.0,  49.0, "Compra coches deportivos WD2E" },
+	{ "Total Motors (Concesionario)",     235.0,  615.0,  16.0, "Compra motos y coches estandar" },
+	{ "Yacht Club (Barcos SF)",          1465.0, -790.0,   5.0, "Compra barcos y veleros" },
+	{ "Hackerspace SF (Principal)",       562.0,  160.0,  15.0, "Base principal de DedSec" },
+	{ "Hackerspace Oakland",            -2338.0, -435.0,  15.0, "Base DedSec en Oakland" },
+	{ "Alcatraz (Isla)",                  315.0,-1420.0,  28.0, "Isla de Alcatraz" }
+}
+
+local function KeyLocationsMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("CONCESIONARIOS Y BASES")
+	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
+	for _, loc in ipairs(KeyLocations) do
+		local name, x, y, z, hint = loc[1], loc[2], loc[3], loc[4], loc[5]
+		menu:AddButton(name, hint, function()
+			pcall(ScriptHook.Teleport, x, y, z)
+			SafeNotify("TP: " .. name)
+		end)
+	end
+	return menu
+end
+
 local function WorldTeleportMenu()
 	local menu = UI.SimpleMenu()
 	WorldTeleportMenuRef = menu
@@ -121,8 +144,9 @@ local function WorldTeleportMenu()
 	AddBackButton(menu)
 
 	menu:AddButton("TP a donde apuntas (Mira)", "Salta al punto donde apunta tu camara", DedSecTeleportToReticle)
-	menu:AddButton("Guardar Posicion Rapida (Slot 1)", "Guarda tu posicion actual en Slot 1", function() SavePosSlot(1) end)
-	menu:AddButton("Volver a Posicion Rapida (Slot 1)", "Regresa al Slot 1 guardado", function() LoadPosSlot(1) end)
+	menu:AddButton("Concesionarios y Bases Clave", "Auto Elite, Total Motors, Yacht, HQ", Script():CacheMenu(KeyLocationsMenu))
+	menu:AddButton("Guardar Posicion Rapida (Slot 1)", "Guarda tu posicion en disco (Slot 1)", function() QuickSave(1) end)
+	menu:AddButton("Volver a Posicion Rapida (Slot 1)", "Regresa al Slot 1 guardado", function() QuickLoad(1) end)
 	menu:AddButton("Gestionar 3 Slots de Posicion", "Guarda y carga hasta 3 ubicaciones", Script():CacheMenu(SavedSlotsMenu))
 	menu:AddButton("Interiores y Zonas Secretas (30+)", "Alcatraz, Blume, FBI, Dusan, Yate...", Script():CacheMenu(SecretInteriorsMenu))
 	menu:AddButton("Lugares de San Francisco (20)", "Golden Gate, Pier 39, Marin, Stanford", Script():CacheMenu(SanFranciscoSpotsMenu))

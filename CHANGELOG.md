@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.2.0] - 2026-12-25
+
+### Añadido
+- **Persistencia en disco (`player/Storage.lua`):** guarda automáticamente entre partidas tus **5 Slots de Outfit Saver**, **3 Slots de QuickSave**, *Showroom 3D* y *Entrar al Spawnear* en `ScriptHook/data/dedsec_settings.lua`.
+- **Pantallas de la Ciudad (32 Broadcasts)** (`ScriptHook.PlayBroadcast`) y **Retos Sandbox** (*Supervivencia Nivel 5 + Guerra de Bandas* y *Sigilo Cinematográfico*) integrados en el menú compacto **`[2] Poderes DedSec y Caos`** (11 categorías totales).
+- **Concesionarios y Bases Clave** en `[5] Teletransporte` (*Auto Elite*, *Total Motors*, *Yacht Club*, *Hackerspace SF*, *Oakland* y *Alcatraz*).
+- **Instalador y Launcher Pro v6.2:** detector automático de **Ubisoft Connect Overlay** en `Install_DedSec_Trainer.bat`, **Backup de Partidas Guardadas en 1 clic**, **Gestor dinámico de cualquier mod `patch3`** y **Auto-Actualizador desde GitHub Releases** en `Watch_Dogs_2_Launcher.bat`.
+- **Plantillas de Issues (`.github/ISSUE_TEMPLATE/`)** y **FAQ** en `README.md`.
+
 ## [6.1.0] - 2026-12-25 (Estabilidad y Funciones 100 % Reales)
 
 ### Corregido

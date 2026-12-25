@@ -1,5 +1,5 @@
 -- player/QuickSave.lua - 3-slot position Quick Save / Quick Load (v5.3.0)
-local QuickSaveSlots = {}
+local QuickSaveSlots = (Storage and Storage.Data and Storage.Data.QuickSaveSlots) or {}
 Script().QuickSaveSlots = QuickSaveSlots
 
 local function ValidateSlot(slot)
@@ -32,7 +32,11 @@ function QuickSave(slot)
 	end
 
 	QuickSaveSlots[idx] = { x, y, z }
-	SafeNotify(string.format("QuickSave %d: %.0f, %.0f, %.0f", idx, x, y, z))
+	if Storage then
+		Storage.Data.QuickSaveSlots = QuickSaveSlots
+		Storage:Save()
+	end
+	SafeNotify(string.format("QuickSave %d guardado en disco", idx))
 	return true
 end
 

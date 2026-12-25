@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Watch Dogs 2 - Launcher Selector (Normal / WD2 Extended Español + Mods)
+title Watch Dogs 2 - Launcher Pro v6.2 (Normal / WD2E Espanol / Mods / Backup / Update)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  Watch Dogs 2 - Selector de Modo Seguro (Online / WD2E Español + Mods)
+rem  Watch Dogs 2 - Launcher Pro Seguro (Online / WD2E Espanol + Mods + Backup)
 rem  Repositorio: https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
 rem  Licencia: MIT (Solo uso offline en modo Solitario con -eac_launcher)
 rem ============================================================================
@@ -36,7 +36,7 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo         WATCH DOGS 2 - LAUNCHER SELECTOR (WD2E ESPANOL + MODS)
+echo       WATCH DOGS 2 - LAUNCHER PRO v6.2 (WD2E ESPANOL + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!
@@ -45,19 +45,23 @@ echo ====================================================================
 echo.
 echo   [1] Modo NORMAL (Online / Vanilla / Sin Mods ni ScriptHook)
 echo   [2] Modo SOLITARIO: WATCH_DOGS 2 Extended (Espanol) + Trainer [!WD2E_AVAIL!]
-echo   [3] Modo SOLITARIO: Mod Extra (data_win64\mods\extra_mod) + Trainer
+echo   [3] Modo SOLITARIO: Elegir Cualquier Mod patch3 (data_win64\mods)
 echo   [4] Modo SOLITARIO: Solo ScriptHook + DedSec Trainer Pro (Sin patch3)
-echo   [5] Abrir carpeta de Mods (data_win64\mods)
-echo   [6] Salir
+echo   [5] Hacer Backup de Partida Guardada (Mis Documentos\WD2_Save_Backups)
+echo   [6] Buscar y Actualizar DedSec Trainer Pro desde GitHub (1 Clic)
+echo   [7] Abrir carpeta de Mods (data_win64\mods)
+echo   [8] Salir
 echo.
-set /p "OP=Elige una opcion (1-6): "
+set /p "OP=Elige una opcion (1-8): "
 
 if "%OP%"=="1" goto MODE_NORMAL
 if "%OP%"=="2" goto MODE_WD2E
-if "%OP%"=="3" goto MODE_EXTRA
+if "%OP%"=="3" goto MODE_PICK_MOD
 if "%OP%"=="4" goto MODE_SH_ONLY
-if "%OP%"=="5" goto OPEN_MODS
-if "%OP%"=="6" exit /b 0
+if "%OP%"=="5" goto BACKUP_SAVES
+if "%OP%"=="6" goto AUTO_UPDATE
+if "%OP%"=="7" goto OPEN_MODS
+if "%OP%"=="8" exit /b 0
 goto MENU
 
 :CHECK_RUNNING
@@ -65,7 +69,7 @@ tasklist /FI "IMAGENAME eq WatchDogs2.exe" 2>nul | find /I "WatchDogs2.exe" >nul
 if not errorlevel 1 (
     echo.
     echo [AVISO] WatchDogs2.exe esta abierto ahora mismo.
-    echo Cierra el juego completamente antes de cambiar de modo o mods.
+    echo Cierra el juego completamente antes de cambiar de modo o actualizar.
     echo.
     pause
     exit /b 1
@@ -91,8 +95,6 @@ if not exist "%MODS_DIR%\%TARGET_MOD%\patch3.dat" (
     echo.
     echo [ERROR] No se encontro patch3.dat en:
     echo %MODS_DIR%\%TARGET_MOD%\
-    echo Copia ahi los archivos patch3.dat y patch3.fat del mod y reintenta.
-    echo.
     pause
     exit /b 1
 )
@@ -107,15 +109,11 @@ echo %TARGET_MOD%> "%ACTIVE_MARKER%"
 exit /b 0
 
 :ENABLE_SH
-if exist "%GAME_BIN%\dinput8.dll.off" (
-    ren "%GAME_BIN%\dinput8.dll.off" "dinput8.dll" >nul 2>&1
-)
+if exist "%GAME_BIN%\dinput8.dll.off" ren "%GAME_BIN%\dinput8.dll.off" "dinput8.dll" >nul 2>&1
 exit /b 0
 
 :DISABLE_SH
-if exist "%GAME_BIN%\dinput8.dll" (
-    ren "%GAME_BIN%\dinput8.dll" "dinput8.dll.off" >nul 2>&1
-)
+if exist "%GAME_BIN%\dinput8.dll" ren "%GAME_BIN%\dinput8.dll" "dinput8.dll.off" >nul 2>&1
 exit /b 0
 
 :MODE_NORMAL
@@ -127,7 +125,6 @@ if exist "%MODS_DIR%\vanilla_backup\patch3.dat" (
     move /Y "%MODS_DIR%\vanilla_backup\patch3.dat" "%DATA_DIR%\patch3.dat" >nul
     if exist "%MODS_DIR%\vanilla_backup\patch3.fat" move /Y "%MODS_DIR%\vanilla_backup\patch3.fat" "%DATA_DIR%\patch3.fat" >nul
 )
-echo.
 echo [OK] Modo Normal (Online / Sin Mods) listo. Iniciando Watch Dogs 2...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe"
 timeout /t 2 >nul
@@ -142,23 +139,44 @@ if /I not "%CUR_MOD%"=="wd2_extended" (
     if errorlevel 1 goto MENU
 )
 call :ENABLE_SH
-echo.
 echo [OK] Iniciando Watch Dogs 2 Extended (Espanol) + DedSec Trainer Pro (F4)...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe" -eac_launcher
 timeout /t 2 >nul
 exit /b 0
 
-:MODE_EXTRA
+:MODE_PICK_MOD
 call :CHECK_RUNNING
 if errorlevel 1 goto MENU
-if /I not "%CUR_MOD%"=="extra_mod" (
+cls
+echo ====================================================================
+echo         GESTOR DINAMICO DE MODS patch3 (data_win64\mods)
+echo ====================================================================
+set "IDX=0"
+for /D %%D in ("%MODS_DIR%\*") do (
+    if /I not "%%~nxD"=="vanilla_backup" (
+        set /a IDX+=1
+        set "MOD_!IDX!=%%~nxD"
+        echo   [!IDX!] %%~nxD
+    )
+)
+if "!IDX!"=="0" (
+    echo No hay carpetas de mods en %MODS_DIR%
+    pause
+    goto MENU
+)
+echo   [0] Volver
+echo.
+set /p "MSEL=Elige numero de mod: "
+if "%MSEL%"=="0" goto MENU
+set "CHOSEN=!MOD_%MSEL%!"
+if not defined CHOSEN goto MODE_PICK_MOD
+if /I not "%CUR_MOD%"=="%CHOSEN%" (
     call :UNLOAD_ACTIVE_MOD
-    call :LOAD_MOD "extra_mod"
+    call :LOAD_MOD "%CHOSEN%"
     if errorlevel 1 goto MENU
 )
 call :ENABLE_SH
-echo.
-echo [OK] Iniciando Mod Extra + DedSec Trainer Pro (F4)...
+echo [OK] Iniciando %CHOSEN% + DedSec Trainer Pro (F4)...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe" -eac_launcher
 timeout /t 2 >nul
 exit /b 0
@@ -168,11 +186,28 @@ call :CHECK_RUNNING
 if errorlevel 1 goto MENU
 call :UNLOAD_ACTIVE_MOD
 call :ENABLE_SH
-echo.
 echo [OK] Iniciando Solo ScriptHook + DedSec Trainer Pro (F4)...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe" -eac_launcher
 timeout /t 2 >nul
 exit /b 0
+
+:BACKUP_SAVES
+echo.
+echo Buscando partidas guardadas de Watch Dogs 2 (Ubisoft ID 2688)...
+powershell -NoProfile -Command "$src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $dst = Join-Path $docs ('WD2_Save_Backups\backup_' + $stamp); $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host '[AVISO] No se encontro carpeta 2688 en Ubisoft savegames.' } else { New-Item -ItemType Directory -Path $dst -Force | Out-Null; foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $dst -Recurse -Force }; Write-Host ('[OK] Backup guardado en: ' + $dst) }"
+echo.
+pause
+goto MENU
+
+:AUTO_UPDATE
+call :CHECK_RUNNING
+if errorlevel 1 goto MENU
+echo.
+echo Consultando ultima Release en GitHub (Diieeggoo0/WD2-Extended-Spanish-Mods)...
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release.' }; Write-Host ('Descargando ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('wd2_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $tr = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'trainer' | Select-Object -First 1; if (-not $tr) { throw 'No se encontro carpeta trainer en el ZIP.' }; $dest = '%GAME_BIN%\ScriptHook\data\scripts\trainer'; Copy-Item -LiteralPath $tr.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] DedSec Trainer Pro actualizado a ' + $rel.tag_name + '!')"
+echo.
+pause
+goto MENU
 
 :OPEN_MODS
 if not exist "%MODS_DIR%\wd2_extended" mkdir "%MODS_DIR%\wd2_extended" >nul 2>&1
