@@ -79,6 +79,36 @@ local function FactionsRelMenu()
 	return menu
 end
 
+local function CinematicCamerasMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("CAMARAS CINEMATOGRAFICAS")
+	AddBackButton(menu, CharRef, "<< Atras (Personaje)")
+
+	menu:AddButton("Restaurar Camara (Volver a Marcus)", "Resetea la camara detras del jugador", function()
+		pcall(ScriptHook.CameraReset)
+		if type(ResetCameraPosition) == "function" then pcall(ResetCameraPosition) end
+		SafeNotify("Camara restaurada")
+	end)
+	menu:AddButton("Desenfoque Fondo (DoF): ON", "Efecto cine Depth of Field", function()
+		if type(EnableCameraDoF) == "function" then pcall(EnableCameraDoF, 1); SafeNotify("Camera DoF: ON") end
+	end)
+	menu:AddButton("Desenfoque Fondo (DoF): OFF", "Desactiva Depth of Field", function()
+		if type(EnableCameraDoF) == "function" then pcall(EnableCameraDoF, 0); SafeNotify("Camera DoF: OFF") end
+	end)
+	if CameraSpots then
+		for _, spot in ipairs(CameraSpots) do
+			local name, c = spot[1], spot[2]
+			if c then
+				menu:AddButton("Vista: " .. name, "Camara fija en " .. name, function()
+					pcall(ScriptHook.CameraSetCustom, c[1], c[2], c[3], c[4], c[5], c[6])
+					SafeNotify("Camara: " .. name)
+				end)
+			end
+		end
+	end
+	return menu
+end
+
 local function CharacterMenu()
 	local menu = UI.SimpleMenu()
 	CharRef = menu
@@ -88,6 +118,7 @@ local function CharacterMenu()
 	local photoIdx = menu:AddCheckbox("Modo Foto Pro (1 Clic)", "FreeCam + Sin HUD + SlowMo + Lluvia", function()
 		DedSecTogglePhotoMode()
 	end)
+	menu:AddButton("Camaras Cinematograficas (13 Vistas)", "Angulos de pelicula + DoF + Reset", Script():CacheMenu(CinematicCamerasMenu))
 	local freecamIdx = menu:AddCheckbox("Camara Libre (FreeCam)", "Mueve la camara libremente", function()
 		pcall(ScriptHook.SetLocalPlayerFreeCamera, not ScriptHook.HasLocalPlayerFreeCamera())
 	end)

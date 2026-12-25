@@ -114,7 +114,7 @@ local function SanFranciscoSpotsMenu()
 	return menu
 end
 
-local KeyLocations = {
+DedSecKeyLocations = {
 	{ "Auto Elite (Concesionario SF)",   1142.0,  295.0,  49.0, "Compra coches deportivos WD2E" },
 	{ "Total Motors (Concesionario)",     235.0,  615.0,  16.0, "Compra motos y coches estandar" },
 	{ "Yacht Club (Barcos SF)",          1465.0, -790.0,   5.0, "Compra barcos y veleros" },
@@ -127,7 +127,7 @@ local function KeyLocationsMenu()
 	local menu = UI.SimpleMenu()
 	menu:SetTitle("CONCESIONARIOS Y BASES")
 	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
-	for _, loc in ipairs(KeyLocations) do
+	for _, loc in ipairs(DedSecKeyLocations) do
 		local name, x, y, z, hint = loc[1], loc[2], loc[3], loc[4], loc[5]
 		menu:AddButton(name, hint, function()
 			pcall(ScriptHook.Teleport, x, y, z)

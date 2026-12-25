@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.1.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.3.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function(password)
@@ -266,6 +266,67 @@ end, {}, "Clona delante de ti el vehiculo al que apuntas")
 ScriptHook.RegisterCommand("cleanmission", function()
 	if type(DedSecClearMissionEnemies) == "function" then DedSecClearMissionEnemies() end
 end, {}, "Limpia enemigos y policia de la zona de mision")
+
+ScriptHook.RegisterCommand("camreset", function()
+	pcall(ScriptHook.CameraReset)
+	if type(ResetCameraPosition) == "function" then pcall(ResetCameraPosition) end
+	SafeNotify("Camara restaurada")
+end, {}, "Restaura la camara detras de Marcus")
+
+ScriptHook.RegisterCommand("tp", function(query)
+	local q = string.lower(tostring(query or ""))
+	if #q == 0 then
+		print("Uso: tp <lugar> (ej: tp alcatraz, tp auto, tp golden, tp nudle)")
+		return
+	end
+	-- 1. Concesionarios y Bases Clave
+	if DedSecKeyLocations then
+		for _, loc in ipairs(DedSecKeyLocations) do
+			if string.find(string.lower(loc[1]), q, 1, true) then
+				pcall(ScriptHook.Teleport, loc[2], loc[3], loc[4])
+				SafeNotify("TP: " .. loc[1])
+				print("TP -> " .. loc[1])
+				return
+			end
+		end
+	end
+	-- 2. Lugares de San Francisco
+	if TeleportSpots then
+		for _, spot in pairs(TeleportSpots) do
+			local name, pos = spot[1], spot[2]
+			if name and pos and string.find(string.lower(name), q, 1, true) then
+				pcall(ScriptHook.Teleport, pos[1], pos[2], pos[3])
+				SafeNotify("TP: " .. name)
+				print("TP -> " .. name)
+				return
+			end
+		end
+	end
+	-- 3. Interiores secretos (DATA)
+	if DATA then
+		for _, locs in pairs(DATA) do
+			for locName, locData in pairs(locs) do
+				if string.find(string.lower(locName), q, 1, true) then
+					local layer, x, y, z, is_mission = unpack(locData)
+					if layer and tablelength(layer) > 0 and Script().tp_state then
+						local n = tablelength(layer)
+						for idx, l in pairsByKeys(layer) do
+							if idx == n then Script().tp_state:LoadLayer_and_tp(l, x, y, z, is_mission)
+							else Script().tp_state:LoadLayer(l) end
+						end
+					else
+						pcall(ScriptHook.Teleport, x, y, z)
+					end
+					SafeNotify("TP Interior: " .. locName)
+					print("TP Interior -> " .. locName)
+					return
+				end
+			end
+		end
+	end
+	print("Lugar no encontrado para: " .. q)
+	SafeNotify("TP no encontrado: " .. q)
+end, { { name = "lugar", type = CommandArgumentType.String } }, "Teletransporte por nombre (ej: tp alcatraz, tp auto, tp golden)")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

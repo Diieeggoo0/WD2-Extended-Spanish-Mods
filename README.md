@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v6.2
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v6.3
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.2** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.3** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -39,13 +39,13 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.2** en 
      - `[2]` **Modo Solitario: WATCH_DOGS 2 Extended (Español) + DedSec Trainer Pro (`F4`)**.
      - `[3]` **Modo Solitario: Mod Extra (`data_win64\mods\extra_mod`) + DedSec Trainer Pro (`F4`)**.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
-3. **DedSec Trainer Pro v6.2 (`trainer/`)**
+3. **DedSec Trainer Pro v6.3 (`trainer/`)**
    - Menú nativo (`UI.SimpleMenu` en `F4`), sin caída de FPS, sin textos corruptos y 100 % en español.
    - **Compatible con teclados 60 %:** cada submenú incluye `<< Volver` en la primera fila para navegar solo con `Flechas` + `Enter`.
 
 ---
 
-## Las 11 categorías compactas de DedSec Trainer Pro v6.2
+## Las 11 categorías compactas de DedSec Trainer Pro v6.3
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
@@ -59,7 +59,7 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.2** en 
 | 7 | **[7] Armería DedSec** | Recargar Munición + BotNet + Granadas, armas especiales/silenciadas/DLC (*SpecOps*, *Biometric*, *Cyberpunk*, *Doradas*, *Taser*) y 6 categorías con buscador. |
 | 8 | **[8] Packs de Ropa (61)** | **61 packs y personajes reales en 7 categorías** (Wrench, Sitara, Josh, Dusan, Jordi Chin, Policía SFPD, Aiden WD1, Shuffler, Neon...), **Outfit Saver (5 slots nombrables)**, **Model Tools** y **Armario sin restricciones**. |
 | 9 | **[9] Mundo y Clima** | Hora en vivo + **Timelapse**, cámara lenta (`0.25x–2x`), clima + **Tormenta de Arena**, Calles Mojadas, **Ciudad Vacía (Tráfico/Peatones)**, **Motion Blur**, semáforos y policía. |
-| 10 | **[10] Personaje, Gadgets y Cámara** | **Modo Foto Pro (1 Clic)**, FreeCam, ocultar HUD y Minimapa independiente, modelos NPC, facciones, conectar/desconectar Dron y Jumper RC. |
+| 10 | **[10] Personaje, Gadgets y Cámara** | **Modo Foto Pro (1 Clic)**, **Cámaras Cinematográficas (13 vistas + DoF)**, FreeCam, ocultar HUD y Minimapa independiente, modelos NPC, facciones, Dron y Jumper RC. |
 | 11 | **[11] Entity Master** | Spawn por Hash/Archetype, lista dinámica de entidades (TP, congelar, invencible, autónomo IA, seguir), **Escolta Invencible en Mira**, inspeccionar mira y **Entity GC** (máx. 25). |
 
 ---
@@ -90,7 +90,7 @@ Pack completo de instalación, launcher seguro y **DedSec Trainer Pro v6.2** en 
 | **`Flechas Arriba / Abajo`** | Desplazarse por las opciones |
 | **`Enter`** | Seleccionar / activar (y usar **`<< Volver`** en teclados 60 %) |
 | **`Supr` (`Delete`)** / **`Numpad 0`** | Retroceder al menú anterior |
-| **`F1`** | Consola de comandos (`reloadall`, `god`, `wanted 0`, `photomode`, `cloneveh`, `cleanmission`, `blackoutmax`, `slowmo`, `qs`/`ql`, `outfit`, `dumpall`, `status`, `help`) |
+| **`F1`** | Consola de comandos (`reloadall`, `tp <lugar>`, `camreset`, `god`, `wanted 0`, `photomode`, `cloneveh`, `cleanmission`, `blackoutmax`, `slowmo`, `qs`/`ql`, `outfit`, `dumpall`, `status`, `help`) |
 
 ---
 

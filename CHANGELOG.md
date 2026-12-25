@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.3.0] - 2026-12-25
+
+### Añadido
+- **Editor visual de `WD2E_Config.txt` en `Watch_Dogs_2_Launcher.bat` (opción `[7]`):** activa/desactiva en 1 clic *Primera Persona*, *Modo Focus (WD1)*, *Reputación*, *Emboscadas*, *Taser del Jumper RC*, *Tiendas de Tatuajes*, *Penalización por Muerte/Arresto* y *Perfil ctOS de Marcus*.
+- **Cámaras Cinematográficas (`CameraSpots` + `EnableCameraDoF` + `camreset`)** en `[10] Personaje, Gadgets y Cámara` (13 ángulos de película + Depth of Field).
+- **Teletransporte por nombre en consola `F1` (`tp <lugar>`):** busca instantáneamente entre Concesionarios/Bases, 20 lugares de San Francisco y 30+ interiores secretos (ej. `tp alcatraz`, `tp auto`, `tp golden`, `tp nudle`).
+- **Coche Autónomo IA en Calle** en `[6] Garaje DedSec` y **Guía de Supervivencia + Datos Narrativos** en `[3] Desbloqueos y Progreso`.
+
 ## [6.2.0] - 2026-12-25
 
 ### Añadido

@@ -293,6 +293,17 @@ local function VehicleMenu()
 	end)
 	menu:AddButton("Showroom 3D / Spawnear Vehiculo", "Vista previa 3D donde apuntas", Script():CacheMenu(SpawnCategoriesMenu))
 	menu:AddButton("Clonar Vehiculo al que Apuntas", "Copia exacta del coche en mira", DedSecCloneTargetVehicle)
+	menu:AddButton("Invocar Coche Autonomo en Calle", "Spawnea coche IA con conductor cerca", function()
+		local x, y, z = GetLookSpawnCoords()
+		if not x then return end
+		local ok, veh = pcall(SpawnEntityFromArchetype, "Vehicle.Speed_01", x, y, z + 0.5, 0, 0, 0)
+		if ok and veh and veh ~= GetInvalidEntityId() then
+			if EntityManager then EntityManager:Track(veh, "Escolta_IA") end
+			pcall(ActivateInvincibility, veh)
+			pcall(SetIsVehicleAutonomous, veh, 1)
+			SafeNotify("Coche autonomo invocado")
+		end
+	end)
 	local customsIdx = menu:AddButton("DedSec Customs (Mi Vehiculo)", "Reparar, pinturas, matricula y luces", Script():CacheMenu(DedSecCustomsMenu))
 	menu:AddButton("Limpiar Vehiculos Spawneados", "Elimina coches generados (+FPS)", DedSecCleanSpawnedVehicles)
 

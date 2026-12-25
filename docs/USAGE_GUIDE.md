@@ -1,4 +1,4 @@
-# Guía de Uso — DedSec Trainer Pro v6.1
+# Guía de Uso — DedSec Trainer Pro v6.3
 
 Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
 
@@ -83,6 +83,8 @@ Pulsa `F1` dentro del juego para escribir comandos directamente:
 - `tag` — Marca a todos los enemigos cercanos a través de paredes.
 - `tpme` — Teletransporta al punto exacto donde apuntas con la mira.
 - `outfit <nombre>` — Equipa un pack de ropa en 1 segundo (ej: `outfit policia`, `outfit aiden`, `outfit neon`).
+- `tp <lugar>` — Teletransporte inteligente por nombre entre concesionarios, lugares de SF e interiores (ej. `tp alcatraz`, `tp auto`, `tp golden`, `tp nudle`).
+- `camreset` — Restaura la cámara detrás de Marcus tras usar una Cámara Cinematográfica.
 - `photomode` — Activa/desactiva Modo Foto Pro (FreeCam + Sin HUD + Minimapa OFF + SlowMo 0.05x + Calles Mojadas).
 - `cloneveh` — Clona delante de ti el vehículo exacto al que apuntas con la mira.
 - `cleanmission` — Limpia enemigos y policía de la zona de misión actual.

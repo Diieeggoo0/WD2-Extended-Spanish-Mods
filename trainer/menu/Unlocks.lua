@@ -105,6 +105,10 @@ local function UnlocksCategoryMenu()
 	menu:AddButton("Todos los Emotes", "Todos los gestos de Marcus", function()
 		UnlockTable(ItemEmotes, "Emotes")
 	end)
+	menu:AddButton("Guia Supervivencia y Datos Narrativos", "Desbloquea tutoriales y datos intel", function()
+		UnlockTable(ItemsSurvivalGuide, "Guia Supervivencia")
+		if ItemsNarrative then UnlockTable(ItemsNarrative, "Datos Narrativos") end
+	end)
 
 	return menu
 end

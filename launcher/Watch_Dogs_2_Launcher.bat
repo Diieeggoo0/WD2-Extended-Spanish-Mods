@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Watch Dogs 2 - Launcher Pro v6.2 (Normal / WD2E Espanol / Mods / Backup / Update)
+title Watch Dogs 2 - Launcher Pro v6.3 (Normal / WD2E Espanol / Mods / Config / Update)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
@@ -36,7 +36,7 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo       WATCH DOGS 2 - LAUNCHER PRO v6.2 (WD2E ESPANOL + MODS)
+echo       WATCH DOGS 2 - LAUNCHER PRO v6.3 (WD2E ESPANOL + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!
@@ -49,10 +49,11 @@ echo   [3] Modo SOLITARIO: Elegir Cualquier Mod patch3 (data_win64\mods)
 echo   [4] Modo SOLITARIO: Solo ScriptHook + DedSec Trainer Pro (Sin patch3)
 echo   [5] Hacer Backup de Partida Guardada (Mis Documentos\WD2_Save_Backups)
 echo   [6] Buscar y Actualizar DedSec Trainer Pro desde GitHub (1 Clic)
-echo   [7] Abrir carpeta de Mods (data_win64\mods)
-echo   [8] Salir
+echo   [7] Editor Visual de WD2E_Config.txt (1ra Persona, Focus, Reputacion...)
+echo   [8] Abrir carpeta de Mods (data_win64\mods)
+echo   [9] Salir
 echo.
-set /p "OP=Elige una opcion (1-8): "
+set /p "OP=Elige una opcion (1-9): "
 
 if "%OP%"=="1" goto MODE_NORMAL
 if "%OP%"=="2" goto MODE_WD2E
@@ -60,8 +61,9 @@ if "%OP%"=="3" goto MODE_PICK_MOD
 if "%OP%"=="4" goto MODE_SH_ONLY
 if "%OP%"=="5" goto BACKUP_SAVES
 if "%OP%"=="6" goto AUTO_UPDATE
-if "%OP%"=="7" goto OPEN_MODS
-if "%OP%"=="8" exit /b 0
+if "%OP%"=="7" goto WD2E_EDITOR
+if "%OP%"=="8" goto OPEN_MODS
+if "%OP%"=="9" exit /b 0
 goto MENU
 
 :CHECK_RUNNING
@@ -207,6 +209,17 @@ echo Consultando ultima Release en GitHub (Diieeggoo0/WD2-Extended-Spanish-Mods)
 powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release.' }; Write-Host ('Descargando ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('wd2_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $tr = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'trainer' | Select-Object -First 1; if (-not $tr) { throw 'No se encontro carpeta trainer en el ZIP.' }; $dest = '%GAME_BIN%\ScriptHook\data\scripts\trainer'; Copy-Item -LiteralPath $tr.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] DedSec Trainer Pro actualizado a ' + $rel.tag_name + '!')"
 echo.
 pause
+goto MENU
+
+:WD2E_EDITOR
+set "WD2E_CFG=%GAME_DIR%\WD2E_Config.txt"
+if not exist "%WD2E_CFG%" (
+    echo.
+    echo [AVISO] No se encontro WD2E_Config.txt en: %GAME_DIR%
+    pause
+    goto MENU
+)
+powershell -NoProfile -Command "$p='%WD2E_CFG%'; $keys=@(@('First_Person_Enabled','Primera Persona'),@('Focus_Enabled','Modo Focus (WD1)'),@('Reputation_Enabled','Sistema de Reputacion'),@('Ambush_Enabled','Emboscadas'),@('RC_Taser_Enabled','Taser Jumper RC'),@('TattooShops_Enabled','Tiendas de Tatuajes'),@('WastedBusted_Enabled','Penalizacion Muerte/Arresto'),@('Disable_ctOSMasking','Perfil ctOS Marcus (0=Err 1=Real 2=Oculto)')); while ($true) { Clear-Host; $txt=[System.IO.File]::ReadAllText($p); Write-Host '===================================================================='; Write-Host '          EDITOR VISUAL DE WD2E_Config.txt (1 CLIC)'; Write-Host '===================================================================='; for ($i=0; $i -lt $keys.Count; $i++) { $k=$keys[$i][0]; $lbl=$keys[$i][1]; $m=[regex]::Match($txt, 'Globals\.FREEROAM\.'+$k+'\s*=\s*(\d+)'); $v=if($m.Success){$m.Groups[1].Value}else{'?'}; Write-Host ('  ['+($i+1)+'] '+$lbl.PadRight(44)+' : '+$v) }; Write-Host '  [0] Guardar y Volver al Launcher'; Write-Host ''; $c=Read-Host 'Elige numero a cambiar (0-8)'; if ($c -eq '0') { break }; $idx=[int]$c - 1; if ($idx -ge 0 -and $idx -lt $keys.Count) { $k=$keys[$idx][0]; $m=[regex]::Match($txt, 'Globals\.FREEROAM\.'+$k+'\s*=\s*(\d+)'); if ($m.Success) { $cur=[int]$m.Groups[1].Value; $nv=if($k -eq 'Disable_ctOSMasking'){($cur+1)%3}else{if($cur -eq 0){1}else{0}}; $txt=[regex]::Replace($txt, '(Globals\.FREEROAM\.'+$k+'\s*=\s*)\d+', ('${1}'+$nv)); [System.IO.File]::WriteAllText($p, $txt, (New-Object System.Text.UTF8Encoding $false)) } } }"
 goto MENU
 
 :OPEN_MODS
