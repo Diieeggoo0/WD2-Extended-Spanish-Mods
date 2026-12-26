@@ -1,7 +1,7 @@
 {
 	"name": "DedSec Trainer Pro by Syntex Labs",
 	"author": "Syntex Labs (Diieeggoo0) + Nomad Group",
-	"version": "7.6.0",
+	"version": "7.6.1",
 
 	"entrypoint": "main.lua",
 	"keyBinds": {

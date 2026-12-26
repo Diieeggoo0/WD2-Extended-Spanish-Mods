@@ -1,4 +1,4 @@
--- StateWatcher v7.6.0 - Syntex Labs | Throttled persistent states & Auto-Save Session
+-- StateWatcher v7.6.1 - Syntex Labs | Throttled persistent states & Auto-Save Session
 local StateWatcher = {
 	EventIDs = {},
 	State = {},

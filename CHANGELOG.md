@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.6.1] - 2026-12-26
+
+### Arreglado
+- **Puntos de Investigación (RP) funcionales en el Árbol de Investigación (`trainer/menu/Unlocks.lua`):** ahora otorga la moneda real de Watch Dogs 2 (`ItemComponents["GenericComponents.BotnetComponent"]` = `A4C3212502000080`), los 6 `GenericComponents` requeridos por nodos bloqueados, `SetProgression(1 & 2, pts)` y `SkillPointReward.Skillpoint` en bucle.
+- **Dinero y Seguidores verificados en vivo (`Unlocks.lua`, `QuickActions.lua`):**
+  - `GiveCashAmount` comprueba `GetCash()` antes/después con fallback automático a `ForceSetCash` + `ItemCash["Cash.Million"]`.
+  - `GiveFollowersAmount` aplica `SetProgression(3, pts)` + `GenericComponents.FollowersComponent` (`3C014EAD02000080`) + fallback `ExecuteReward_V3` + `RefreshFollowersWall()`, mostrando el delta real.
+- **Reputación WD2E (`DedSecAddReputation`):** activa `EnableReputation(1)` + `AddReputationPoints(pts)` + `AddReputationIncident` + `DisplayReputationBar()` + `ReputationBarFunc()` con trazado real en consola `F1`.
+- **Comando `testprog` en `F1` (`dev_dumper.lua`):** diagnostica al instante `GetCash()`, `GetFollowers()`, `GetCurrentReputationState()` y componentes reales.
+
 ## [7.6.0] - 2026-12-26
 
 ### Añadido (Identidad Oficial Syntex Labs)

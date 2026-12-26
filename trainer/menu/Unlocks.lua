@@ -64,43 +64,113 @@ local function UnlockTable(tbl, label, filterFn, silent)
 	return count
 end
 
--- +100 Puntos de Investigacion (funciona incluso en Nivel 45+ con +0 RP por nivel)
+-- +Puntos de Investigacion reales (BotnetComponent + Progression 1/2 + Skillpoint)
 local function GiveResearchPoints(amount, silent)
-	local pts = math.floor(tonumber(amount) or 100)
-	local rpId = (Items and Items["SkillPointReward.Skillpoint"]) or "D64BC2C602000080"
-	GiveItemSafe(rpId, pts)
-	-- Respaldo por progression ID 1 (Skill/Research Points en WD2)
+	local pts = math.max(1, math.floor(tonumber(amount) or 100))
+
+	-- 1. Moneda real de Puntos de Investigacion en Watch Dogs 2 (GenericComponents.BotnetComponent)
+	local botnetComp = (ItemComponents and ItemComponents["GenericComponents.BotnetComponent"]) or "A4C3212502000080"
+	GiveItemSafe(botnetComp, pts)
+
+	-- 2. Desbloquear componentes genericos requeridos por nodos del arbol
+	if type(ItemComponents) == "table" then
+		local reqComps = {
+			"GenericComponents.ctOSBackdoor", "GenericComponents.RansomWare",
+			"GenericComponents.SecuritySchematic", "GenericComponents.StolenTechnology",
+			"GenericComponents.VPNAccess", "GenericComponents.ZeroDay"
+		}
+		for _, ck in ipairs(reqComps) do
+			if ItemComponents[ck] then GiveItemSafe(ItemComponents[ck], 1) end
+		end
+	end
+
+	-- 3. Progression IDs 1 y 2 + SkillPointReward en bucle real
 	pcall(ScriptHook.SetProgression, 1, pts)
+	pcall(ScriptHook.SetProgression, 2, pts)
+	local rpId = (Items and Items["SkillPointReward.Skillpoint"]) or "D64BC2C602000080"
+	local loops = math.min(pts, 25)
+	for _ = 1, loops do
+		pcall(ScriptHook.AddInventoryItem, rpId, 1)
+	end
+
 	if not silent then
-		SafeNotify(string.format("+%d Puntos de Investigacion (RP)", pts), "on")
+		SafeNotify(string.format("+%d Puntos Investigacion (RP + BotnetComp)", pts), "on")
+		print(string.format("[Syntex Labs] +%d RP aplicados (BotnetComponent + Progression 1/2 + Skillpoint)", pts))
 	end
 end
 
 DedSecGiveRP = function(amount) GiveResearchPoints(amount or 100, false) end
 
 local function GiveFollowersAmount(amount, silent)
-	local pts = math.floor(tonumber(amount) or 250000)
+	local pts = math.max(1, math.floor(tonumber(amount) or 250000))
+	local before = (type(GetFollowers) == "function") and (select(2, pcall(GetFollowers)) or 0) or 0
+
 	pcall(ScriptHook.SetProgression, 3, pts)
-	if type(RefreshFollowersWall) == "function" then pcall(RefreshFollowersWall) end
-	if not silent then
-		local total = (type(GetFollowers) == "function") and GetFollowers() or nil
-		if total then
-			SafeNotify(string.format("+%d Seguidores | Total: %d", pts, math.floor(total)), "on")
-		else
-			SafeNotify(string.format("+%d Seguidores (Rango Recluta)", pts), "on")
+	local fComp = (ItemComponents and ItemComponents["GenericComponents.FollowersComponent"]) or "3C014EAD02000080"
+	GiveItemSafe(fComp, pts)
+
+	local after = (type(GetFollowers) == "function") and (select(2, pcall(GetFollowers)) or 0) or 0
+	if after <= before then
+		-- Fallback: recompensas reales de seguidores en bucle
+		local fbId = (ItemFollowers and ItemFollowers["CoopStories.Coop.Elite"]) or "44479F8909000080"
+		for _ = 1, 10 do
+			pcall(ScriptHook.AddInventoryItem, fbId, 1)
+			if type(ExecuteReward_V3) == "function" then pcall(ExecuteReward_V3, fbId) end
 		end
+		after = (type(GetFollowers) == "function") and (select(2, pcall(GetFollowers)) or 0) or 0
+	end
+	if type(RefreshFollowersWall) == "function" then pcall(RefreshFollowersWall) end
+
+	if not silent then
+		local delta = math.floor(after - before)
+		if delta > 0 then
+			SafeNotify(string.format("+%d Seguidores | Total: %d", delta, math.floor(after)), "on")
+		else
+			SafeNotify(string.format("+%d Seguidores enviados | Total: %d", pts, math.floor(after)), "on")
+		end
+		print(string.format("[Syntex Labs] Seguidores: %d -> %d (solicitado +%d)", math.floor(before), math.floor(after), pts))
 	end
 end
 
 DedSecGiveFollowers = function(amount) GiveFollowersAmount(amount or 250000, false) end
 
 local function GiveCashAmount(amount, silent)
-	local pts = math.floor(tonumber(amount) or 100000)
+	local pts = math.max(1, math.floor(tonumber(amount) or 100000))
+	local before = 0
+	if type(GetCash) == "function" then
+		local ok, c = pcall(GetCash)
+		if ok and type(c) == "number" then before = c end
+	elseif type(GetLocalPlayerCash) == "function" then
+		local ok, c = pcall(GetLocalPlayerCash)
+		if ok and type(c) == "number" then before = c end
+	end
+
 	pcall(ScriptHook.SetProgression, 0, pts)
+
+	local after = before
+	if type(GetCash) == "function" then
+		local ok, c = pcall(GetCash)
+		if ok and type(c) == "number" then after = c end
+	end
+	if after <= before and type(ForceSetCash) == "function" then
+		pcall(ForceSetCash, before + pts)
+		if type(GetCash) == "function" then
+			local ok, c = pcall(GetCash)
+			if ok and type(c) == "number" then after = c end
+		end
+	end
+	if after <= before then
+		local milId = (ItemCash and ItemCash["Cash.Million"]) or "05BF319F03000080"
+		GiveItemSafe(milId, 1)
+	end
+
 	if not silent then
-		SafeNotify(string.format("+$%d Dinero anadido", pts), "on")
+		SafeNotify(string.format("+$%d Dinero | Total: $%d", pts, math.floor(after)), "on")
+		print(string.format("[Syntex Labs] Dinero: $%d -> $%d (+$%d)", math.floor(before), math.floor(after), pts))
 	end
 end
+
+DedSecGiveCash = function(amount) GiveCashAmount(amount or 100000, false) end
 
 local function GiveBonusXPPack(mult, silent)
 	local count = math.max(1, math.floor(tonumber(mult) or 1))
@@ -158,20 +228,38 @@ local function GiveRecruitEventRewards(silent)
 end
 
 function DedSecAddReputation(delta)
-	local pts = tonumber(delta) or 0
-	if Globals and Globals.FREEROAM and Globals.FREEROAM.Reputation_Enabled == 0 then
+	local pts = math.floor(tonumber(delta) or 0)
+	if Globals and Globals.FREEROAM then
 		Globals.FREEROAM.Reputation_Enabled = 1
 	end
+	if type(EnableReputation) == "function" then pcall(EnableReputation, 1) end
+
+	local beforeState = nil
+	if type(GetCurrentReputationState) == "function" then
+		local okB, stB = pcall(GetCurrentReputationState)
+		if okB then beforeState = stB end
+	end
+
 	local ok = false
 	if type(AddReputationPoints) == "function" then
 		ok = pcall(AddReputationPoints, pts)
 	end
-	if type(DisplayReputationBar) == "function" then
-		pcall(DisplayReputationBar)
+	if type(AddReputationIncident) == "function" then
+		pcall(AddReputationIncident, pts >= 0 and "Syntex Labs Bonus" or "Syntex Labs Penalty", pts)
 	end
+	if type(DisplayReputationBar) == "function" then pcall(DisplayReputationBar) end
+	if type(ReputationBarFunc) == "function" then pcall(ReputationBarFunc) end
+
+	local afterState = beforeState
+	if type(GetCurrentReputationState) == "function" then
+		local okA, stA = pcall(GetCurrentReputationState)
+		if okA then afterState = stA end
+	end
+
 	if ok then
 		local sign = pts >= 0 and "+" or ""
-		SafeNotify(string.format("Reputacion WD2E: %s%d", sign, math.floor(pts)), pts >= 0 and "on" or "danger")
+		SafeNotify(string.format("Reputacion WD2E: %s%d", sign, pts), pts >= 0 and "on" or "danger")
+		print(string.format("[Syntex Labs Rep] %s%d | Estado: %s -> %s", sign, pts, tostring(beforeState), tostring(afterState)))
 	else
 		SafeNotify("Requiere WD2 Extended con Reputacion", "danger")
 	end

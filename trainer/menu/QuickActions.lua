@@ -217,15 +217,17 @@ local function QuickActionsMenu()
 
 	AddSection(menu, "Dinero y Seguidores")
 	menu:AddButton("+100.000 $ (Dinero)", "Anade $100.000 a tu cartera", function()
-		pcall(ScriptHook.SetProgression, 0, 100000)
-		SafeNotify("+$100.000 anadidos")
+		if type(DedSecGiveCash) == "function" then DedSecGiveCash(100000) else pcall(ScriptHook.SetProgression, 0, 100000) end
 	end)
 	menu:AddButton("+1.000.000 $ (Dinero)", "Anade $1.000.000 a tu cartera", function()
-		pcall(ScriptHook.SetProgression, 0, 1000000)
-		SafeNotify("+$1.000.000 anadidos")
+		if type(DedSecGiveCash) == "function" then DedSecGiveCash(1000000) else pcall(ScriptHook.SetProgression, 0, 1000000) end
 	end)
-	menu:AddButton("+100.000 Seguidores", "Suma 100.000 seguidores", function() GiveFollowersClean(100000) end)
-	menu:AddButton("+1.000.000 Seguidores", "Suma 1.000.000 seguidores", function() GiveFollowersClean(1000000) end)
+	menu:AddButton("+100.000 Seguidores", "Suma 100.000 seguidores", function()
+		if type(DedSecGiveFollowers) == "function" then DedSecGiveFollowers(100000) else GiveFollowersClean(100000) end
+	end)
+	menu:AddButton("+1.000.000 Seguidores", "Suma 1.000.000 seguidores", function()
+		if type(DedSecGiveFollowers) == "function" then DedSecGiveFollowers(1000000) else GiveFollowersClean(1000000) end
+	end)
 
 	menu:OnUpdate(function()
 		menu:SetChecked(godIdx, QuickHasState("god"))
