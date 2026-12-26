@@ -1,10 +1,15 @@
--- player/Storage.lua - Persistent settings, Outfit Slots & QuickSave Slots (v6.2.0)
+-- player/Storage.lua - Persistent settings, Outfit Slots, QuickSave, Profiles & Favorites (v6.6.0)
 Storage = {
 	Data = {
 		PreviewMode3D = true,
 		WarpIntoSpawnedVehicles = true,
 		OutfitSlots = {},
-		QuickSaveSlots = {}
+		QuickSaveSlots = {},
+		Profiles = {},
+		PinnedFavorites = {
+			"save", "clear_search", "tp_reticle", "repair_veh",
+			"clean_enemies", "easy_race", "photo_mode", "reset_player"
+		}
 	}
 }
 
@@ -54,7 +59,39 @@ function Storage:Save()
 			f:write(string.format("\t\t[%d] = { %.4f, %.4f, %.4f },\n", i, q[1], q[2], q[3]))
 		end
 	end
+	f:write("\t},\n")
+
+	f:write("\tProfiles = {\n")
+	for i = 1, 3 do
+		local pr = self.Data.Profiles[i]
+		if type(pr) == "table" and type(pr.states) == "table" then
+			f:write(string.format("\t\t[%d] = {\n", i))
+			f:write(string.format("\t\t\tname = %s,\n", EscapeStr(pr.name or ("Perfil " .. i))))
+			if type(pr.outfit) == "string" and pr.outfit ~= "" then
+				f:write(string.format("\t\t\toutfit = %s,\n", EscapeStr(pr.outfit)))
+			end
+			f:write("\t\t\tstates = {\n")
+			for sk, sv in pairs(pr.states) do
+				if type(sk) == "string" and type(sv) == "boolean" then
+					f:write(string.format("\t\t\t\t[%s] = %s,\n", EscapeStr(sk), tostring(sv)))
+				end
+			end
+			f:write("\t\t\t}\n")
+			f:write("\t\t},\n")
+		end
+	end
+	f:write("\t},\n")
+
+	f:write("\tPinnedFavorites = {\n")
+	if type(self.Data.PinnedFavorites) == "table" then
+		for _, id in ipairs(self.Data.PinnedFavorites) do
+			if type(id) == "string" then
+				f:write(string.format("\t\t%s,\n", EscapeStr(id)))
+			end
+		end
+	end
 	f:write("\t}\n")
+
 	f:write("}\n")
 	f:close()
 	return true
@@ -72,6 +109,10 @@ function Storage:Load()
 	if tbl.WarpIntoSpawnedVehicles ~= nil then self.Data.WarpIntoSpawnedVehicles = (tbl.WarpIntoSpawnedVehicles == true) end
 	if type(tbl.OutfitSlots) == "table" then self.Data.OutfitSlots = tbl.OutfitSlots end
 	if type(tbl.QuickSaveSlots) == "table" then self.Data.QuickSaveSlots = tbl.QuickSaveSlots end
+	if type(tbl.Profiles) == "table" then self.Data.Profiles = tbl.Profiles end
+	if type(tbl.PinnedFavorites) == "table" and #tbl.PinnedFavorites > 0 then
+		self.Data.PinnedFavorites = tbl.PinnedFavorites
+	end
 	return true
 end
 

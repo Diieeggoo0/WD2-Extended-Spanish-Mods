@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Watch Dogs 2 - Launcher Pro v6.3 (Normal / WD2E Espanol / Mods / Config / Update)
+title Watch Dogs 2 - Launcher Pro v6.4 (Normal / WD2E Espanol / Mods / Doctor / Update)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  Watch Dogs 2 - Launcher Pro Seguro (Online / WD2E Espanol + Mods + Backup)
+rem  Watch Dogs 2 - Launcher Pro v6.4 (Online / WD2E Espanol + Mods + Doctor)
 rem  Repositorio: https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
 rem  Licencia: MIT (Solo uso offline en modo Solitario con -eac_launcher)
 rem ============================================================================
@@ -36,7 +36,7 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo       WATCH DOGS 2 - LAUNCHER PRO v6.3 (WD2E ESPANOL + MODS)
+echo       WATCH DOGS 2 - LAUNCHER PRO v6.4 (WD2E ESPANOL + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!
@@ -48,12 +48,13 @@ echo   [2] Modo SOLITARIO: WATCH_DOGS 2 Extended (Espanol) + Trainer [!WD2E_AVAI
 echo   [3] Modo SOLITARIO: Elegir Cualquier Mod patch3 (data_win64\mods)
 echo   [4] Modo SOLITARIO: Solo ScriptHook + DedSec Trainer Pro (Sin patch3)
 echo   [5] Hacer Backup de Partida Guardada (Mis Documentos\WD2_Save_Backups)
-echo   [6] Buscar y Actualizar DedSec Trainer Pro desde GitHub (1 Clic)
+echo   [6] Actualizar DedSec Trainer Pro desde GitHub (Con Backup Auto)
 echo   [7] Editor Visual de WD2E_Config.txt (1ra Persona, Focus, Reputacion...)
-echo   [8] Abrir carpeta de Mods (data_win64\mods)
-echo   [9] Salir
+echo   [8] Diagnostico "Doctor" (Verificar Salud + Arreglar Overlay Ubisoft)
+echo   [9] Abrir carpeta de Mods (data_win64\mods)
+echo   [0] Salir
 echo.
-set /p "OP=Elige una opcion (1-9): "
+set /p "OP=Elige una opcion (0-9): "
 
 if "%OP%"=="1" goto MODE_NORMAL
 if "%OP%"=="2" goto MODE_WD2E
@@ -62,8 +63,9 @@ if "%OP%"=="4" goto MODE_SH_ONLY
 if "%OP%"=="5" goto BACKUP_SAVES
 if "%OP%"=="6" goto AUTO_UPDATE
 if "%OP%"=="7" goto WD2E_EDITOR
-if "%OP%"=="8" goto OPEN_MODS
-if "%OP%"=="9" exit /b 0
+if "%OP%"=="8" goto HEALTH_DOCTOR
+if "%OP%"=="9" goto OPEN_MODS
+if "%OP%"=="0" exit /b 0
 goto MENU
 
 :CHECK_RUNNING
@@ -205,8 +207,10 @@ goto MENU
 call :CHECK_RUNNING
 if errorlevel 1 goto MENU
 echo.
-echo Consultando ultima Release en GitHub (Diieeggoo0/WD2-Extended-Spanish-Mods)...
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release.' }; Write-Host ('Descargando ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('wd2_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $tr = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'trainer' | Select-Object -First 1; if (-not $tr) { throw 'No se encontro carpeta trainer en el ZIP.' }; $dest = '%GAME_BIN%\ScriptHook\data\scripts\trainer'; Copy-Item -LiteralPath $tr.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] DedSec Trainer Pro actualizado a ' + $rel.tag_name + '!')"
+echo [1/2] Creando backup automatico de configuracion y partidas antes de actualizar...
+powershell -NoProfile -Command "$docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $bk = Join-Path $docs ('WD2_Save_Backups\pre_update_' + $stamp); New-Item -ItemType Directory -Path $bk -Force | Out-Null; $cfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $cfg) { Copy-Item -LiteralPath $cfg -Destination $bk -Force; Write-Host '[OK] Backup dedsec_settings.lua guardado.' }; $src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $bk -Recurse -Force }; Write-Host ('[OK] Carpeta backup: ' + $bk)"
+echo [2/2] Consultando ultima Release en GitHub (Diieeggoo0/WD2-Extended-Spanish-Mods)...
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release.' }; Write-Host ('Descargando ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('wd2_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $tr = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'trainer' | Select-Object -First 1; if (-not $tr) { throw 'No se encontro carpeta trainer en el ZIP.' }; Copy-Item -LiteralPath $tr.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] DedSec Trainer Pro actualizado a ' + $rel.tag_name + '! Tus perfiles y favoritos se conservaron.')"
 echo.
 pause
 goto MENU
@@ -220,6 +224,16 @@ if not exist "%WD2E_CFG%" (
     goto MENU
 )
 powershell -NoProfile -Command "$p='%WD2E_CFG%'; $keys=@(@('First_Person_Enabled','Primera Persona'),@('Focus_Enabled','Modo Focus (WD1)'),@('Reputation_Enabled','Sistema de Reputacion'),@('Ambush_Enabled','Emboscadas'),@('RC_Taser_Enabled','Taser Jumper RC'),@('TattooShops_Enabled','Tiendas de Tatuajes'),@('WastedBusted_Enabled','Penalizacion Muerte/Arresto'),@('Disable_ctOSMasking','Perfil ctOS Marcus (0=Err 1=Real 2=Oculto)')); while ($true) { Clear-Host; $txt=[System.IO.File]::ReadAllText($p); Write-Host '===================================================================='; Write-Host '          EDITOR VISUAL DE WD2E_Config.txt (1 CLIC)'; Write-Host '===================================================================='; for ($i=0; $i -lt $keys.Count; $i++) { $k=$keys[$i][0]; $lbl=$keys[$i][1]; $m=[regex]::Match($txt, 'Globals\.FREEROAM\.'+$k+'\s*=\s*(\d+)'); $v=if($m.Success){$m.Groups[1].Value}else{'?'}; Write-Host ('  ['+($i+1)+'] '+$lbl.PadRight(44)+' : '+$v) }; Write-Host '  [0] Guardar y Volver al Launcher'; Write-Host ''; $c=Read-Host 'Elige numero a cambiar (0-8)'; if ($c -eq '0') { break }; $idx=[int]$c - 1; if ($idx -ge 0 -and $idx -lt $keys.Count) { $k=$keys[$idx][0]; $m=[regex]::Match($txt, 'Globals\.FREEROAM\.'+$k+'\s*=\s*(\d+)'); if ($m.Success) { $cur=[int]$m.Groups[1].Value; $nv=if($k -eq 'Disable_ctOSMasking'){($cur+1)%3}else{if($cur -eq 0){1}else{0}}; $txt=[regex]::Replace($txt, '(Globals\.FREEROAM\.'+$k+'\s*=\s*)\d+', ('${1}'+$nv)); [System.IO.File]::WriteAllText($p, $txt, (New-Object System.Text.UTF8Encoding $false)) } } }"
+goto MENU
+
+:HEALTH_DOCTOR
+cls
+echo ====================================================================
+echo         DIAGNOSTICO "DOCTOR" - WATCH DOGS 2 + DEDSEC TRAINER
+echo ====================================================================
+powershell -NoProfile -Command "$bin='%GAME_BIN%'; $data='%DATA_DIR%'; $mods='%MODS_DIR%'; Write-Host ''; if (Test-Path -LiteralPath (Join-Path $bin 'WatchDogs2.exe')) { Write-Host '[OK] WatchDogs2.exe encontrado.' } else { Write-Host '[ERROR] Falta WatchDogs2.exe' }; if (Test-Path -LiteralPath (Join-Path $bin 'dinput8.dll')) { Write-Host '[OK] Nomad ScriptHook (dinput8.dll) ACTIVO.' } elseif (Test-Path -LiteralPath (Join-Path $bin 'dinput8.dll.off')) { Write-Host '[INFO] ScriptHook instalado pero en pausa (Modo Normal).' } else { Write-Host '[ERROR] Falta dinput8.dll (instala Nomad ScriptHook r185).' }; $mf = Join-Path $bin 'ScriptHook\data\scripts\trainer\manifest.json'; if (Test-Path -LiteralPath $mf) { $v = ((Get-Content -LiteralPath $mf -Raw) | Select-String '\"version\"\s*:\s*\"([^\"]+)\"').Matches.Groups[1].Value; Write-Host ('[OK] DedSec Trainer Pro instalado -> v' + $v) } else { Write-Host '[ERROR] No se encontro trainer/manifest.json' }; $st = Join-Path $bin 'ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $st) { Write-Host '[OK] Configuracion persistente (dedsec_settings.lua) presente.' } else { Write-Host '[INFO] dedsec_settings.lua se creara al guardar tu primer perfil/favorito.' }; $es = Join-Path $bin 'ScriptHook\data\vfs\languages\main_spanish.loc'; if (Test-Path -LiteralPath $es) { Write-Host '[OK] Traduccion Espanol VFS (SlimeSpanish) instalada.' } else { Write-Host '[AVISO] No se detecto main_spanish.loc en ScriptHook\data\vfs\languages.' }; $wd2e = Join-Path $mods 'wd2_extended\patch3.dat'; $p3 = Join-Path $data 'patch3.dat'; if ((Test-Path -LiteralPath $wd2e) -or (Test-Path -LiteralPath $p3)) { Write-Host '[OK] Mod patch3 detectado.' } else { Write-Host '[AVISO] No hay patch3 instalado (solo modo Trainer puro).' }; $ubi = Join-Path $env:LOCALAPPDATA 'Ubisoft Game Launcher\settings.yaml'; if (Test-Path -LiteralPath $ubi) { $raw = Get-Content -LiteralPath $ubi -Raw; if ($raw -match 'overlay_enabled:\s*true') { Write-Host '[AVISO] Overlay de Ubisoft Connect esta ACTIVO (puede causar crashes con ScriptHook).' -ForegroundColor Yellow; $ans = Read-Host 'Desactivar Overlay de Ubisoft Connect ahora? (S/N)'; if ($ans -match '^[sSyY]') { $raw = $raw -replace 'overlay_enabled:\s*true','overlay_enabled: false'; [System.IO.File]::WriteAllText($ubi, $raw); Write-Host '[OK] Overlay de Ubisoft Connect desactivado correctamente.' -ForegroundColor Green } } else { Write-Host '[OK] Overlay de Ubisoft Connect desactivado.' } } else { Write-Host '[INFO] settings.yaml de Ubisoft Connect no encontrado en LocalAppData.' }"
+echo.
+pause
 goto MENU
 
 :OPEN_MODS

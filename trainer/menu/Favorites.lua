@@ -1,48 +1,369 @@
 -- ============================================================================
--- [0] FAVORITOS (ACCESO RAPIDO 1 CLIC) - DedSec Trainer Pro v6.0.0
+-- [0] FAVORITOS EDITABLES Y PERFILES (1 CLIC) - DedSec Trainer Pro v6.6.0
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
 
-local function FavoritesMenu()
+local PROFILE_KEYS = {
+	"god", "unlimitedAmmo", "infiniteBattery", "infiniteGrenades",
+	"neverWanted", "vehicleGod", "autoRepair", "noRecoil", "droneNoCooldown"
+}
+
+local DEFAULT_FAVS = {
+	"save", "clear_search", "tp_reticle", "repair_veh",
+	"clean_enemies", "easy_race", "photo_mode", "reset_player"
+}
+
+local FAVORITE_CATALOG = {
+	{
+		id = "save",
+		title = "Guardar Partida Ahora",
+		hint = "Guardado oficial inmediato",
+		fn = function()
+			if type(SaveTheGame) == "function" then
+				pcall(SaveTheGame)
+				SafeNotify("Partida guardada")
+			end
+		end
+	},
+	{
+		id = "clear_search",
+		title = "Quitar Policia / Bandas al Instante",
+		hint = "Elimina busqueda y patrullas",
+		fn = function()
+			if AIOverlord then AIOverlord:ClearHeatTotal()
+			elseif Script().StateWatcher then Script().StateWatcher:ClearAllSearch() end
+		end
+	},
+	{
+		id = "tp_reticle",
+		title = "TP a donde Apuntas (Mira)",
+		hint = "Salto instantaneo a tu mira",
+		fn = function()
+			if type(DedSecTeleportToReticle) == "function" then DedSecTeleportToReticle() end
+		end
+	},
+	{
+		id = "repair_veh",
+		title = "Reparar Mi Vehiculo 100%",
+		hint = "Repara el coche actual al instante",
+		fn = function()
+			local plyId = GetValidPlayer()
+			if not plyId then return end
+			local okVeh, v = pcall(GetCurrentVehicleEntityId, plyId)
+			if okVeh and v and v ~= GetInvalidEntityId() then
+				pcall(ScriptHook.RepairVehicle, v)
+				SafeNotify("Vehiculo reparado 100%")
+			else
+				SafeNotify("Sube a un vehiculo primero")
+			end
+		end
+	},
+	{
+		id = "clean_enemies",
+		title = "Limpiar Enemigos de Mision",
+		hint = "Desvanece enemigos y patrullas",
+		fn = function()
+			if type(DedSecClearMissionEnemies) == "function" then DedSecClearMissionEnemies() end
+		end
+	},
+	{
+		id = "easy_race",
+		title = "Modo Carrera Facil (Sin Trafico)",
+		hint = "Sin trafico + Veh God + Auto-Repair",
+		fn = function()
+			ApplyPreset("Carrera Facil", {
+				god = true, neverWanted = true, vehicleGod = true, autoRepair = true
+			}, function()
+				if Script().StateWatcher then Script().StateWatcher:ClearAllSearch() end
+				if type(ScriptHook.IsWorldSpawnerEnabled) == "function" and type(ScriptHook.ToggleWorldSpawner) == "function" then
+					local ok, on = pcall(ScriptHook.IsWorldSpawnerEnabled)
+					if ok and on then pcall(ScriptHook.ToggleWorldSpawner) end
+				end
+				local p = GetValidPlayer()
+				if p and type(UnspawnAllPedestriansInRadius) == "function" then
+					pcall(UnspawnAllPedestriansInRadius, p, 250.0)
+				end
+			end)
+		end
+	},
+	{
+		id = "restore_traffic",
+		title = "Restaurar Trafico Normal",
+		hint = "Reactiva trafico y peatones",
+		fn = function()
+			if type(ScriptHook.IsWorldSpawnerEnabled) == "function" and type(ScriptHook.ToggleWorldSpawner) == "function" then
+				local ok, on = pcall(ScriptHook.IsWorldSpawnerEnabled)
+				if ok and not on then pcall(ScriptHook.ToggleWorldSpawner) end
+			end
+			SafeNotify("Trafico restaurado")
+		end
+	},
+	{
+		id = "photo_mode",
+		title = "Modo Foto Pro (ON/OFF)",
+		hint = "FreeCam + Sin HUD + SlowMo + Lluvia",
+		fn = function()
+			if type(DedSecTogglePhotoMode) == "function" then DedSecTogglePhotoMode() end
+		end
+	},
+	{
+		id = "god_preset",
+		title = "Preset DedSec God Mode (1 Clic)",
+		hint = "God + Municion + BotNet + Sin Policia",
+		fn = function()
+			ApplyPreset("DedSec God", {
+				god = true, unlimitedAmmo = true, infiniteBattery = true,
+				infiniteGrenades = true, neverWanted = true, vehicleGod = true,
+				autoRepair = true, noRecoil = true, droneNoCooldown = true
+			}, function()
+				if Script().StateWatcher then Script().StateWatcher:ClearAllSearch() end
+			end)
+		end
+	},
+	{
+		id = "blackout",
+		title = "Apagon Total (Blackout Max)",
+		hint = "Apaga la ciudad con Power Glitch",
+		fn = function()
+			if RealityBender then RealityBender:BlackoutMax() end
+		end
+	},
+	{
+		id = "tag_all",
+		title = "Marcar Todos los Enemigos",
+		hint = "TagAllEnemies en toda la zona",
+		fn = function()
+			if AIOverlord then AIOverlord:TagAll() end
+		end
+	},
+	{
+		id = "clone_veh",
+		title = "Clonar Vehiculo en Mira",
+		hint = "Spawnea copia del coche que miras",
+		fn = function()
+			if type(DedSecCloneTargetVehicle) == "function" then DedSecCloneTargetVehicle() end
+		end
+	},
+	{
+		id = "noclip",
+		title = "Volar / Noclip (ON/OFF)",
+		hint = "Alterna vuelo libre sin colisiones",
+		fn = function()
+			if type(ScriptHook.HasLocalPlayerNoclip) == "function" and type(ScriptHook.SetLocalPlayerNoclip) == "function" then
+				local ok, cur = pcall(ScriptHook.HasLocalPlayerNoclip)
+				local nxt = not (ok and cur)
+				pcall(ScriptHook.SetLocalPlayerNoclip, nxt)
+				SafeNotify("Noclip: " .. (nxt and "ON" or "OFF"))
+			end
+		end
+	},
+	{
+		id = "freecam",
+		title = "Camara Libre / FreeCam (ON/OFF)",
+		hint = "Mueve la camara libremente",
+		fn = function()
+			if type(ScriptHook.HasLocalPlayerFreeCamera) == "function" and type(ScriptHook.SetLocalPlayerFreeCamera) == "function" then
+				local ok, cur = pcall(ScriptHook.HasLocalPlayerFreeCamera)
+				local nxt = not (ok and cur)
+				pcall(ScriptHook.SetLocalPlayerFreeCamera, nxt)
+				SafeNotify("FreeCam: " .. (nxt and "ON" or "OFF"))
+			end
+		end
+	},
+	{
+		id = "entity_gc",
+		title = "Limpiar Entidades Spawneadas (GC)",
+		hint = "Libera memoria y evita lag",
+		fn = function()
+			if type(RunEntityGC) == "function" then RunEntityGC() end
+		end
+	},
+	{
+		id = "reset_player",
+		title = "Resetear Jugador (Full Reset)",
+		hint = "Restaura estados, camara y clima",
+		fn = function()
+			ResetPlayerSafe()
+		end
+	}
+}
+
+local function FindCatalogItem(id)
+	for _, item in ipairs(FAVORITE_CATALOG) do
+		if item.id == id then return item end
+	end
+	return nil
+end
+
+local function IsPinned(id)
+	if not Storage or type(Storage.Data.PinnedFavorites) ~= "table" then return false end
+	for _, pid in ipairs(Storage.Data.PinnedFavorites) do
+		if pid == id then return true end
+	end
+	return false
+end
+
+local function TogglePinned(id)
+	if not Storage then return false end
+	if type(Storage.Data.PinnedFavorites) ~= "table" then
+		Storage.Data.PinnedFavorites = {}
+	end
+	for i, pid in ipairs(Storage.Data.PinnedFavorites) do
+		if pid == id then
+			table.remove(Storage.Data.PinnedFavorites, i)
+			Storage:Save()
+			return false
+		end
+	end
+	table.insert(Storage.Data.PinnedFavorites, id)
+	Storage:Save()
+	return true
+end
+
+local function SaveProfileSlot(slot)
+	local sw = Script().StateWatcher
+	if not sw or not Storage then return end
+	local existing = Storage.Data.Profiles[slot]
+	local name = (type(existing) == "table" and existing.name) or ("Perfil " .. slot)
+	local states = {}
+	for _, k in ipairs(PROFILE_KEYS) do
+		if k == "vehicleGod" then
+			states[k] = (Script().VehicleGod == true)
+		elseif k == "infiniteBattery" and type(Globals) == "table" and type(Globals.FREEROAM) == "table" then
+			states[k] = (Globals.FREEROAM.Trainer_InfiniteBattery == true)
+		elseif k == "noRecoil" and type(Globals) == "table" and type(Globals.FREEROAM) == "table" then
+			states[k] = (Globals.FREEROAM.Trainer_NoRecoil == true)
+		elseif k == "droneNoCooldown" and type(Globals) == "table" and type(Globals.FREEROAM) == "table" then
+			states[k] = (Globals.FREEROAM.Trainer_DroneCooldown == true)
+		else
+			states[k] = (sw:GetState(k) == true)
+		end
+	end
+	local outfit = ""
+	local plyId = GetValidPlayer()
+	if plyId and type(ScriptHook.GetGraphicKitModelByEntityId) == "function" then
+		local ok, m = pcall(ScriptHook.GetGraphicKitModelByEntityId, plyId)
+		if ok and type(m) == "string" then outfit = m end
+	end
+	Storage.Data.Profiles[slot] = { name = name, states = states, outfit = outfit }
+	Storage:Save()
+	SafeNotify(string.format("Perfil %d guardado (%s)", slot, name))
+end
+
+local function LoadProfileSlot(slot)
+	local sw = Script().StateWatcher
+	if not sw or not Storage then return end
+	local pr = Storage.Data.Profiles[slot]
+	if type(pr) ~= "table" or type(pr.states) ~= "table" then
+		SafeNotify("Perfil " .. slot .. " vacio (guarda primero)")
+		return
+	end
+	for _, k in ipairs(PROFILE_KEYS) do
+		local val = (pr.states[k] == true)
+		if k == "vehicleGod" then
+			Script().VehicleGod = val
+			sw.Dirty["vehicleGod"] = true
+		else
+			sw:SetState(k, val)
+		end
+	end
+	if type(Globals) == "table" and type(Globals.FREEROAM) == "table" then
+		Globals.FREEROAM.Trainer_InfiniteBattery = (pr.states.infiniteBattery == true)
+		Globals.FREEROAM.Trainer_NoRecoil = (pr.states.noRecoil == true)
+		Globals.FREEROAM.Trainer_DroneCooldown = (pr.states.droneNoCooldown == true)
+		Globals.FREEROAM.Trainer_InfiniteAmmo = (pr.states.unlimitedAmmo == true)
+	end
+	if pr.states.neverWanted then sw:ClearAllSearch() end
+	if type(pr.outfit) == "string" and pr.outfit ~= "" and type(ScriptHook.SetLocalPlayerGraphicKitModel) == "function" then
+		pcall(ScriptHook.SetLocalPlayerGraphicKitModel, pr.outfit)
+	end
+	SafeNotify(string.format("Perfil %d cargado (%s)", slot, pr.name or ("Perfil " .. slot)))
+end
+
+local function RenameProfileSlot(slot)
+	if not Storage or not UI or type(UI.SimpleTextInput) ~= "function" then return end
+	local pr = Storage.Data.Profiles[slot]
+	if type(pr) ~= "table" then
+		SafeNotify("Guarda el Perfil " .. slot .. " primero")
+		return
+	end
+	local inp = UI.SimpleTextInput("Nombre Perfil " .. slot, pr.name or ("Perfil " .. slot))
+	inp:OnSubmit(function(text)
+		if type(text) == "string" and text ~= "" then
+			pr.name = string.sub(text, 1, 20)
+			Storage:Save()
+			SafeNotify("Perfil " .. slot .. ": " .. pr.name)
+		end
+	end)
+	inp:Activate()
+end
+
+local function ProfilesSubMenu()
 	local menu = UI.SimpleMenu()
-	menu:SetTitle("[0] FAVORITOS (1 CLIC)")
+	menu:SetTitle("PERFILES GUARDADOS (3 SLOTS)")
 	AddBackButton(menu)
 
-	menu:AddButton("Guardar Partida Ahora", "Guardado oficial inmediato", function()
-		if type(SaveTheGame) == "function" then
-			pcall(SaveTheGame)
-			SafeNotify("Partida guardada")
-		end
-	end)
-	menu:AddButton("Quitar Policia al Instante", "Elimina busqueda y patrullas", function()
-		if AIOverlord then AIOverlord:ClearHeatTotal()
-		elseif Script().StateWatcher then Script().StateWatcher:ClearPolice() end
-	end)
-	menu:AddButton("TP a donde Apuntas (Mira)", "Salto instantaneo a tu mira", function()
-		if type(DedSecTeleportToReticle) == "function" then DedSecTeleportToReticle() end
-	end)
-	menu:AddButton("Reparar Mi Vehiculo 100%", "Repara el coche actual al instante", function()
-		local plyId = GetValidPlayer()
-		if not plyId then return end
-		local okVeh, v = pcall(GetCurrentVehicleEntityId, plyId)
-		if okVeh and v and v ~= GetInvalidEntityId() then
-			pcall(ScriptHook.RepairVehicle, v)
-			SafeNotify("Vehiculo reparado 100%")
-		else
-			SafeNotify("Sube a un vehiculo primero")
-		end
-	end)
-	menu:AddButton("Limpiar Enemigos de Mision", "Desvanece enemigos y patrullas", function()
-		if type(DedSecClearMissionEnemies) == "function" then DedSecClearMissionEnemies() end
-	end)
-	menu:AddButton("Modo Foto Pro (ON/OFF)", "FreeCam + Sin HUD + SlowMo + Lluvia", function()
-		if type(DedSecTogglePhotoMode) == "function" then DedSecTogglePhotoMode() end
-	end)
-	menu:AddButton("Resetear Jugador (Full Reset)", "Restaura estados, camara y clima", function()
-		ResetPlayerSafe()
-	end)
+	for i = 1, 3 do
+		local pr = Storage and Storage.Data.Profiles[i]
+		local lbl = (type(pr) == "table" and pr.name) and pr.name or "Vacio"
+		menu:AddButton(string.format("Cargar Slot %d [%s]", i, lbl), "Aplica poderes y outfit del perfil", function()
+			LoadProfileSlot(i)
+		end)
+		menu:AddButton(string.format("Guardar Actual en Slot %d", i), "Guarda toggles activos + outfit", function()
+			SaveProfileSlot(i)
+		end)
+		menu:AddButton(string.format("Renombrar Slot %d", i), "Pon un nombre a este perfil", function()
+			RenameProfileSlot(i)
+		end)
+	end
 
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[0] Favoritos (1 Clic)", "Guardar, policia, TP, foto y limpiar", Script():CacheMenu(FavoritesMenu) })
+local function CustomizeFavoritesMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("PERSONALIZAR FAVORITOS")
+	AddBackButton(menu)
+
+	menu:AddButton("Restaurar Favoritos por Defecto", "Vuelve a los 8 accesos iniciales", function()
+		if Storage then
+			Storage.Data.PinnedFavorites = {}
+			for _, id in ipairs(DEFAULT_FAVS) do
+				table.insert(Storage.Data.PinnedFavorites, id)
+			end
+			Storage:Save()
+			SafeNotify("Favoritos restaurados (8)")
+		end
+	end)
+
+	for _, item in ipairs(FAVORITE_CATALOG) do
+		local tag = IsPinned(item.id) and "[ON] " or "[OFF] "
+		menu:AddButton(tag .. item.title, "Pulsa Enter para anadir o quitar", function()
+			local nowOn = TogglePinned(item.id)
+			SafeNotify((nowOn and "+ " or "- ") .. string.sub(item.title, 1, 34))
+		end)
+	end
+
+	return menu
+end
+
+local function FavoritesMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("[0] FAVORITOS Y PERFILES")
+	AddBackButton(menu)
+
+	menu:AddButton("Perfiles Guardados (3 Slots) >", "Guarda tus poderes + outfit en 1 clic", ProfilesSubMenu)
+	menu:AddButton("Personalizar Favoritos >", "Anade o quita accesos de esta lista", CustomizeFavoritesMenu)
+
+	local pinned = (Storage and type(Storage.Data.PinnedFavorites) == "table") and Storage.Data.PinnedFavorites or DEFAULT_FAVS
+	for _, id in ipairs(pinned) do
+		local item = FindCatalogItem(id)
+		if item then
+			menu:AddButton(item.title, item.hint, item.fn)
+		end
+	end
+
+	return menu
+end
+
+table.insert(SimpleTrainerMenuItems, { "[0] Favoritos y Perfiles", "Accesos editables + 3 perfiles en disco", FavoritesMenu })

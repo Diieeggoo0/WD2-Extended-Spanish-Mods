@@ -29,7 +29,7 @@ end
 function tp_state:LoadLayer(name)
 	ScriptHook.ShowNotification("loading " .. name)
 	LoadLMALayer(name, "0", 1, function() end, "")
-	-- Sin entradas repetidas: evita descargar después una capa que sigue en uso
+	-- Sin entradas repetidas: evita descargar despues una capa que sigue en uso
 	local found = find_in_table(name, "lma")
 	if found ~= nil then
 		table.remove(script.tp_state.loaded_layers, found)

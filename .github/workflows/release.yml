@@ -15,12 +15,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate release integrity (ASCII, no binaries, manifest)
+        run: |
+          set -e
+          BAD=$(find . -not -path './.git/*' -type f \( -name '*.dll' -o -name '*.exe' -o -name '*.dat' -o -name '*.fat' -o -name '*.loc' -o -name '*.zip' -o -name '*.rar' -o -name '*.7z' \))
+          if [ -n "$BAD" ]; then
+            echo "Forbidden binary files found:"
+            echo "$BAD"
+            exit 1
+          fi
+          if grep -rn 'd3d\.DrawText' trainer/; then
+            echo "Forbidden d3d.DrawText usage found!"
+            exit 1
+          fi
+          python3 - <<'EOF'
+          import json, pathlib, sys
+          mf = json.loads(pathlib.Path("trainer/manifest.json").read_text(encoding="utf-8"))
+          assert mf.get("keyBinds", {}).get("menu") == "F4", "manifest.json must bind menu to F4"
+          bad = []
+          for p in pathlib.Path("trainer").rglob("*.lua"):
+              data = p.read_bytes()
+              if any(b > 127 for b in data):
+                  bad.append(str(p))
+          if bad:
+              print("Non-ASCII bytes in:", bad)
+              sys.exit(1)
+          print("CI validation passed: 0 forbidden binaries, 100% pure ASCII Lua, manifest OK.")
+          EOF
+
       - name: Package clean release ZIP
         run: |
           TAG="${GITHUB_REF_NAME}"
           PKG_NAME="WD2_Extended_Spanish_DedSec_Trainer_${TAG}"
           mkdir -p "dist/${PKG_NAME}"
-          cp -r trainer launcher docs "dist/${PKG_NAME}/"
+          cp -r trainer launcher docs scripts "dist/${PKG_NAME}/"
           cp Install_DedSec_Trainer.bat README.md LICENSE LEGAL_AND_POLICY.md CHANGELOG.md SECURITY.md "dist/${PKG_NAME}/"
           (cd dist && zip -r "../${PKG_NAME}.zip" "${PKG_NAME}")
           echo "ASSET_FILE=${PKG_NAME}.zip" >> "$GITHUB_ENV"
@@ -37,6 +65,6 @@ jobs:
 
             1. Descarga el archivo **`.zip`** adjunto abajo y descomprímelo en una carpeta.
             2. Ejecuta **`Install_DedSec_Trainer.bat`** y sigue los 5 pasos guiados.
-            3. Consulta la [Guía de Instalación](docs/INSTALL_GUIDE.md) y la [Guía de Uso](docs/USAGE_GUIDE.md).
+            3. Consulta la [Guía de Instalación](docs/INSTALL_GUIDE.md), la [Guía de Uso](docs/USAGE_GUIDE.md) y los [Mods Compatibles](docs/COMPATIBLE_MODS.md).
 
             > **Solo modo Solitario (Offline con `-eac_launcher`).** No incluye binarios de Ubisoft ni de terceros (ver [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md)).

@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.6.0] - 2026-12-26
+
+### Añadido
+- **Perfiles Guardados (3 Slots persistentes en disco)** en `[0] Favoritos y Perfiles`: guarda, renombra y carga en 1 clic tu combinación de poderes (`God`, `Munición`, `BotNet`, `No Recoil`, `Dron`, `NeverWanted`, `VehicleGod`, `AutoRepair`) + el outfit actual de Marcus en `dedsec_settings.lua`.
+- **Favoritos Editables en Vivo (`Personalizar Favoritos`)**: añade o quita cualquiera de las 16 acciones rápidas sin tocar código, guardado automáticamente en disco.
+- **Launcher Pro v6.4**:
+  - **Diagnóstico "Doctor" (`[8]`)**: verifica en 1 clic `WatchDogs2.exe`, `dinput8.dll`, versión del Trainer, `dedsec_settings.lua`, traducción `SlimeSpanish`, `patch3` y detecta/desactiva el Overlay de Ubisoft Connect.
+  - **Backup automático pre-actualización (`[6]`)**: guarda `dedsec_settings.lua` y partidas `2688` antes de descargar e instalar una nueva Release de GitHub.
+- **Calidad y Comunidad**:
+  - Validador automático pre-release (`scripts/validate_release.ps1`) + verificación automática en GitHub Actions (`release.yml`: 0 binarios prohibidos, 100 % ASCII Lua, sin `d3d.DrawText`, `manifest.json` válido).
+  - Nueva guía de mods verificados: `docs/COMPATIBLE_MODS.md`.
+
 ## [6.5.1] - 2026-12-25
 
 ### Arreglado y Mejorado

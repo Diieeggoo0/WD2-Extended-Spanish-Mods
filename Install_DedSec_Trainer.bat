@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title DedSec Trainer Pro v6.5 + WD2 Extended Espanol - Instalador Paso a Paso
+title DedSec Trainer Pro v6.6 + WD2 Extended Espanol - Instalador Paso a Paso
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
