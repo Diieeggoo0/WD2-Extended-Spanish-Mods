@@ -1,4 +1,4 @@
--- StateWatcher v6.1.0 - Throttled persistent states (100% functional, 0 decorative)
+-- StateWatcher v6.8.0 - Throttled persistent states (100% functional, 0 decorative)
 local StateWatcher = {
 	EventIDs = {},
 	State = {},

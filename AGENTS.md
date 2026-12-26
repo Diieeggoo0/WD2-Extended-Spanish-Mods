@@ -7,13 +7,13 @@
 - **Live Game Trainer Path:** `D:\[Juegos]\WATCH_DOGS2\bin\ScriptHook\data\scripts\trainer`
 - **Desktop Launcher:** `C:\Users\PC-D13g0\Desktop\Watch_Dogs_2_Launcher.bat`
 - **Game Root:** `D:\[Juegos]\WATCH_DOGS2`
-- **Current Version:** `v6.7.0` (Red Engine × DedSec Pro UI + Launcher Pro v6.4)
+- **Current Version:** `v6.8.0` (Red Engine × DedSec Pro UI + Launcher Pro v6.4)
 
 ## 2. Architecture
-- **`trainer/ui/` (`v6.7.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 live themes (`theme dedsec|redengine|violet|matrix`), classic fallback (`DedSecTheme.classic = true`), 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.
+- **`trainer/ui/` (`v6.8.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 persistent themes (`UITheme` / `UIClassicMode` in `Storage.lua`), global `Tab` quick search with visual filter badge, 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.
 - **`trainer/manifest.json`:** Keybinds (`F4`, `Up/Down/Left/Right`, `Return`, `Back`, `Delete`, `Tab`).
 - **`trainer/player/`:**
-  - `Storage.lua`: disk persistence (`ScriptHook/data/dedsec_settings.lua`) for 3 Profiles, editable `PinnedFavorites`, 5 Outfit slots, 3 QuickSave slots, `PreviewMode3D`, `WarpIntoSpawnedVehicles`.
+  - `Storage.lua`: disk persistence (`ScriptHook/data/dedsec_settings.lua`) for `UITheme`, `UIClassicMode`, 3 Profiles, editable `PinnedFavorites`, 5 Outfit slots, 3 QuickSave slots, `FavoriteVehicles`, `CustomTeleports` (12), `RecentTeleports` (8), `PreviewMode3D`, `WarpIntoSpawnedVehicles`.
   - `StateWatcher.lua`: 0.25s throttled watchdog, persistent God, Ammo, NeverWanted (`ClearAllSearch`), VehicleGod, AutoRepair, Entity GC (max 25).
   - `QuickSave.lua`: 3-slot position QuickSave/QuickLoad (`qs <1-3>`, `ql <1-3>`).
   - `OutfitManager.lua`: 5-slot named Outfit Saver + Model Tools + Wardrobe unlock.

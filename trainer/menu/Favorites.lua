@@ -347,6 +347,74 @@ local function CustomizeFavoritesMenu()
 	return menu
 end
 
+local function UISettingsSubMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("AJUSTES DE INTERFAZ (UI PRO)")
+	AddBackButton(menu)
+
+	if menu.AddSeparator then menu:AddSeparator("Tema Visual (En Vivo)") end
+
+	local themeItems = {
+		{ key = "dedsec",    title = "Tema: DedSec Cyan (Por defecto)", hint = "Obsidiana + Cian electrico" },
+		{ key = "redengine", title = "Tema: Red Engine (Carmesi)",      hint = "Obsidiana + Rojo carmesi" },
+		{ key = "violet",    title = "Tema: DedSec Violet (Neon)",      hint = "Oscuro + Violeta neon" },
+		{ key = "matrix",    title = "Tema: Terminal Green (Matrix)",   hint = "Terminal oscura + Verde Matrix" },
+	}
+	local themeIndices = {}
+	for _, t in ipairs(themeItems) do
+		local idx = menu:AddButton(t.title, t.hint, function()
+			if type(DedSecApplyTheme) == "function" then
+				local ok, label = DedSecApplyTheme(t.key, true)
+				if ok then
+					SafeNotify("Tema guardado: " .. tostring(label))
+				end
+			elseif Storage and Storage.Data then
+				Storage.Data.UITheme = t.key
+				Storage:Save()
+				SafeNotify("Tema guardado: " .. t.key)
+			end
+		end)
+		themeIndices[t.key] = { idx = idx, title = t.title }
+	end
+
+	if menu.AddSeparator then menu:AddSeparator("Modo de Interfaz") end
+
+	local classicIdx = menu:AddCheckbox("Modo Clasico (UI.SimpleMenu)", "Usa menu clasico al recargar scripts", function(_, _, _, _, enabled)
+		if Storage and Storage.Data then
+			Storage.Data.UIClassicMode = enabled
+			Storage:Save()
+		end
+		if DedSecTheme then DedSecTheme.classic = enabled end
+		SafeNotify(enabled and "Modo clasico ON (recarga ScriptHook)" or "UI Pro ON (recarga ScriptHook)")
+	end)
+
+	if menu.AddSeparator then menu:AddSeparator("Utilidades UI") end
+
+	menu:AddButton("Probar Notificacion Toast", "Muestra una alerta con el tema actual", function()
+		SafeNotify("DedSec UI Pro v6.8: Vista previa OK")
+	end)
+	menu:AddButton("Restaurar Ajustes UI por Defecto", "Vuelve a DedSec Cyan + UI Pro", function()
+		if Storage and Storage.Data then
+			Storage.Data.UITheme = "dedsec"
+			Storage.Data.UIClassicMode = false
+			Storage:Save()
+		end
+		if type(DedSecApplyTheme) == "function" then DedSecApplyTheme("dedsec", false) end
+		if DedSecTheme then DedSecTheme.classic = false end
+		SafeNotify("Ajustes UI restaurados")
+	end)
+
+	menu:OnUpdate(function()
+		local cur = (DedSecTheme and DedSecTheme.preset) or (Storage and Storage.Data and Storage.Data.UITheme) or "dedsec"
+		for k, info in pairs(themeIndices) do
+			menu:SetEntryText(info.idx, (cur == k and "[ON] " or "") .. info.title)
+		end
+		local isClassic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true)
+		menu:SetChecked(classicIdx, isClassic)
+	end)
+	return menu
+end
+
 local function FavoritesMenu()
 	local menu = UI.SimpleMenu()
 	menu:SetTitle("[0] FAVORITOS Y PERFILES")
@@ -354,6 +422,7 @@ local function FavoritesMenu()
 
 	menu:AddButton("Perfiles Guardados (3 Slots) >", "Guarda tus poderes + outfit en 1 clic", ProfilesSubMenu)
 	menu:AddButton("Personalizar Favoritos >", "Anade o quita accesos de esta lista", CustomizeFavoritesMenu)
+	menu:AddButton("Ajustes de Interfaz (UI Pro) >", "Temas en vivo, modo clasico y toasts", UISettingsSubMenu)
 
 	local pinned = (Storage and type(Storage.Data.PinnedFavorites) == "table") and Storage.Data.PinnedFavorites or DEFAULT_FAVS
 	for _, id in ipairs(pinned) do

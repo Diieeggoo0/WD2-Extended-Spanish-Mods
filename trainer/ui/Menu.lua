@@ -198,13 +198,16 @@ function M.closedInput()
 	M.inputClosed = os.clock()
 end
 
-function M.textInput(title, arg)
+function M.textInput(title, arg, ...)
 	M.inputOpen = true
 	if type(arg) == "function" then
-		return M.nativeUI.SimpleTextInput(title, function(...) M.closedInput(); arg(...) end)
+		return M.nativeUI.SimpleTextInput(title, function(...) M.closedInput(); arg(...) end, ...)
 	end
-	local inp = M.nativeUI.SimpleTextInput(title, arg)
-	return { OnSubmit = function(_, fn) inp:OnSubmit(function(...) M.closedInput(); fn(...) end) end }
+	local inp = M.nativeUI.SimpleTextInput(title, arg, ...)
+	return {
+		OnSubmit = function(_, fn) inp:OnSubmit(function(...) M.closedInput(); fn(...) end) end,
+		Activate = function() if inp and inp.Activate then inp:Activate() end end,
+	}
 end
 
 UI = setmetatable({ SimpleMenu = M.newMenu, SimpleTextInput = M.textInput }, { __index = M.nativeUI })
@@ -222,15 +225,32 @@ function M.isRedundantRootBack(it, depth1)
 	return false
 end
 
+function M.hasSearchItem(menu)
+	for _, it in ipairs(menu.items) do
+		if it.search then return true end
+	end
+	return false
+end
+
 function M.visible(menu, hideRootBack)
 	local list, after = {}, false
 	local f = (menu.filter or ""):lower()
+	local hasExplicitSearch = M.hasSearchItem(menu)
 	for i, it in ipairs(menu.items) do
 		if not M.isRedundantRootBack(it, hideRootBack) then
 			if it.sep then
 				if f == "" then list[#list + 1] = i end
-			elseif f == "" or not after or tostring(it.text):lower():find(f, 1, true) then
+			elseif f == "" then
 				list[#list + 1] = i
+			elseif hasExplicitSearch then
+				if not after or tostring(it.text):lower():find(f, 1, true) then
+					list[#list + 1] = i
+				end
+			else
+				local low = tostring(it.text or ""):lower()
+				if low:find(f, 1, true) or tostring(it.hint or ""):lower():find(f, 1, true) then
+					list[#list + 1] = i
+				end
 			end
 		end
 		if it.search then after = true end
@@ -353,15 +373,20 @@ function M.run(menu, it, index)
 end
 
 function M.triggerSearch(menu)
+	local prompt = "Buscar en " .. M.pretty(menu.title)
 	for _, it in ipairs(menu.items) do
 		if it.search then
-			M.textInput(M.pretty(it.text), function(ok, txt)
-				if ok then menu.filter, menu.top, menu.sel = tostring(txt or ""), 1, 1 end
-			end)
-			return true
+			prompt = M.pretty(it.text)
+			break
 		end
 	end
-	return false
+	M.textInput(prompt, function(ok, txt)
+		if ok then
+			menu.filter = M.trim(tostring(txt or ""))
+			menu.top, menu.sel = 1, 1
+		end
+	end)
+	return true
 end
 
 function M.selectItem()
@@ -771,12 +796,28 @@ function M.drawMenu()
 			or string.format("%d", math.floor(totalSel))
 		local cw = M.width(countStr, body) + 14
 
-		M.text(mx + 2, y + T.subH / 2, M.fit(route, mw - cw - 16, body), T.text, body)
-		M.borderRect(mx + mw - cw, y + T.subH / 2 - 10, cw, 20, T.accentDark, T.selBorder)
-		M.text(mx + mw - cw + 7, y + T.subH / 2, countStr, T.accent, body)
+		local rightEdge = mx + mw - cw
+		M.borderRect(rightEdge, y + T.subH / 2 - 10, cw, 20, T.accentDark, T.selBorder)
+		M.text(rightEdge + 7, y + T.subH / 2, countStr, T.accent, body)
+
+		if shown.filter and shown.filter ~= "" then
+			local fTxt = M.fit("Filtro: " .. shown.filter, 180, body)
+			local fw = M.width(fTxt, body) + 14
+			rightEdge = rightEdge - fw - 8
+			M.borderRect(rightEdge, y + T.subH / 2 - 10, fw, 20, T.sel, T.accent)
+			M.text(rightEdge + 7, y + T.subH / 2, fTxt, T.text, body)
+		end
+
+		M.text(mx + 2, y + T.subH / 2, M.fit(route, rightEdge - mx - 14, body), T.text, body)
 
 		local listW = (#shownList > T.rows) and (mw - 10) or mw
-		M.drawRows(shown, shownList, mx, y + T.subH, listW, focus)
+		if #shownList == 0 and shown.filter and shown.filter ~= "" then
+			M.borderRect(mx, y + T.subH + 6, mw, 48, T.card, T.cardBorder)
+			M.text(mx + 14, y + T.subH + 22, M.fit("Sin resultados para: " .. shown.filter, mw - 28, body), T.dim, body)
+			M.text(mx + 14, y + T.subH + 40, "Pulsa Back para limpiar el filtro", T.accent, body)
+		else
+			M.drawRows(shown, shownList, mx, y + T.subH, listW, focus)
+		end
 
 		if #shownList > T.rows then
 			local listH = T.rows * T.rowH - 4
@@ -906,13 +947,13 @@ end
 ----------------------------------------------------------------------
 if ScriptHook and ScriptHook.RegisterCommand then
 	ScriptHook.RegisterCommand("theme", function(name)
-		local ok, label = DedSecApplyTheme(name)
+		local ok, label = DedSecApplyTheme(name, true)
 		if ok then
-			DedSecNotify("Tema activo: " .. tostring(label), "info")
-			print("[DedSec UI] Tema cambiado a: " .. tostring(label))
+			DedSecNotify("Tema guardado: " .. tostring(label), "info")
+			print("[DedSec UI] Tema cambiado y guardado: " .. tostring(label))
 		else
 			print("[DedSec UI] Temas: dedsec (cyan), redengine (red), violet (purple), matrix (green)")
 			DedSecNotify("Temas: dedsec, redengine, violet, matrix", "danger")
 		end
-	end, { { name = "tema", type = CommandArgumentType.String } }, "Cambia el tema visual del menu")
+	end, { { name = "tema", type = CommandArgumentType.String } }, "Cambia y guarda el tema visual del menu")
 end

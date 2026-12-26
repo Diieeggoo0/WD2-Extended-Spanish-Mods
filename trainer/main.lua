@@ -1,12 +1,14 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v6.7.0 - Main Entry Point
+-- DEDSEC TRAINER PRO v6.8.0 - Main Entry Point
 -- ============================================================================
+
+-- Persistencia primero para aplicar tema y modo UI al iniciar
+include("player/Storage.lua")
 
 -- Interfaz Red Engine x DedSec Pro (d3d)
 include("ui/Menu.lua")
 
 -- Nucleo: Watchdog, Utilidades, QuickSave, EntityMaster y Poderes
-include("player/Storage.lua")
 include("player/StateWatcher.lua")
 include("menu/utils.lua")
 include("player/QuickSave.lua")
@@ -40,7 +42,7 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v6.7.0 cargado correctamente!")
+	print("DedSec Trainer Pro v6.8.0 cargado correctamente!")
 end
 
 function script:OnUpdate()

@@ -20,6 +20,9 @@ Script().VehicleGod = false
 Script().PreviewMode3D = (Storage and Storage.Data and Storage.Data.PreviewMode3D ~= nil) and Storage.Data.PreviewMode3D or true
 local PreviewVehId = nil
 local PreviewVehName = nil
+local PreviewVehArch = nil
+local LastSpawnedVehName = nil
+local LastSpawnedVehArch = nil
 local VehMenuRef = nil
 
 local function ClearPreviewVehicle()
@@ -78,6 +81,9 @@ local function SpawnVehByArchetype(name, archetype)
 		pcall(ScriptHook.EnableVehicleEngine, veh, true)
 		PreviewVehId = veh
 		PreviewVehName = name
+		PreviewVehArch = archetype
+		LastSpawnedVehName = name
+		LastSpawnedVehArch = archetype
 		SafeNotify("Vista 3D en mira: " .. name)
 		return
 	end
@@ -87,11 +93,118 @@ local function SpawnVehByArchetype(name, archetype)
 		SafeNotify("No se pudo generar: " .. name)
 		return
 	end
+	LastSpawnedVehName = name
+	LastSpawnedVehArch = archetype
 	if EntityManager then EntityManager:Track(veh, name) end
 	pcall(SetVehicleLockState, veh, 1)
 	if Script().VehicleGod then pcall(ActivateInvincibility, veh) end
 	if Script().WarpIntoSpawnedVehicles then pcall(ScriptHook.PutPlayerInVehicleDelayed, veh, 200) end
 	SafeNotify("Vehiculo generado: " .. name)
+end
+
+local function SpawnVehByHash(name, hash)
+	local x, y, z = GetLookSpawnCoords()
+	if not x then return end
+	local ok, veh = pcall(ScriptHook.SpawnEntityFromArchetypeHash, hash, x, y, z + 0.5, 0, 0, 0)
+	if not ok or not veh or veh == GetInvalidEntityId() then
+		SafeNotify("No se pudo generar: " .. tostring(name))
+		return
+	end
+	if EntityManager then EntityManager:Track(veh, tostring(name)) end
+	pcall(SetVehicleLockState, veh, 1)
+	if Script().VehicleGod then pcall(ActivateInvincibility, veh) end
+	if Script().WarpIntoSpawnedVehicles then pcall(ScriptHook.PutPlayerInVehicleDelayed, veh, 200) end
+	SafeNotify("Favorito generado: " .. tostring(name))
+end
+
+local function SaveCurrentVehicleFavorite()
+	local v = GetCurVeh()
+	if v == GetInvalidEntityId() then
+		SafeNotify("Sube a un vehiculo primero")
+		return
+	end
+	local okHash, hash = pcall(ScriptHook.GetArchetypeHashByEntityId, v)
+	if not okHash or not hash then
+		SafeNotify("No se pudo leer el vehiculo")
+		return
+	end
+	UI.SimpleTextInput("Nombre del vehiculo favorito", function(ok, text)
+		if not ok then return end
+		local name = (type(text) == "string" and text ~= "") and string.sub(text, 1, 24) or ("Coche_" .. tostring(hash))
+		if Storage and Storage.Data then
+			Storage.Data.FavoriteVehicles = Storage.Data.FavoriteVehicles or {}
+			table.insert(Storage.Data.FavoriteVehicles, { name = name, hash = hash })
+			Storage:Save()
+			SafeNotify("Favorito guardado: " .. name)
+		end
+	end)
+end
+
+local function SaveLastShowroomFavorite()
+	if not LastSpawnedVehName or not LastSpawnedVehArch then
+		SafeNotify("Elige un coche en Showroom primero")
+		return
+	end
+	if Storage and Storage.Data then
+		Storage.Data.FavoriteVehicles = Storage.Data.FavoriteVehicles or {}
+		for _, fv in ipairs(Storage.Data.FavoriteVehicles) do
+			if fv.archetype == LastSpawnedVehArch then
+				SafeNotify("Ya esta en favoritos: " .. LastSpawnedVehName)
+				return
+			end
+		end
+		table.insert(Storage.Data.FavoriteVehicles, { name = LastSpawnedVehName, archetype = LastSpawnedVehArch })
+		Storage:Save()
+		SafeNotify("Favorito guardado: " .. LastSpawnedVehName)
+	end
+end
+
+local function FavoriteVehiclesMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("VEHICULOS FAVORITOS (DISCO)")
+	AddBackButton(menu, VehMenuRef, "<< Atras (Garaje)")
+
+	if menu.AddSeparator then menu:AddSeparator("Guardar Nuevo Favorito") end
+	menu:AddButton("Guardar Mi Vehiculo Actual", "Guarda el coche que conduces ahora", SaveCurrentVehicleFavorite)
+	menu:AddButton("Guardar Ultimo del Showroom", "Guarda el ultimo modelo previsualizado", SaveLastShowroomFavorite)
+
+	local favs = (Storage and Storage.Data and type(Storage.Data.FavoriteVehicles) == "table") and Storage.Data.FavoriteVehicles or {}
+	if menu.AddSeparator then menu:AddSeparator("Mis Favoritos (" .. #favs .. ")") end
+
+	if #favs == 0 then
+		menu:AddButton("(Sin vehiculos favoritos)", "Sube a un coche y guardalo arriba", function() end)
+	else
+		for idx, fv in ipairs(favs) do
+			local fName = tostring(fv.name or ("Favorito " .. idx))
+			menu:AddButton(fName, "Spawnear favorito: " .. string.sub(fName, 1, 20), function()
+				if type(fv.archetype) == "string" and fv.archetype ~= "" then
+					local prev = Script().PreviewMode3D
+					Script().PreviewMode3D = false
+					SpawnVehByArchetype(fName, fv.archetype)
+					Script().PreviewMode3D = prev
+				elseif fv.hash ~= nil then
+					SpawnVehByHash(fName, fv.hash)
+				end
+			end)
+		end
+
+		if menu.AddSeparator then menu:AddSeparator("Gestion") end
+		menu:AddButton("Eliminar un Favorito >", "Quita coches guardados de la lista", function()
+			local sub = UI.SimpleMenu()
+			sub:SetTitle("ELIMINAR FAVORITO")
+			AddBackButton(sub, menu, "<< Atras (Favoritos)")
+			for idx, fv in ipairs(favs) do
+				local fName = tostring(fv.name or ("Favorito " .. idx))
+				sub:AddButton("Borrar: " .. fName, "Elimina este coche de favoritos", function()
+					table.remove(Storage.Data.FavoriteVehicles, idx)
+					Storage:Save()
+					SafeNotify("Eliminado: " .. fName)
+				end)
+			end
+			return sub
+		end)
+	end
+	return menu
 end
 
 local function ConfirmPreviewVehicle()
@@ -292,6 +405,7 @@ local function VehicleMenu()
 		if Storage then Storage.Data.WarpIntoSpawnedVehicles = enabled; Storage:Save() end
 	end)
 	menu:AddButton("Showroom 3D / Spawnear Vehiculo", "Vista previa 3D donde apuntas", Script():CacheMenu(SpawnCategoriesMenu))
+	menu:AddButton("Mis Vehiculos Favoritos (Disco) >", "Guarda y spawnea tus coches favoritos", FavoriteVehiclesMenu)
 	menu:AddButton("Clonar Vehiculo al que Apuntas", "Copia exacta del coche en mira", DedSecCloneTargetVehicle)
 	menu:AddButton("Invocar Coche Autonomo en Calle", "Spawnea coche IA con conductor cerca", function()
 		local x, y, z = GetLookSpawnCoords()

@@ -112,9 +112,9 @@ DedSecThemePresets = {
 -- Medidas base en unidades virtuales de 1080p (escalan automaticamente a 1440p y 4K)
 -- Posicionado arriba-izquierda dejando margen limpio sobre el minimapa
 DedSecTheme = {
-	classic = false, -- true = volver a UI.SimpleMenu clasico (requiere recargar)
-	preset  = "dedsec",
-	version = "v6.7",
+	classic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true) or false,
+	preset  = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "dedsec",
+	version = "v6.8",
 
 	-- Geometria base 1080p
 	x       = 42,
@@ -135,7 +135,7 @@ DedSecTheme = {
 	toastMax      = 3,
 }
 
-function DedSecApplyTheme(name)
+function DedSecApplyTheme(name, persist)
 	local key = string.lower(tostring(name or "dedsec"))
 	if key == "cyan" or key == "default" then key = "dedsec"
 	elseif key == "red" or key == "crimson" then key = "redengine"
@@ -150,8 +150,14 @@ function DedSecApplyTheme(name)
 			DedSecTheme[k] = v
 		end
 	end
+	if persist and Storage and Storage.Data then
+		Storage.Data.UITheme = key
+		Storage:Save()
+	end
 	return true, p.name
 end
 
--- Aplicar tema predeterminado al cargar
-DedSecApplyTheme(DedSecTheme.preset)
+-- Aplicar tema guardado o predeterminado al cargar
+if not DedSecApplyTheme(DedSecTheme.preset, false) then
+	DedSecApplyTheme("dedsec", false)
+end

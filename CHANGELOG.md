@@ -2,6 +2,25 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.8.0] - 2026-12-26
+
+### Añadido
+- **Ajustes de Interfaz (UI Pro) con persistencia en disco (`Storage.lua`, `Theme.lua`, `Favorites.lua`):**
+  - Nuevo submenú `Ajustes de Interfaz (UI Pro)` dentro de `[0] Favoritos y Perfiles` para cambiar en vivo entre los 4 temas (*DedSec Cyan*, *Red Engine*, *DedSec Violet*, *Terminal Green*), alternar *Modo Clásico (`UI.SimpleMenu`)*, probar notificaciones toast y restaurar valores por defecto.
+  - Persistencia automática en `ScriptHook/data/dedsec_settings.lua` (`UITheme`, `UIClassicMode`) cargada al iniciar `main.lua` y sincronizada con el comando `theme` de `F1`.
+- **Búsqueda rápida global con `Tab` en cualquier submenú (`trainer/ui/Menu.lua`):**
+  - Pulsar `Tab` ahora filtra opciones en cualquier submenú (incluso sin buscador dedicado), mostrando una píldora visual `Filtro: <texto>` en la cabecera derecha y estado vacío claro (`Back` limpia el filtro).
+  - Corregido el reenvío de `Activate()` y argumentos extra en el wrapper `UI.SimpleTextInput` de `Menu.lua` (soluciona renombrar perfiles y matrícula personalizada en UI Pro).
+- **Vehículos Favoritos persistentes (`trainer/menu/Vehicle.lua` + `Storage.lua`):**
+  - Nuevo submenú `Mis Vehiculos Favoritos (Disco)` en `[6] Garaje DedSec` para guardar el coche actual (por hash con nombre) o el último coche previsualizado del Showroom 3D, spawnearlos en 1 clic y eliminarlos cuando quieras.
+- **Teletransporte con Favoritos e Historial Reciente (`trainer/menu/Teleport.lua` + `Storage.lua`):**
+  - `Mis Lugares Favoritos (Disco)`: guarda hasta 12 ubicaciones personalizadas con nombre y elimínalas desde el menú.
+  - `Historial Reciente (Ultimos 8)`: registra automáticamente los últimos 8 destinos visitados para volver en 1 clic.
+- **Estudio Foto Pro (`trainer/menu/Character.lua`):**
+  - Nuevo submenú `Estudio Foto Pro (Atmosfera)` con 5 presets de iluminación/clima (*Atardecer Dorado*, *Noche Neón + Lluvia*, *Niebla San Francisco*, *Mediodía Limpio*, *Tormenta Dramática*), congelación de escena (`0.01x` / `0.05x` / `0.25x` / `1.0x`), DoF y reflejos de calles mojadas.
+- **Validador Pre-Release ampliado (`scripts/validate_release.ps1`):**
+  - Verifica consistencia de versión semántica en los 6 archivos obligatorios de la Release Policy + `Theme.lua`, resuelve todos los `include("...")` de `main.lua` y `menu/menu.lua`, y valida sintaxis con `luac` si está instalado.
+
 ## [6.7.0] - 2026-12-26
 
 ### Añadido

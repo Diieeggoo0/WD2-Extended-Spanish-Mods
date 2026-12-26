@@ -12,6 +12,22 @@ include("teleporter_data.lua")
 
 Script().SavedSlots = Script().SavedSlots or {}
 
+local function RecordRecentTeleport(name, x, y, z)
+	if not Storage or not Storage.Data or not x or not y or not z then return end
+	Storage.Data.RecentTeleports = Storage.Data.RecentTeleports or {}
+	local label = string.sub(tostring(name or "Ubicacion"), 1, 28)
+	for i = #Storage.Data.RecentTeleports, 1, -1 do
+		if Storage.Data.RecentTeleports[i].name == label then
+			table.remove(Storage.Data.RecentTeleports, i)
+		end
+	end
+	table.insert(Storage.Data.RecentTeleports, 1, { name = label, x = x, y = y, z = z })
+	while #Storage.Data.RecentTeleports > 8 do
+		table.remove(Storage.Data.RecentTeleports)
+	end
+	Storage:Save()
+end
+
 local function SavePosSlot(slot)
 	local plyId = GetLocalPlayerEntityId()
 	if plyId == GetInvalidEntityId() then return end
@@ -39,10 +55,100 @@ function DedSecTeleportToReticle()
 		return
 	end
 	ScriptHook.Teleport(pos[1], pos[2], pos[3] + 1.0)
+	RecordRecentTeleport("Mira (" .. math.floor(pos[1]) .. ", " .. math.floor(pos[2]) .. ")", pos[1], pos[2], pos[3] + 1.0)
 	ScriptHook.ShowNotification("Teletransportado a donde apuntas")
 end
 
 local WorldTeleportMenuRef = nil
+
+local function RecentTeleportsMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("HISTORIAL RECIENTE (8)")
+	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
+
+	local recents = (Storage and Storage.Data and type(Storage.Data.RecentTeleports) == "table") and Storage.Data.RecentTeleports or {}
+	if #recents == 0 then
+		menu:AddButton("(Historial vacio)", "Usa cualquier TP para rellenarlo", function() end)
+	else
+		for _, rt in ipairs(recents) do
+			local rName, rx, ry, rz = rt.name, rt.x, rt.y, rt.z
+			menu:AddButton(rName, string.format("TP (%.0f, %.0f, %.0f)", rx, ry, rz), function()
+				pcall(ScriptHook.Teleport, rx, ry, rz)
+				RecordRecentTeleport(rName, rx, ry, rz)
+				SafeNotify("TP: " .. rName)
+			end)
+		end
+		if menu.AddSeparator then menu:AddSeparator("Gestion") end
+		menu:AddButton("Borrar Historial Reciente", "Limpia la lista de ultimos TPs", function()
+			if Storage and Storage.Data then
+				Storage.Data.RecentTeleports = {}
+				Storage:Save()
+				SafeNotify("Historial de TP limpiado")
+			end
+		end)
+	end
+	return menu
+end
+
+local function CustomTeleportsMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("MIS LUGARES FAVORITOS (DISCO)")
+	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
+
+	menu:AddButton("Guardar Posicion Actual con Nombre", "Guarda un marcador personalizado", function()
+		local plyId = GetLocalPlayerEntityId()
+		if plyId == GetInvalidEntityId() then return end
+		local x = GetEntityPosition(plyId, 0)
+		local y = GetEntityPosition(plyId, 1)
+		local z = GetEntityPosition(plyId, 2)
+		UI.SimpleTextInput("Nombre del lugar favorito", function(ok, text)
+			if not ok then return end
+			local name = (type(text) == "string" and text ~= "") and string.sub(text, 1, 24) or string.format("Lugar %.0f,%.0f", x, y)
+			if Storage and Storage.Data then
+				Storage.Data.CustomTeleports = Storage.Data.CustomTeleports or {}
+				if #Storage.Data.CustomTeleports >= 12 then
+					SafeNotify("Maximo 12 lugares: borra uno primero")
+					return
+				end
+				table.insert(Storage.Data.CustomTeleports, { name = name, x = x, y = y, z = z })
+				Storage:Save()
+				SafeNotify("Lugar guardado: " .. name)
+			end
+		end)
+	end)
+
+	local customs = (Storage and Storage.Data and type(Storage.Data.CustomTeleports) == "table") and Storage.Data.CustomTeleports or {}
+	if menu.AddSeparator then menu:AddSeparator("Lugares Guardados (" .. #customs .. "/12)") end
+
+	if #customs == 0 then
+		menu:AddButton("(Sin lugares guardados)", "Pulsa arriba para guardar el actual", function() end)
+	else
+		for _, ct in ipairs(customs) do
+			local cName, cx, cy, cz = ct.name, ct.x, ct.y, ct.z
+			menu:AddButton(cName, string.format("TP (%.0f, %.0f, %.0f)", cx, cy, cz), function()
+				pcall(ScriptHook.Teleport, cx, cy, cz)
+				RecordRecentTeleport(cName, cx, cy, cz)
+				SafeNotify("TP: " .. cName)
+			end)
+		end
+		if menu.AddSeparator then menu:AddSeparator("Gestion") end
+		menu:AddButton("Eliminar un Lugar Guardado >", "Quita marcadores de la lista", function()
+			local sub = UI.SimpleMenu()
+			sub:SetTitle("ELIMINAR LUGAR FAVORITO")
+			AddBackButton(sub, menu, "<< Atras (Favoritos)")
+			for idx, ct in ipairs(customs) do
+				local cName = tostring(ct.name or ("Lugar " .. idx))
+				sub:AddButton("Borrar: " .. cName, "Elimina este lugar guardado", function()
+					table.remove(Storage.Data.CustomTeleports, idx)
+					Storage:Save()
+					SafeNotify("Eliminado: " .. cName)
+				end)
+			end
+			return sub
+		end)
+	end
+	return menu
+end
 
 local function SavedSlotsMenu()
 	local menu = UI.SimpleMenu()
@@ -77,6 +183,7 @@ local function SecretInteriorsMenu()
 					if layer_len == 0 then
 						sub:AddButton(locName, hint, function()
 							just_tp(x, y, z)
+							RecordRecentTeleport(locName, x, y, z)
 							ScriptHook.ShowNotification("TP: " .. locName)
 						end)
 					else
@@ -88,6 +195,7 @@ local function SecretInteriorsMenu()
 									Script().tp_state:LoadLayer(tmp_layer)
 								end
 							end
+							RecordRecentTeleport(locName, x, y, z)
 						end)
 					end
 				end
@@ -108,6 +216,7 @@ local function SanFranciscoSpotsMenu()
 		local name, pos = unpack(v)
 		menu:AddButton(name, "Teletransportar a " .. name, function()
 			ScriptHook.Teleport(pos[1], pos[2], pos[3])
+			RecordRecentTeleport(name, pos[1], pos[2], pos[3])
 			ScriptHook.ShowNotification("TP: " .. name)
 		end)
 	end
@@ -131,6 +240,7 @@ local function KeyLocationsMenu()
 		local name, x, y, z, hint = loc[1], loc[2], loc[3], loc[4], loc[5]
 		menu:AddButton(name, hint, function()
 			pcall(ScriptHook.Teleport, x, y, z)
+			RecordRecentTeleport(name, x, y, z)
 			SafeNotify("TP: " .. name)
 		end)
 	end
@@ -171,6 +281,7 @@ local function MapAreaIconsMenu()
 		local name, x, y, z = entry[1], entry[2], entry[3], entry[4]
 		menu:AddButton(name, "TP a " .. name, function()
 			pcall(ScriptHook.Teleport, x, y, z)
+			RecordRecentTeleport(name, x, y, z)
 			SafeNotify("TP: " .. name)
 		end)
 	end
@@ -184,6 +295,8 @@ local function WorldTeleportMenu()
 	AddBackButton(menu)
 
 	menu:AddButton("TP a donde apuntas (Mira)", "Salta al punto donde apunta tu camara", DedSecTeleportToReticle)
+	menu:AddButton("Mis Lugares Favoritos (Disco) >", "Guarda hasta 12 ubicaciones con nombre", CustomTeleportsMenu)
+	menu:AddButton("Historial Reciente (Ultimos 8) >", "Vuelve rapido a tus ultimos destinos", RecentTeleportsMenu)
 	menu:AddButton("Barrios y Monumentos del Mapa (80+)", "Todo SF, Oakland, Marin y Silicon Valley", MapAreaIconsMenu)
 	menu:AddButton("Concesionarios y Bases Clave", "Auto Elite, Total Motors, Yacht, HQ", Script():CacheMenu(KeyLocationsMenu))
 	menu:AddButton("Guardar Posicion Rapida (Slot 1)", "Guarda tu posicion en disco (Slot 1)", function() QuickSave(1) end)

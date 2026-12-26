@@ -83,6 +83,86 @@ if ($longHints -eq 0) {
     Write-Host "[OK] Todos los hints literales de AddButton <= 42 caracteres." -ForegroundColor Green
 }
 
+# 4. Verificar consistencia de version semantica en los 6 archivos de Release Policy
+if ($mf -and $mf.version) {
+    $verFull = $mf.version
+    $verParts = $verFull.Split('.')
+    $verShort = if ($verParts.Count -ge 2) { "$($verParts[0]).$($verParts[1])" } else { $verFull }
+
+    $versionChecks = @(
+        @{ Path = "trainer\main.lua";                 Pattern = [regex]::Escape("v$verFull") },
+        @{ Path = "trainer\player\StateWatcher.lua";  Pattern = [regex]::Escape("v$verFull") },
+        @{ Path = "trainer\ui\Theme.lua";             Pattern = [regex]::Escape("v$verShort") },
+        @{ Path = "Install_DedSec_Trainer.bat";       Pattern = [regex]::Escape("v$verShort") },
+        @{ Path = "README.md";                        Pattern = [regex]::Escape("v$verShort") },
+        @{ Path = "CHANGELOG.md";                     Pattern = [regex]::Escape("## [$verFull]") }
+    )
+
+    $verMismatches = 0
+    foreach ($vc in $versionChecks) {
+        $fullPath = Join-Path $repoRoot $vc.Path
+        if (-not (Test-Path -LiteralPath $fullPath)) {
+            Write-Host "[ERROR] Falta archivo requerido: $($vc.Path)" -ForegroundColor Red
+            $verMismatches++
+            $errors++
+        } else {
+            $txt = [System.IO.File]::ReadAllText($fullPath)
+            if ($txt -notmatch $vc.Pattern) {
+                Write-Host "[ERROR] Version desincronizada en $($vc.Path) (esperado: $verFull / v$verShort)" -ForegroundColor Red
+                $verMismatches++
+                $errors++
+            }
+        }
+    }
+    if ($verMismatches -eq 0) {
+        Write-Host "[OK] Version $verFull consistente en los 6 archivos de Release Policy + Theme.lua." -ForegroundColor Green
+    }
+}
+
+# 5. Verificar que todos los include("...") en main.lua y menu/menu.lua existen en disco
+$includeRoots = @(
+    @{ File = (Join-Path $repoRoot "trainer\main.lua");      BaseDir = (Join-Path $repoRoot "trainer") },
+    @{ File = (Join-Path $repoRoot "trainer\menu\menu.lua"); BaseDir = (Join-Path $repoRoot "trainer\menu") }
+)
+$missingIncludes = 0
+foreach ($ir in $includeRoots) {
+    if (Test-Path -LiteralPath $ir.File) {
+        $txt = [System.IO.File]::ReadAllText($ir.File)
+        $incMatches = [regex]::Matches($txt, 'include\s*\(\s*"([^"]+)"\s*\)')
+        foreach ($im in $incMatches) {
+            $rel = $im.Groups[1].Value.Replace('/', '\')
+            $target = Join-Path $ir.BaseDir $rel
+            if (-not (Test-Path -LiteralPath $target)) {
+                Write-Host "[ERROR] include() faltante en $($ir.File): $rel" -ForegroundColor Red
+                $missingIncludes++
+                $errors++
+            }
+        }
+    }
+}
+if ($missingIncludes -eq 0) {
+    Write-Host "[OK] Todos los include() de main.lua y menu/menu.lua existen en disco." -ForegroundColor Green
+}
+
+# 6. Verificar sintaxis Lua si luac esta disponible en PATH
+$luacCmd = Get-Command luac -ErrorAction SilentlyContinue
+if ($luacCmd) {
+    $syntaxErrs = 0
+    foreach ($file in $luaFiles) {
+        & $luacCmd.Source -p $file.FullName 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "[ERROR] Error de sintaxis Lua en $($file.FullName)" -ForegroundColor Red
+            $syntaxErrs++
+            $errors++
+        }
+    }
+    if ($syntaxErrs -eq 0) {
+        Write-Host "[OK] Sintaxis Lua verificada con luac en $($luaFiles.Count) archivos." -ForegroundColor Green
+    }
+} else {
+    Write-Host "[INFO] luac no instalado en PATH (validacion de sintaxis omitida)." -ForegroundColor DarkGray
+}
+
 Write-Host ""
 Write-Host "Resultado: $errors errores, $warnings avisos." -ForegroundColor Cyan
 if ($errors -gt 0) {

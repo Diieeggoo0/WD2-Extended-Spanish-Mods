@@ -109,6 +109,100 @@ local function CinematicCamerasMenu()
 	return menu
 end
 
+local function FindWeatherByPattern(pattern)
+	if type(WeatherIDs) ~= "table" then return nil end
+	local lowPat = string.lower(pattern)
+	for k, v in pairsByKeys(WeatherIDs) do
+		if string.lower(tostring(k)):find(lowPat, 1, true) then
+			return v
+		end
+	end
+	return nil
+end
+
+local function ApplyPhotoAtmosphere(label, hour, minute, weatherPat, afterRain, dofOn)
+	if type(SetTimeOfDayHourAndMinute) == "function" then
+		pcall(SetTimeOfDayHourAndMinute, hour, minute)
+	end
+	if weatherPat then
+		local wid = FindWeatherByPattern(weatherPat)
+		if wid and type(PushEnvironmentWeatherOverride) == "function" then
+			pcall(PushEnvironmentWeatherOverride, wid, 1)
+		end
+	elseif type(PopEnvironmentWeatherOverride) == "function" then
+		pcall(PopEnvironmentWeatherOverride)
+	end
+	if afterRain then
+		if type(StartAfterRain) == "function" then pcall(StartAfterRain) end
+	else
+		if type(StopAfterRain) == "function" then pcall(StopAfterRain) end
+	end
+	if type(EnableCameraDoF) == "function" then
+		pcall(EnableCameraDoF, dofOn and 1 or 0)
+	end
+	SafeNotify("Foto Pro: " .. label)
+end
+
+local function PhotoStudioMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("ESTUDIO FOTO PRO (ATMOSFERA)")
+	AddBackButton(menu, CharRef, "<< Atras (Personaje)")
+
+	if menu.AddSeparator then menu:AddSeparator("Presets de Iluminacion y Clima") end
+	menu:AddButton("Atardecer Dorado (Golden Hour)", "19:15 + cielo limpio + DoF cine", function()
+		ApplyPhotoAtmosphere("Atardecer Dorado", 19, 15, "clear", false, true)
+	end)
+	menu:AddButton("Noche Neon + Lluvia (Cyberpunk)", "23:30 + lluvia + reflejos + DoF", function()
+		ApplyPhotoAtmosphere("Noche Neon", 23, 30, "rain", true, true)
+	end)
+	menu:AddButton("Niebla San Francisco (Amanecer)", "06:45 + niebla + DoF suave", function()
+		ApplyPhotoAtmosphere("Niebla SF", 6, 45, "fog", false, true)
+	end)
+	menu:AddButton("Mediodia Limpio (Estudio)", "13:00 + luz neutra sin motion blur", function()
+		ApplyPhotoAtmosphere("Mediodia Limpio", 13, 0, "clear", false, false)
+		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 0) end
+	end)
+	menu:AddButton("Tormenta Dramatica", "18:00 + tormenta + asfalto mojado", function()
+		ApplyPhotoAtmosphere("Tormenta Dramatica", 18, 0, "storm", true, true)
+	end)
+	menu:AddButton("Restaurar Clima y Optica Normal", "Vuelve a clima dinamico y 1.0x", function()
+		if type(PopEnvironmentWeatherOverride) == "function" then pcall(PopEnvironmentWeatherOverride) end
+		if type(StopAfterRain) == "function" then pcall(StopAfterRain) end
+		if type(EnableCameraDoF) == "function" then pcall(EnableCameraDoF, 0) end
+		if type(SetTimeScale) == "function" then pcall(SetTimeScale, 1.0) end
+		SafeNotify("Atmosfera y optica restauradas")
+	end)
+
+	if menu.AddSeparator then menu:AddSeparator("Congelar / Velocidad de Escena") end
+	menu:AddButton("Congelar Escena (0.01x)", "Pausa casi total para capturas", function()
+		if type(SetTimeScale) == "function" then pcall(SetTimeScale, 0.01); SafeNotify("Escena congelada (0.01x)") end
+	end)
+	menu:AddButton("Ultra Lento (0.05x)", "Camara ultra lenta para accion", function()
+		if type(SetTimeScale) == "function" then pcall(SetTimeScale, 0.05); SafeNotify("Velocidad Foto: 0.05x") end
+	end)
+	menu:AddButton("Lento Cinematografico (0.25x)", "Movimiento suave para video", function()
+		if type(SetTimeScale) == "function" then pcall(SetTimeScale, 0.25); SafeNotify("Velocidad Foto: 0.25x") end
+	end)
+	menu:AddButton("Velocidad Normal (1.0x)", "Restaura velocidad normal", function()
+		if type(SetTimeScale) == "function" then pcall(SetTimeScale, 1.0); SafeNotify("Velocidad: 1.0x") end
+	end)
+
+	if menu.AddSeparator then menu:AddSeparator("Optica y Reflejos") end
+	menu:AddButton("DoF (Desenfoque Fondo): ON", "Activa Depth of Field de cine", function()
+		if type(EnableCameraDoF) == "function" then pcall(EnableCameraDoF, 1); SafeNotify("Camera DoF: ON") end
+	end)
+	menu:AddButton("DoF (Desenfoque Fondo): OFF", "Desactiva Depth of Field", function()
+		if type(EnableCameraDoF) == "function" then pcall(EnableCameraDoF, 0); SafeNotify("Camera DoF: OFF") end
+	end)
+	menu:AddButton("Calles Mojadas (Reflejos): ON", "Activa efecto lluvia en asfalto", function()
+		if type(StartAfterRain) == "function" then pcall(StartAfterRain); SafeNotify("Reflejos: ON") end
+	end)
+	menu:AddButton("Calles Mojadas (Reflejos): OFF", "Desactiva reflejos de lluvia", function()
+		if type(StopAfterRain) == "function" then pcall(StopAfterRain); SafeNotify("Reflejos: OFF") end
+	end)
+	return menu
+end
+
 local function CharacterMenu()
 	local menu = UI.SimpleMenu()
 	CharRef = menu
@@ -118,6 +212,7 @@ local function CharacterMenu()
 	local photoIdx = menu:AddCheckbox("Modo Foto Pro (1 Clic)", "FreeCam + Sin HUD + SlowMo + Lluvia", function()
 		DedSecTogglePhotoMode()
 	end)
+	menu:AddButton("Estudio Foto Pro (Atmosfera) >", "Presets luz/clima, congelar y DoF", Script():CacheMenu(PhotoStudioMenu))
 	menu:AddButton("Camaras Cinematograficas (13 Vistas)", "Angulos de pelicula + DoF + Reset", Script():CacheMenu(CinematicCamerasMenu))
 	local freecamIdx = menu:AddCheckbox("Camara Libre (FreeCam)", "Mueve la camara libremente", function()
 		pcall(ScriptHook.SetLocalPlayerFreeCamera, not ScriptHook.HasLocalPlayerFreeCamera())

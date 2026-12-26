@@ -1,6 +1,6 @@
-# Guía de Uso — DedSec Trainer Pro v6.3
+# Guía de Uso — DedSec Trainer Pro v6.8
 
-Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al **Launcher Selector** dentro de Watch Dogs 2.
+Manual completo para sacar el máximo partido a **DedSec Trainer Pro v6.8** y al **Launcher Pro v6.4** dentro de Watch Dogs 2.
 
 ---
 
@@ -13,7 +13,7 @@ Manual completo para sacar el máximo partido a **DedSec Trainer Pro v4.2** y al
 | **`Enter`** | Activar opción o entrar en un submenú |
 | **`<< Volver`** *(primera opción de cada submenú)* | Retroceder al menú anterior con `Enter` — **ideal para teclados 60 %** |
 | **`Supr` (`Delete`)** o **`Numpad 0`** | Atajo rápido para retroceder al menú anterior |
-| **Escribir letras** *(en listas con buscador)* | Filtra vehículos, armas, climas, teletransportes y packs en tiempo real |
+| **`Tab`** *(en cualquier submenú)* | Abre la búsqueda rápida visual para filtrar opciones (pulsa `Backspace` para limpiar el filtro) |
 | **`Backspace` (Borrar)** | Borra el texto en la barra de búsqueda |
 | **`F1`** | Abre / cierra la consola de comandos de ScriptHook |
 
