@@ -1,4 +1,4 @@
--- StateWatcher v7.0.0 - Throttled persistent states, auto-profile & LastVehicle
+-- StateWatcher v7.1.0 - Throttled persistent states, auto-profile & LastVehicle
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -209,7 +209,7 @@ function TryAdminLogin() return true end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	return sw and sw:BuildStatusString() or "DedSec v7.0"
+	return sw and sw:BuildStatusString() or "DedSec v7.1"
 end
 
 function DedSecTeleportToLastVehicle()

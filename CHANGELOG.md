@@ -2,6 +2,19 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.1.0] - 2026-12-26
+
+### Añadido
+- **Centro de XP, Reputación WD2E, Recluta y Divisas (`trainer/menu/Unlocks.lua`):**
+  - **Reputación WD2 Extended en vivo** (la barra/notificaciones de arriba a la derecha): `+100 / +500 / -100 / -500` puntos (`AddReputationPoints`), `Ver Barra / Estado de Reputación` (`DisplayReputationBar` + `GetCurrentReputationState`), toggle `Sistema de Reputación WD2E` y toggle `Sin Penalización al Robar Coches` (`Reputation_Vehicle = 0`).
+  - **Seguidores / Rango de Recluta DedSec:** `+50K / +250K / +1M / +5M` seguidores (`SetProgression(3, ...)` + `RefreshFollowersWall`) + **Recompensas de Eventos DedSec / Coop / Bounty / Paramédico** (`ItemFollowers` & `Items`).
+  - **Puntos de Investigación (RP) y XP Bonus:** `+10 / +50 / +100 RP` reales + `+5.000 / +25.000 XP Bonus` (`Bonus.XP_5000`, `SideMissionXP`, `Vigilante.LethalXP/NonLethalXP` + `SetProgression(2, ...)`).
+  - **Dinero:** `+$100K / +$1M / +$10M`.
+- **Gestor de las 41 Ventajas / Perks de WD2 Extended (`trainer/menu/Unlocks.lua`):**
+  - Control directo en vivo de los 41 `Globals.FREEROAM.Skill_*` de `WD2E_SkillConfig.txt`: **Forzar Todas Always ON (Modo 2)**, activar por categoría (*Combate 17*, *Parkour/Sigilo/Dron 7*, *Conducción 8*, *Botín/Dinero/Eventos 9*), restaurar a Normal (Modo 1), desactivar (Modo 0) y activar los **Cheat Perks nativos** (`EngineOverride` + `EnvironmentRCs`).
+- **Nuevos comandos en Consola `F1` (`trainer/commands/dedsec_pro.lua`):**
+  - `rep <puntos>` (ej. `rep 500`, `rep -250`), `repbar`, `rp <puntos>`, `followers <cantidad>` y `perks <on|normal|off>`.
+
 ## [7.0.0] - 2026-12-26
 
 ### Añadido

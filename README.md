@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.0
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.1
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.0** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.1** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -41,7 +41,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
      - `[3]` **Gestor Dinámico de Mods (`data_win64\mods\*`)**: alterna entre múltiples mods `patch3` sin pisarlos.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
      - `[5]` **Backups y Restauración en 1 Clic** (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt` con snapshot automático previo), `[6]` **Auto-Updater de GitHub**, `[7]` **Editor Visual de `WD2E_Config.txt`** y `[8]` **Diagnóstico "Doctor"** (optimiza `ScriptHook\config.json` y desactiva el Overlay de Ubisoft Connect en 1 clic).
-3. **DedSec Trainer Pro v7.0 (`trainer/`)**
+3. **DedSec Trainer Pro v7.1 (`trainer/`)**
    - **Interfaz Red Engine × DedSec Pro (`trainer/ui/`):** panel moderno de 2 columnas con **4 temas persistentes**, **escala ajustable (`85% / 100% / 115%`)**, **Búsqueda Global Multi-Categoría con `Tab`** desde la raíz, **Mini HUD de Telemetría opcional** (hora, `km/h`, coordenadas y badges activos al cerrar el menú), toasts y modal de confirmación.
    - **Compatible con teclados 60 %:** navegación fluida con `Flechas`, `Enter`, `Backspace` (`Back`), `Tab` (buscar) y `F4`.
 
@@ -53,14 +53,14 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
-## Las 11 categorías compactas de DedSec Trainer Pro v7.0
+## Las 11 categorías compactas de DedSec Trainer Pro v7.1
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
 | 0 | **[0] Favoritos y Perfiles** | **Favoritos editables en vivo**, **Perfiles Guardados (3 Slots nombrables)** y **Ajustes de Interfaz (UI Pro)** con selector de tema persistente en disco y modo clásico. |
 | 1 | **[1] Acciones Rápidas** | **Presets en 1 clic**, **BotNet (Batería) Infinita REAL**, **Sin Retroceso (No Recoil)**, **Dron Sin Cooldown**, **Limpiar Toda Búsqueda** (Poli/Seg/Bandas), **Tregua Total**, Modo Dios, Munición, Noclip, Guardar Partida, Resetear, Dinero y Seguidores. |
 | 2 | **[2] Poderes DedSec y Caos** | **WD2 Extended En Vivo** (*ctOS Chaos*, *PaintShops*, *Emboscada*, *Taser RC 1s*, *Focus*, *1ra Persona*), **Mira Explosiva**, **Pantallas de la Ciudad (32 Broadcasts)**, **Retos Sandbox**, **Reality Bender** y **AI Overlord**. |
-| 3 | **[3] Desbloqueos y Progreso** | **`+100 RP` reales**, **`41 Key Data`**, 84 vehículos + **Barcos (Yacht Club)** + Garajes Raros, todas las armas WD2/WD1/DLC, 13 colecciones de ropa y **`DESBLOQUEAR TODO EL JUEGO (100%)`**. |
+| 3 | **[3] Desbloqueos y Progreso** | **Centro de XP, Reputación WD2E y Divisas** (`AddReputationPoints`, Seguidores/Rango Recluta, `+10/50/100 RP`, XP Bonus/Vigilante, Dinero `$100K-$10M`), **41 Ventajas / Perks WD2E** (forzar Always ON), `41 Key Data`, armas, coches, ropa y **`DESBLOQUEAR TODO (100%)`**. |
 | 4 | **[4] Misiones y Juego** | **Asistente Real de Misiones** (Modo Pasar Misión Rápido, Limpiar Enemigos de Zona, Hackear/Abrir Puertas en Mira), **Modo Carrera Fácil (Oro Garantizado sin tráfico)**, Guardar Partida y Checkpoint. |
 | 5 | **[5] Teletransporte (130+)** | Coordenadas en vivo, TP a la mira, **Mis Lugares Favoritos (12 en disco)**, **Historial Reciente (8 últimos)**, **80+ Barrios y Monumentos del Mapa**, Concesionarios/Bases, 3 Slots y 30+ interiores (LMA). |
 | 6 | **[6] Garaje DedSec** | **Showroom 3D en tu mira**, **Vehículos Favoritos persistentes en disco**, **Clonar Coche en Mira**, Coche Autónomo IA y **DedSec Customs** 100 % estable (Reparar, 75+ pinturas oficiales, Matrícula, Indestructible, Auto-Reparación, Voltear, Motor, Sirena y Luces). |

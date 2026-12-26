@@ -1,7 +1,40 @@
 -- ============================================================================
--- [3] DESBLOQUEOS Y PROGRESO (100% COMPLETO) - DedSec Trainer Pro v6.7.0
+-- [3] DESBLOQUEOS, XP, REPUTACION Y VENTAJAS WD2E - DedSec Trainer Pro v7.1.0
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
+
+local UnlocksRef = nil
+
+-- 39 ventajas (Perks) reales de WATCH_DOGS 2 Extended (WD2E_SkillConfig.txt)
+-- Valores: 0 = Desactivada | 1 = Activa si comprada | 2 = Forzada Siempre Activa
+local WD2E_SKILL_PERKS = {
+	combat = {
+		"Skill_ARClipSize", "Skill_Bruiser", "Skill_BruiserDamage",
+		"Skill_LauncherDamage", "Skill_LauncherFireRate", "Skill_PistolDamage",
+		"Skill_PistolStability", "Skill_BulletDamageReduction", "Skill_ExplosiveDamageReduction",
+		"Skill_ShockTherapy", "Skill_ShotgunRange", "Skill_ShotgunStability",
+		"Skill_SMGDamageVsArmor", "Skill_SMGStability", "Skill_SniperTaserUpgrade",
+		"Skill_SniperRateOfFire", "Skill_Perks_ArmoredMelee"
+	},
+	stealth = {
+		"Skill_ElectronicStealth", "Skill_ParkourMaster", "Skill_ParkourMasterUpgrade",
+		"Skill_ProximityScannerUpgrade", "Skill_DroneRangeIncrease",
+		"Skill_Perks_StealthMelee", "Skill_Perks_DetectionSpeed"
+	},
+	driving = {
+		"Skill_Driving_BatteringRam", "Skill_Driving_CarefulDriver",
+		"Skill_Driving_DefensiveDriver", "Skill_Driving_DrivingMaster",
+		"Skill_Driving_EscapeSpecialist", "Skill_Driving_HideInCar",
+		"Skill_Driving_Offroader", "Skill_Driving_OffroaderUpgrade"
+	},
+	looting = {
+		"Skill_Looting_Appraiser", "Skill_Looting_CashCollector",
+		"Skill_Looting_CashCollectorUpgrade", "Skill_Looting_CivilianHackBoost",
+		"Skill_Looting_CivilianHackBoostUpgrade", "Skill_Looting_DedSecEventBonus",
+		"Skill_Looting_DedSecOpBonus", "Skill_Looting_Looter",
+		"Skill_Looting_LooterBattery"
+	}
+}
 
 local function GiveItemSafe(itemId, qty)
 	if type(itemId) ~= "string" or itemId == "" then return false end
@@ -33,7 +66,7 @@ end
 
 -- +100 Puntos de Investigacion (funciona incluso en Nivel 45+ con +0 RP por nivel)
 local function GiveResearchPoints(amount, silent)
-	local pts = amount or 100
+	local pts = math.floor(tonumber(amount) or 100)
 	local rpId = (Items and Items["SkillPointReward.Skillpoint"]) or "D64BC2C602000080"
 	GiveItemSafe(rpId, pts)
 	-- Respaldo por progression ID 1 (Skill/Research Points en WD2)
@@ -41,6 +74,161 @@ local function GiveResearchPoints(amount, silent)
 	if not silent then
 		SafeNotify(string.format("+%d Puntos de Investigacion (RP)", pts), "on")
 	end
+end
+
+DedSecGiveRP = function(amount) GiveResearchPoints(amount or 100, false) end
+
+local function GiveFollowersAmount(amount, silent)
+	local pts = math.floor(tonumber(amount) or 250000)
+	pcall(ScriptHook.SetProgression, 3, pts)
+	if type(RefreshFollowersWall) == "function" then pcall(RefreshFollowersWall) end
+	if not silent then
+		local total = (type(GetFollowers) == "function") and GetFollowers() or nil
+		if total then
+			SafeNotify(string.format("+%d Seguidores | Total: %d", pts, math.floor(total)), "on")
+		else
+			SafeNotify(string.format("+%d Seguidores (Rango Recluta)", pts), "on")
+		end
+	end
+end
+
+DedSecGiveFollowers = function(amount) GiveFollowersAmount(amount or 250000, false) end
+
+local function GiveCashAmount(amount, silent)
+	local pts = math.floor(tonumber(amount) or 100000)
+	pcall(ScriptHook.SetProgression, 0, pts)
+	if not silent then
+		SafeNotify(string.format("+$%d Dinero anadido", pts), "on")
+	end
+end
+
+local function GiveBonusXPPack(mult, silent)
+	local count = math.max(1, math.floor(tonumber(mult) or 1))
+	local xpIds = {
+		(ItemsProgression and ItemsProgression["Bonus.XP_5000"]) or "B84BC2C602000080",
+		(Items and Items["SideMissionXP.Difficulty.Hard"]) or "D34BC2C602000080",
+		(Items and Items["Vigilante.NonLethalXP"]) or "EA4CC2C602000080",
+		(Items and Items["Vigilante.LethalXP"]) or "E94CC2C602000080",
+	}
+	for _, id in ipairs(xpIds) do
+		GiveItemSafe(id, count)
+	end
+	pcall(ScriptHook.SetProgression, 2, 5000 * count)
+	if not silent then
+		SafeNotify(string.format("+%d XP Bonus (Mision/Vigilante)", 5000 * count), "on")
+	end
+end
+
+local function GiveRecruitEventRewards(silent)
+	local keys = {
+		"DedSec_Events.Hack_The_Hacker", "DedSec_Events.The_Convoy",
+		"DedSec_Events.The_Hunt", "DedSec_Events.The_Persecution",
+		"DedSec_Events.The_Virus", "CivicActivities.Paramedic",
+		"CoopStories.Coop.Elite", "CoopStories.Coop_Optional_objectives.Elite",
+		"OnlineHacking.NotoriousAndWinStreakReward", "Showd0wn.Winner_Followers",
+		"ULC.TwitchFollowers"
+	}
+	local n = 0
+	if type(ItemFollowers) == "table" then
+		for _, k in ipairs(keys) do
+			if ItemFollowers[k] then
+				GiveItemSafe(ItemFollowers[k], 1)
+				n = n + 1
+			end
+		end
+	end
+	local bountyKeys = {
+		"BountyMissionReward.Hunter.EventComplete",
+		"BountyMissionReward.Hunter.MostWantedKilled",
+		"BountyMissionReward.Target.EscapeSuccessfull",
+		"Currency.Dedsec_Events.LootTruck_followers"
+	}
+	if type(Items) == "table" then
+		for _, k in ipairs(bountyKeys) do
+			if Items[k] then
+				GiveItemSafe(Items[k], 1)
+				n = n + 1
+			end
+		end
+	end
+	if type(RefreshFollowersWall) == "function" then pcall(RefreshFollowersWall) end
+	if not silent then
+		SafeNotify(string.format("Recompensas Recluta/Eventos: %d aplicadas", n), "on")
+	end
+end
+
+function DedSecAddReputation(delta)
+	local pts = tonumber(delta) or 0
+	if Globals and Globals.FREEROAM and Globals.FREEROAM.Reputation_Enabled == 0 then
+		Globals.FREEROAM.Reputation_Enabled = 1
+	end
+	local ok = false
+	if type(AddReputationPoints) == "function" then
+		ok = pcall(AddReputationPoints, pts)
+	end
+	if type(DisplayReputationBar) == "function" then
+		pcall(DisplayReputationBar)
+	end
+	if ok then
+		local sign = pts >= 0 and "+" or ""
+		SafeNotify(string.format("Reputacion WD2E: %s%d", sign, math.floor(pts)), pts >= 0 and "on" or "danger")
+	else
+		SafeNotify("Requiere WD2 Extended con Reputacion", "danger")
+	end
+	return ok
+end
+
+function DedSecShowReputation()
+	if type(DisplayReputationBar) == "function" then
+		pcall(DisplayReputationBar)
+	end
+	local stateTxt = nil
+	if type(GetCurrentReputationState) == "function" then
+		local ok, st = pcall(GetCurrentReputationState)
+		if ok and st ~= nil then
+			if type(ReputationToString) == "function" then
+				local okS, s = pcall(ReputationToString, st)
+				if okS and s then stateTxt = tostring(s) end
+			end
+			if not stateTxt then stateTxt = tostring(st) end
+		end
+	end
+	if stateTxt then
+		SafeNotify("Reputacion actual: " .. stateTxt, "info")
+		print("[DedSec Rep] Estado actual: " .. stateTxt)
+	else
+		SafeNotify("Barra de Reputacion mostrada", "info")
+	end
+end
+
+function DedSecSetWD2EPerksCategory(catKey, modeVal)
+	if not (Globals and Globals.FREEROAM) then
+		SafeNotify("Requiere WD2 Extended activo", "danger")
+		return 0
+	end
+	local fr = Globals.FREEROAM
+	local val = math.floor(tonumber(modeVal) or 2)
+	local count = 0
+	if catKey == "all" then
+		for _, list in pairs(WD2E_SKILL_PERKS) do
+			for _, k in ipairs(list) do
+				fr[k] = val
+				count = count + 1
+			end
+		end
+	elseif WD2E_SKILL_PERKS[catKey] then
+		for _, k in ipairs(WD2E_SKILL_PERKS[catKey]) do
+			fr[k] = val
+			count = count + 1
+		end
+	end
+	local lbl = (val == 2 and "FORZADAS ALWAYS ON") or (val == 1 and "NORMAL (COMPRADAS)") or "DESACTIVADAS"
+	SafeNotify(string.format("Ventajas WD2E (%d): %s", count, lbl), val == 0 and "off" or "on")
+	return count
+end
+
+function DedSecSetAllWD2EPerks(modeVal)
+	return DedSecSetWD2EPerksCategory("all", modeVal)
 end
 
 -- Todos los Datos Clave (Key Data) para desbloquear nodos bloqueados del arbol
@@ -200,10 +388,114 @@ local function UnlockEverything100()
 	SafeNotify("100% Desbloqueado (+100 RP + Todo + Guardado)", "on")
 end
 
+local function XPAndReputationMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("XP, REPUTACION Y DIVISAS")
+	AddBackButton(menu, UnlocksRef, "<< Atras (Desbloqueos)")
+
+	AddSection(menu, "Reputacion WD2E (Arriba Derecha)")
+	menu:AddButton("Ver Barra / Estado de Reputacion", "Muestra barra de reputacion en pantalla", DedSecShowReputation)
+	menu:AddButton("+100 Reputacion (Buena / Vigilante)", "Sube reputacion positiva en vivo", function() DedSecAddReputation(100) end)
+	menu:AddButton("+500 Reputacion (Heroe / Max)", "Gran impulso de reputacion positiva", function() DedSecAddReputation(500) end)
+	menu:AddButton("-100 Reputacion (Mala / Amenaza)", "Baja reputacion hacia lado oscuro", function() DedSecAddReputation(-100) end)
+	menu:AddButton("-500 Reputacion (Enemigo Publico)", "Gran penalizacion de reputacion", function() DedSecAddReputation(-500) end)
+
+	local repOnIdx = menu:AddCheckbox("Sistema de Reputacion WD2E", "Activa o pausa notificaciones de rep", function(_, _, _, _, en)
+		if Globals and Globals.FREEROAM then
+			Globals.FREEROAM.Reputation_Enabled = en and 1 or 0
+			SafeNotify(en and "Reputacion WD2E: ON" or "Reputacion WD2E: OFF")
+		end
+	end)
+	local repVehIdx = menu:AddCheckbox("Sin Penalizacion al Robar Coches", "Desactiva Auto Theft negativo en WD2E", function(_, _, _, _, en)
+		if Globals and Globals.FREEROAM then
+			Globals.FREEROAM.Reputation_Vehicle = en and 0 or 1
+			SafeNotify(en and "Robo de coche sin penalizacion: ON" or "Penalizacion robo coche: ON")
+		end
+	end)
+
+	AddSection(menu, "Seguidores / Rango de Recluta")
+	menu:AddButton("+50.000 Seguidores (Subir Rango)", "Aumenta rango de Recluta DedSec", function() GiveFollowersAmount(50000, false) end)
+	menu:AddButton("+250.000 Seguidores", "Suma 250K seguidores al perfil", function() GiveFollowersAmount(250000, false) end)
+	menu:AddButton("+1.000.000 Seguidores", "Suma 1M seguidores al perfil", function() GiveFollowersAmount(1000000, false) end)
+	menu:AddButton("+5.000.000 Seguidores (Rango Max)", "Impulso masivo de seguidores", function() GiveFollowersAmount(5000000, false) end)
+	menu:AddButton("Recompensas Eventos DedSec / Coop", "Seguidores de eventos, bounty y paramed", function() GiveRecruitEventRewards(false) end)
+
+	AddSection(menu, "Puntos Investigacion (RP) y XP")
+	menu:AddButton("+10 Puntos de Investigacion (RP)", "Anade 10 RP reales al arbol", function() GiveResearchPoints(10, false) end)
+	menu:AddButton("+50 Puntos de Investigacion (RP)", "Anade 50 RP reales al arbol", function() GiveResearchPoints(50, false) end)
+	menu:AddButton("+100 Puntos de Investigacion (RP)", "Anade 100 RP reales (Nivel 45+ OK)", function() GiveResearchPoints(100, false) end)
+	menu:AddButton("+5.000 XP Bonus (Mision / Vigilante)", "Aplica Bonus.XP_5000 + Vigilante XP", function() GiveBonusXPPack(1, false) end)
+	menu:AddButton("+25.000 XP Bonus (Pack x5)", "Aplica 5x XP de misiones y vigilante", function() GiveBonusXPPack(5, false) end)
+
+	AddSection(menu, "Dinero (Cartera)")
+	menu:AddButton("+$100.000 Dinero", "Anade $100.000 a tu cuenta", function() GiveCashAmount(100000, false) end)
+	menu:AddButton("+$1.000.000 Dinero", "Anade $1.000.000 a tu cuenta", function() GiveCashAmount(1000000, false) end)
+	menu:AddButton("+$10.000.000 Dinero (Millonario)", "Anade $10M para comprar todo", function() GiveCashAmount(10000000, false) end)
+
+	menu:OnUpdate(function()
+		local fr = Globals and Globals.FREEROAM
+		menu:SetChecked(repOnIdx, fr ~= nil and fr.Reputation_Enabled == 1)
+		menu:SetChecked(repVehIdx, fr ~= nil and fr.Reputation_Vehicle == 0)
+	end)
+	return menu
+end
+
+local function WD2EPerksMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("VENTAJAS / PERKS WD2E (41)")
+	AddBackButton(menu, UnlocksRef, "<< Atras (Desbloqueos)")
+
+	AddSection(menu, "Control Global (41 Ventajas WD2E)")
+	menu:AddButton("FORZAR TODAS LAS VENTAJAS (41 ON)", "Activa las 41 ventajas siempre (Modo 2)", function()
+		DedSecSetAllWD2EPerks(2)
+	end)
+	menu:AddButton("Restaurar Ventajas a Normal (Modo 1)", "Solo activas las compradas en arbol", function()
+		DedSecSetAllWD2EPerks(1)
+	end)
+	menu:AddButton("Desactivar Todas las Ventajas (0)", "Apaga los 41 perks extra de WD2E", function()
+		DedSecSetAllWD2EPerks(0)
+	end)
+
+	AddSection(menu, "Forzar por Categoria (Always ON)")
+	menu:AddButton("Combate y Armas (17 Ventajas ON)", "Dano, estabilidad, blindaje y recarga", function()
+		DedSecSetWD2EPerksCategory("combat", 2)
+	end)
+	menu:AddButton("Parkour, Sigilo y Dron (7 ON)", "Parkour Master, sigilo y alcance dron", function()
+		DedSecSetWD2EPerksCategory("stealth", 2)
+	end)
+	menu:AddButton("Conduccion y Huida (8 Ventajas ON)", "Ariete, offroad, evasion y resistencia", function()
+		DedSecSetWD2EPerksCategory("driving", 2)
+	end)
+	menu:AddButton("Botin, Dinero y Eventos (9 ON)", "Mas dinero, hack civil y bonus DedSec", function()
+		DedSecSetWD2EPerksCategory("looting", 2)
+	end)
+
+	AddSection(menu, "Perks Especiales del Motor")
+	menu:AddButton("Activar Cheat Perks (Engine/RC)", "EngineOverride + EnvironmentRCs", function()
+		local ids = {
+			(Items and Items["Perks.CheatPerks.EngineOverride"]) or "E5F1726A04000080",
+			(Items and Items["Perks.CheatPerks.EnvironmentRCs"]) or "A0A8428D03000080",
+		}
+		for _, id in ipairs(ids) do
+			GiveItemSafe(id, 1)
+			if type(AddPerkWithDbObjToPlayer) == "function" then
+				pcall(AddPerkWithDbObjToPlayer, id)
+			end
+		end
+		SafeNotify("Cheat Perks del motor activados", "on")
+	end)
+	return menu
+end
+
 local function UnlocksCategoryMenu()
 	local menu = UI.SimpleMenu()
+	UnlocksRef = menu
 	menu:SetTitle("[3] DESBLOQUEOS Y PROGRESO")
 	AddBackButton(menu)
+
+	AddSection(menu, "XP, Reputacion y Ventajas")
+	menu:AddButton("XP, Reputacion, Recluta y Divisas >", "Reputacion WD2E, XP, RP, Seguidores, $", Script():CacheMenu(XPAndReputationMenu))
+	menu:AddButton("Ventajas / Perks WD2 Extended (41) >", "Forzar 41 perks (combate/sigilo/botin)", Script():CacheMenu(WD2EPerksMenu))
 
 	AddSection(menu, "Desbloqueo Total")
 	menu:AddButton("DESBLOQUEAR TODO EL JUEGO (100%)", "100 RP + Datos Clave + Armas + Ropa", UnlockEverything100)

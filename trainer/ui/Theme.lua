@@ -115,7 +115,7 @@ DedSecTheme = {
 	classic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true) or false,
 	preset  = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "dedsec",
 	scale   = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0,
-	version = "v7.0",
+	version = "v7.1",
 
 	-- Geometria base 1080p
 	x       = 42,

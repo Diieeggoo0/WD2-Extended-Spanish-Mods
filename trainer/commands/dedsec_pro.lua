@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v7.0.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v7.1.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function()
@@ -401,6 +401,43 @@ ScriptHook.RegisterCommand("mycar", function()
 		DedSecTeleportToLastVehicle()
 	end
 end, {}, "Te teletransporta de vuelta a tu ultimo vehiculo conducido")
+
+ScriptHook.RegisterCommand("rep", function(amount)
+	local pts = tonumber(amount)
+	if not pts then
+		print("Uso: rep <cantidad> (ej: rep 500, rep -250)")
+		return
+	end
+	if type(DedSecAddReputation) == "function" then
+		DedSecAddReputation(pts)
+	end
+end, { { name = "puntos", type = CommandArgumentType.String } }, "Suma o resta Reputacion WD2E en vivo (ej: rep 500, rep -100)")
+
+ScriptHook.RegisterCommand("repbar", function()
+	if type(DedSecShowReputation) == "function" then
+		DedSecShowReputation()
+	end
+end, {}, "Muestra la barra y estado actual de Reputacion WD2E")
+
+ScriptHook.RegisterCommand("rp", function(amount)
+	if type(DedSecGiveRP) == "function" then
+		DedSecGiveRP(tonumber(amount) or 100)
+	end
+end, { { name = "puntos", type = CommandArgumentType.String } }, "Anade Puntos de Investigacion (ej: rp 100)")
+
+ScriptHook.RegisterCommand("followers", function(amount)
+	if type(DedSecGiveFollowers) == "function" then
+		DedSecGiveFollowers(tonumber(amount) or 250000)
+	end
+end, { { name = "cantidad", type = CommandArgumentType.String } }, "Anade Seguidores / Rango Recluta (ej: followers 1000000)")
+
+ScriptHook.RegisterCommand("perks", function(mode)
+	local m = string.lower(tostring(mode or "on"))
+	local val = (m == "off" or m == "0") and 0 or ((m == "normal" or m == "1") and 1 or 2)
+	if type(DedSecSetAllWD2EPerks) == "function" then
+		DedSecSetAllWD2EPerks(val)
+	end
+end, { { name = "on/normal/off", type = CommandArgumentType.String } }, "Controla las 39 ventajas WD2E (perks on|normal|off)")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

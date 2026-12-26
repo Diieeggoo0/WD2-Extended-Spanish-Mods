@@ -7,7 +7,7 @@
 - **Live Game Trainer Path:** `D:\[Juegos]\WATCH_DOGS2\bin\ScriptHook\data\scripts\trainer`
 - **Desktop Launcher:** `C:\Users\PC-D13g0\Desktop\Watch_Dogs_2_Launcher.bat`
 - **Game Root:** `D:\[Juegos]\WATCH_DOGS2`
-- **Current Version:** `v7.0.0` (Red Engine × DedSec Pro UI + Launcher Pro v7.0)
+- **Current Version:** `v7.1.0` (Red Engine × DedSec Pro UI + Launcher Pro v7.0)
 
 ## 2. Architecture
 - **`trainer/ui/` (`v7.0.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 persistent themes (`UITheme` / `UIClassicMode` / `UIScale` / `ShowTelemetryHUD` in `Storage.lua`), root multi-category global `Tab` search + per-submenu `Tab` filter, optional live Telemetry Mini HUD (`HH:MM`, `km/h`, coords, active pills when menu closed), sidebar active dots across all live categories, 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.
@@ -21,7 +21,7 @@
   - `[0] Favorites.lua` (Editable Favorites + 3 persistent Profiles)
   - `[1] QuickActions.lua` (Presets + real WD2E `Globals.FREEROAM.Trainer_InfiniteBattery`, `Trainer_NoRecoil`, `Trainer_DroneCooldown`, `Trainer_InfiniteAmmo`, `ClearAllSearch`, `Tregua Total`)
   - `[2] DedSecPowers.lua` (`WD2 Extended En Vivo` live toggles, 32 City Broadcasts, Sandbox Challenges, Reality Bender, AI Overlord)
-  - `[3] Unlocks.lua` (`+100 RP` real, `41 Key Data`, 84 vehicles + Yachts + Rare Cars, all WD2/WD1/DLC weapons, 13 clothing collections, `DESBLOQUEAR TODO EL JUEGO (100%)`)
+  - `[3] Unlocks.lua` (`XP, Reputacion, Recluta y Divisas`: live WD2E `AddReputationPoints`/`DisplayReputationBar`, `Followers` + DedSec Event rewards, `+10/50/100 RP`, `Bonus.XP_5000`/`Vigilante XP`, Cash; `41 WD2E Skill Perks` force Mode 2 + Cheat Perks; `41 Key Data`, 84 vehicles + Yachts + Rare Cars, all WD2/WD1/DLC weapons, 13 clothing collections, `DESBLOQUEAR TODO EL JUEGO (100%)`)
   - `[4] Game.lua` (Mission Assistant, `Modo Carrera Facil` without traffic, checkpoints, save)
   - `[5] Teleport.lua` (130+ teleports: reticle TP, 80+ dynamic `MapIcon.AreaOfInterest.*`, dealerships, 3 persistent slots, 30+ LMA interiors)
   - `[6] Vehicle.lua` (Showroom 3D preview on reticle, Reticle Cloner, Autonomous street car, crash-free `DedSec Customs` + 75+ paints)
