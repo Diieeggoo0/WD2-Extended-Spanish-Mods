@@ -231,7 +231,44 @@ cls
 echo ====================================================================
 echo         DIAGNOSTICO "DOCTOR" - WATCH DOGS 2 + DEDSEC TRAINER
 echo ====================================================================
-powershell -NoProfile -Command "$bin='%GAME_BIN%'; $data='%DATA_DIR%'; $mods='%MODS_DIR%'; Write-Host ''; if (Test-Path -LiteralPath (Join-Path $bin 'WatchDogs2.exe')) { Write-Host '[OK] WatchDogs2.exe encontrado.' } else { Write-Host '[ERROR] Falta WatchDogs2.exe' }; if (Test-Path -LiteralPath (Join-Path $bin 'dinput8.dll')) { Write-Host '[OK] Nomad ScriptHook (dinput8.dll) ACTIVO.' } elseif (Test-Path -LiteralPath (Join-Path $bin 'dinput8.dll.off')) { Write-Host '[INFO] ScriptHook instalado pero en pausa (Modo Normal).' } else { Write-Host '[ERROR] Falta dinput8.dll (instala Nomad ScriptHook r185).' }; $mf = Join-Path $bin 'ScriptHook\data\scripts\trainer\manifest.json'; if (Test-Path -LiteralPath $mf) { $v = ((Get-Content -LiteralPath $mf -Raw) | Select-String '\"version\"\s*:\s*\"([^\"]+)\"').Matches.Groups[1].Value; Write-Host ('[OK] DedSec Trainer Pro instalado -> v' + $v) } else { Write-Host '[ERROR] No se encontro trainer/manifest.json' }; $st = Join-Path $bin 'ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $st) { Write-Host '[OK] Configuracion persistente (dedsec_settings.lua) presente.' } else { Write-Host '[INFO] dedsec_settings.lua se creara al guardar tu primer perfil/favorito.' }; $es = Join-Path $bin 'ScriptHook\data\vfs\languages\main_spanish.loc'; if (Test-Path -LiteralPath $es) { Write-Host '[OK] Traduccion Espanol VFS (SlimeSpanish) instalada.' } else { Write-Host '[AVISO] No se detecto main_spanish.loc en ScriptHook\data\vfs\languages.' }; $wd2e = Join-Path $mods 'wd2_extended\patch3.dat'; $p3 = Join-Path $data 'patch3.dat'; if ((Test-Path -LiteralPath $wd2e) -or (Test-Path -LiteralPath $p3)) { Write-Host '[OK] Mod patch3 detectado.' } else { Write-Host '[AVISO] No hay patch3 instalado (solo modo Trainer puro).' }; $ubi = Join-Path $env:LOCALAPPDATA 'Ubisoft Game Launcher\settings.yaml'; if (Test-Path -LiteralPath $ubi) { $raw = Get-Content -LiteralPath $ubi -Raw; if ($raw -match 'overlay_enabled:\s*true') { Write-Host '[AVISO] Overlay de Ubisoft Connect esta ACTIVO (puede causar crashes con ScriptHook).' -ForegroundColor Yellow; $ans = Read-Host 'Desactivar Overlay de Ubisoft Connect ahora? (S/N)'; if ($ans -match '^[sSyY]') { $raw = $raw -replace 'overlay_enabled:\s*true','overlay_enabled: false'; [System.IO.File]::WriteAllText($ubi, $raw); Write-Host '[OK] Overlay de Ubisoft Connect desactivado correctamente.' -ForegroundColor Green } } else { Write-Host '[OK] Overlay de Ubisoft Connect desactivado.' } } else { Write-Host '[INFO] settings.yaml de Ubisoft Connect no encontrado en LocalAppData.' }"
+echo.
+if exist "%GAME_BIN%\WatchDogs2.exe" (
+    echo   [OK]    WatchDogs2.exe encontrado.
+) else (
+    echo   [ERROR] Falta WatchDogs2.exe en %GAME_BIN%
+)
+if exist "%GAME_BIN%\dinput8.dll" (
+    echo   [OK]    Nomad ScriptHook ^(dinput8.dll^) ACTIVO.
+) else if exist "%GAME_BIN%\dinput8.dll.off" (
+    echo   [INFO]  ScriptHook instalado pero en pausa ^(Modo Normal^).
+) else (
+    echo   [ERROR] Falta dinput8.dll ^(instala Nomad ScriptHook r185^).
+)
+if exist "%GAME_BIN%\ScriptHook\data\scripts\trainer\manifest.json" (
+    for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "(Get-Content -LiteralPath '%GAME_BIN%\ScriptHook\data\scripts\trainer\manifest.json' -Raw | ConvertFrom-Json).version"`) do (
+        echo   [OK]    DedSec Trainer Pro instalado: v%%V
+    )
+) else (
+    echo   [ERROR] No se encontro trainer\manifest.json
+)
+if exist "%GAME_BIN%\ScriptHook\data\dedsec_settings.lua" (
+    echo   [OK]    Configuracion persistente ^(dedsec_settings.lua^) presente.
+) else (
+    echo   [INFO]  dedsec_settings.lua se creara al guardar tu primer perfil.
+)
+if exist "%GAME_BIN%\ScriptHook\data\vfs\languages\main_spanish.loc" (
+    echo   [OK]    Traduccion Espanol VFS ^(SlimeSpanish^) instalada.
+) else (
+    echo   [AVISO] No se detecto main_spanish.loc en ScriptHook\data\vfs\languages
+)
+if exist "%MODS_DIR%\wd2_extended\patch3.dat" (
+    echo   [OK]    Mod WD2 Extended ^(patch3.dat^) disponible.
+) else if exist "%DATA_DIR%\patch3.dat" (
+    echo   [OK]    Mod patch3.dat activo en data_win64.
+) else (
+    echo   [AVISO] No hay patch3 instalado ^(solo modo Trainer puro^).
+)
+powershell -NoProfile -Command "$ubi = Join-Path $env:LOCALAPPDATA 'Ubisoft Game Launcher\settings.yaml'; if (Test-Path -LiteralPath $ubi) { $raw = Get-Content -LiteralPath $ubi -Raw; if ($raw -match 'overlay_enabled:\s*true') { Write-Host '  [AVISO] Overlay de Ubisoft Connect ACTIVO (puede causar crashes).' -ForegroundColor Yellow; $ans = Read-Host '  Desactivar Overlay de Ubisoft Connect ahora? (S/N)'; if ($ans -match '^[sSyY]') { $raw = $raw -replace 'overlay_enabled:\s*true','overlay_enabled: false'; [System.IO.File]::WriteAllText($ubi, $raw); Write-Host '  [OK]    Overlay de Ubisoft Connect desactivado.' -ForegroundColor Green } } else { Write-Host '  [OK]    Overlay de Ubisoft Connect desactivado.' -ForegroundColor Green } } else { Write-Host '  [INFO]  settings.yaml de Ubisoft Connect no encontrado.' }"
 echo.
 pause
 goto MENU

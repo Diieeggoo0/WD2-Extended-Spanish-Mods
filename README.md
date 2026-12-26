@@ -47,6 +47,12 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
+## Vista previa (Launcher Pro v6.4)
+
+![Watch Dogs 2 Launcher Pro v6.4](docs/images/launcher_pro.png)
+
+---
+
 ## Las 11 categorías compactas de DedSec Trainer Pro v6.6
 
 | # | Categoría | Funciones destacadas |

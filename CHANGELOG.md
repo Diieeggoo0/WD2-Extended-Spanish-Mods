@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.6.1] - 2026-12-26
+
+### Arreglado
+- **Launcher Pro v6.4 (`[8] Diagnóstico "Doctor"`):** corregido error de comillas escapadas (`\"`) en `cmd.exe` que dejaba la pantalla en blanco; migrado a comprobaciones nativas instantáneas + lectura JSON de versión + comprobación limpia del Overlay de Ubisoft Connect.
+- **README.md:** añadida captura oficial del **Launcher Pro v6.4** (`docs/images/launcher_pro.png`).
+
 ## [6.6.0] - 2026-12-26
 
 ### Añadido
