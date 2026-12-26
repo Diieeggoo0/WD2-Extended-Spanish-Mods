@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.6.0] - 2026-12-26
+
+### Añadido (Identidad Oficial Syntex Labs)
+- **Branding oficial de Syntex Labs en la UI Pro (`trainer/ui/Theme.lua`, `Menu.lua`, `Favorites.lua`):**
+  - Nuevo tema predeterminado oficial **`Syntex Labs`** (Obsidiana Carbón `#0B0E10` + Verde Esmeralda Neón `#00D98E`, fiel a la identidad visual de la comunidad).
+  - **Logo vectorial oficial de Syntex Labs** dibujado en vivo (`M.drawSyntexLogo`: hexágono carbón con borde esmeralda y `S` origami blanco/plata/esmeralda) en la cabecera junto a **`SYNTEX LABS`** + **`DEDSEC TRAINER PRO`**.
+  - Firma **`by Syntex Labs`** en el pie del menú y nueva sección **`Creditos / Acerca de → Syntex Labs - Creditos Oficiales`** en `Ajustes de Interfaz (UI Pro)`.
+- **Branding Syntex Labs** en `manifest.json`, `main.lua`, `Install_DedSec_Trainer.bat`, **Launcher Pro v7.1** y `README.md`.
+
 ## [7.5.0] - 2026-12-26
 
 ### Añadido y Rediseñado

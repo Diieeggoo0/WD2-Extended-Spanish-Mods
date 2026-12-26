@@ -372,7 +372,8 @@ local function UISettingsSubMenu()
 	if menu.AddSeparator then menu:AddSeparator("Tema Visual (En Vivo)") end
 
 	local themeItems = {
-		{ key = "dedsec",    title = "Tema: DedSec Cyan (Por defecto)", hint = "Obsidiana + Cian electrico" },
+		{ key = "syntex",    title = "Tema: Syntex Labs (Oficial)",     hint = "Carbon obsidiana + Esmeralda Syntex" },
+		{ key = "dedsec",    title = "Tema: DedSec Cyan",               hint = "Obsidiana + Cian electrico" },
 		{ key = "redengine", title = "Tema: Red Engine (Carmesi)",      hint = "Obsidiana + Rojo carmesi" },
 		{ key = "violet",    title = "Tema: DedSec Violet (Neon)",      hint = "Oscuro + Violeta neon" },
 		{ key = "matrix",    title = "Tema: Terminal Green (Matrix)",   hint = "Terminal oscura + Verde Matrix" },
@@ -446,20 +447,33 @@ local function UISettingsSubMenu()
 	if menu.AddSeparator then menu:AddSeparator("Utilidades UI") end
 
 	menu:AddButton("Probar Notificacion Toast", "Muestra una alerta con el tema actual", function()
-		SafeNotify("DedSec UI Pro v7.0: Vista previa OK")
+		SafeNotify("Syntex Labs UI Pro v7.6: Vista previa OK")
 	end)
-	menu:AddButton("Restaurar Ajustes UI por Defecto", "Vuelve a DedSec Cyan, 100% y UI Pro", function()
+	menu:AddButton("Restaurar Ajustes UI por Defecto", "Vuelve a Syntex Labs, 100% y UI Pro", function()
 		if Storage and Storage.Data then
-			Storage.Data.UITheme = "dedsec"
+			Storage.Data.UITheme = "syntex"
 			Storage.Data.UIClassicMode = false
 			Storage.Data.UIScale = 1.0
+			Storage.Data.UIBoldFont = true
 			Storage.Data.ShowTelemetryHUD = false
 			Storage:Save()
 		end
-		if type(DedSecApplyTheme) == "function" then DedSecApplyTheme("dedsec", false) end
+		if type(DedSecApplyTheme) == "function" then DedSecApplyTheme("syntex", false) end
 		if type(DedSecSetUIScale) == "function" then DedSecSetUIScale(1.0, false) end
-		if DedSecTheme then DedSecTheme.classic = false end
-		SafeNotify("Ajustes UI restaurados")
+		if DedSecTheme then DedSecTheme.classic = false; DedSecTheme.boldFont = true end
+		SafeNotify("Ajustes UI restaurados (Syntex Labs)")
+	end)
+
+	if menu.AddSeparator then menu:AddSeparator("Creditos / Acerca de") end
+	menu:AddButton("Syntex Labs - Creditos Oficiales", "Diieeggoo0 | github.com/Diieeggoo0", function()
+		print("====================================================")
+		print("  SYNTEX LABS - DedSec Trainer Pro v7.6.0")
+		print("  Autor: Diieeggoo0 (Syntex Labs Community)")
+		print("  Repo:  https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods")
+		print("  Mod Policia: github.com/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR")
+		print("  Motor: Nomad ScriptHook r185 (Watch Dogs 2 PC)")
+		print("====================================================")
+		SafeNotify("Hecho por Syntex Labs (Diieeggoo0)", "on")
 	end)
 
 	menu:OnUpdate(function()

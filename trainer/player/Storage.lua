@@ -1,7 +1,7 @@
 -- player/Storage.lua - Persistent settings, Session Auto-Save, UI, Vehicles & TPs (v7.2.0)
 Storage = {
 	Data = {
-		UITheme = "dedsec",
+		UITheme = "syntex",
 		UIClassicMode = false,
 		UIScale = 1.0,
 		UIBoldFont = true,

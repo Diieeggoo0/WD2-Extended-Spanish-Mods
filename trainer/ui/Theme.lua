@@ -1,10 +1,37 @@
 -- ============================================================================
--- DedSec Trainer Pro v7.5 - Theme & Rounded RedEngine Layout Configuration
--- Style: Deep Matte Obsidian + True Rounded Corners (Zero Protruding Shadow)
+-- DedSec Trainer Pro v7.6 by Syntex Labs - Theme & Rounded RedEngine Layout
+-- Default Palette: Syntex Labs Carbon Obsidian (#0B0E10) + Emerald (#00D98E)
 -- ============================================================================
 
 DedSecThemePresets = {
-	-- Predeterminado: Obsidian + DedSec Electric Cyan
+	-- Predeterminado Oficial: Syntex Labs (Obsidiana Carbon + Esmeralda Neon)
+	syntex = {
+		name = "Syntex Labs",
+		bg          = { 11,  14,  16, 252 }, -- #0B0E10 carbon Syntex
+		header      = { 13,  17,  20, 254 },
+		side        = { 12,  16,  19, 254 },
+		panel       = { 15,  20,  23, 250 },
+		card        = { 18,  24,  28, 242 },
+		cardBorder  = { 28,  42,  40, 255 },
+		sel         = { 10,  42,  32, 255 }, -- Pill esmeralda oscura
+		selBorder   = {  0, 217, 142, 230 }, -- #00D98E esmeralda Syntex
+		text        = { 243, 245, 244, 255 }, -- #F3F5F4 blanco nitido
+		dim         = { 154, 168, 164, 255 },
+		muted       = { 92,  112, 106, 255 },
+		accent      = {  0, 217, 142, 255 }, -- #00D98E acento oficial
+		accentDark  = {  9,  34,  26, 255 },
+		on          = {  0, 217, 142, 255 },
+		onGreen     = {  0, 217, 142, 255 },
+		onBg        = { 10,  38,  29, 255 },
+		off         = { 36,  46,  44, 255 },
+		danger      = { 239,  68,  68, 255 },
+		dangerBg    = { 54,  18,  24, 255 },
+		line        = { 25,  36,  34, 255 },
+		border      = { 34,  60,  52, 255 },
+		keyBg       = { 19,  28,  26, 255 },
+	},
+
+	-- Estilo DedSec Electric Cyan
 	dedsec = {
 		name = "DedSec Cyan",
 		bg          = { 11,  13,  18, 250 }, -- #0B0D12 obsidiana profunda
@@ -116,10 +143,10 @@ DedSecThemePresets = {
 -- Medidas base 1080p (escalan a 1440p/4K + UIScale)
 DedSecTheme = {
 	classic  = (Storage and Storage.Data and Storage.Data.UIClassicMode == true) or false,
-	preset   = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "dedsec",
+	preset   = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "syntex",
 	scale    = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0,
 	boldFont = not (Storage and Storage.Data and Storage.Data.UIBoldFont == false),
-	version  = "v7.5",
+	version  = "v7.6",
 
 	x       = 42,
 	y       = 42,
@@ -143,8 +170,9 @@ DedSecTheme = {
 }
 
 function DedSecApplyTheme(name, persist)
-	local key = string.lower(tostring(name or "dedsec"))
-	if key == "cyan" or key == "default" then key = "dedsec"
+	local key = string.lower(tostring(name or "syntex"))
+	if key == "default" or key == "emerald" or key == "syntexlabs" then key = "syntex"
+	elseif key == "cyan" then key = "dedsec"
 	elseif key == "red" or key == "crimson" then key = "redengine"
 	elseif key == "purple" or key == "neon" then key = "violet"
 	elseif key == "green" then key = "matrix" end
@@ -165,5 +193,5 @@ function DedSecApplyTheme(name, persist)
 end
 
 if not DedSecApplyTheme(DedSecTheme.preset, false) then
-	DedSecApplyTheme("dedsec", false)
+	DedSecApplyTheme("syntex", false)
 end

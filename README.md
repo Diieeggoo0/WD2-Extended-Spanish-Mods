@@ -1,13 +1,14 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.5
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.6 — by Syntex Labs
 
-[![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
+[![Syntex Labs](https://img.shields.io/badge/Made%20by-Syntex%20Labs-00D98E?style=flat&logo=github&logoColor=white)](https://github.com/Diieeggoo0)
+[![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=00D98E)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20PC-lightgrey.svg)](docs/INSTALL_GUIDE.md)
 [![Mode](https://img.shields.io/badge/Mode-Offline%20Single--Player%20Only-green.svg)](LEGAL_AND_POLICY.md)
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.5** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.6** desarrollado por **Syntex Labs** para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -41,7 +42,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
      - `[3]` **Gestor Dinámico de Mods (`data_win64\mods\*`)**: alterna entre múltiples mods `patch3` sin pisarlos.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
      - `[5]` **Backups y Restauración en 1 Clic** (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt` con snapshot automático previo), `[6]` **Auto-Updater de GitHub**, `[7]` **Editor Visual de `WD2E_Config.txt`** y `[8]` **Diagnóstico "Doctor"** (optimiza `ScriptHook\config.json` y desactiva el Overlay de Ubisoft Connect en 1 clic).
-3. **DedSec Trainer Pro v7.5 (`trainer/`)**
+3. **DedSec Trainer Pro v7.6 by Syntex Labs (`trainer/`)**
    - **Interfaz Red Engine × DedSec Pro (`trainer/ui/`):** panel moderno de 2 columnas con **4 temas persistentes**, **escala ajustable (`85% / 100% / 115%`)**, **Búsqueda Global Multi-Categoría con `Tab`** desde la raíz, **Mini HUD de Telemetría opcional** (hora, `km/h`, coordenadas y badges activos al cerrar el menú), toasts y modal de confirmación.
    - **Compatible con teclados 60 %:** navegación fluida con `Flechas`, `Enter`, `Backspace` (`Back`), `Tab` (buscar) y `F4`.
 
@@ -53,7 +54,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
-## Las 13 categorías organizadas de DedSec Trainer Pro v7.5
+## Las 13 categorías organizadas de DedSec Trainer Pro v7.6
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
@@ -114,9 +115,10 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
-## Créditos
+## Créditos — Syntex Labs
 
-- **Mantenimiento, rediseño, instalador y launcher:** [Diieeggoo0](https://github.com/Diieeggoo0)
+- **Desarrollo, diseño UI, instalador y launcher:** **Syntex Labs** ([Diieeggoo0](https://github.com/Diieeggoo0))
+- **Mod hermano oficial de Policía (LSPDFR):** [Watch-Dogs-2-Police-Mod-SFPDFR](https://github.com/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR) by Syntex Labs
 - **Motor ScriptHook:** Nomad Group (Watch Dogs 2 ScriptHook)
 - **Datos de interiores LMA:** Teleporter by Nickwasused
 - **Mods externos compatibles (descarga aparte):** WATCH_DOGS 2 Extended (HeyItsMeSlick y equipo) y Traducción al Español (SlimeSpanish)

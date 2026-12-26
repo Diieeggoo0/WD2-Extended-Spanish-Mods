@@ -835,8 +835,54 @@ function M.drawRows(menu, list, x, y, w, focus)
 	end
 end
 
+-- Logo vectorial oficial de Syntex Labs (Hexagono Carbon + Borde Esmeralda + S Origami)
+function M.drawSyntexLogo(x, y, s)
+	local T = M.T
+	local em = T.accent
+	local dark = { 13, 17, 19, 255 }
+	local white = { 242, 244, 240, 255 }
+	local silver = { 188, 194, 192, 255 }
+	local half = math.floor(s / 2)
+	local tip = math.floor(s * 0.24)
+
+	-- Hexagono exterior (borde esmeralda) + interior carbon
+	for dy = 0, s - 1 do
+		local inset = 0
+		if dy < tip then
+			inset = math.floor((tip - dy) * (half / tip))
+		elseif dy >= s - tip then
+			inset = math.floor((dy - (s - tip - 1)) * (half / tip))
+		end
+		local w = s - inset * 2
+		if w > 0 then
+			M.rect(x + inset, y + dy, w, 1, em)
+			if dy >= 2 and dy <= s - 3 and w > 4 then
+				M.rect(x + inset + 2, y + dy, w - 4, 1, dark)
+			end
+		end
+	end
+
+	-- S origami geometrica centrada (blanco + pliegues plata + acentos esmeralda)
+	local sx = x + math.floor(s * 0.28)
+	local sy = y + math.floor(s * 0.24)
+	local sw = math.floor(s * 0.44)
+	local bar = math.max(3, math.floor(s * 0.14))
+	-- Barra superior blanca
+	M.rect(sx, sy, sw, bar, white)
+	-- Tramo vertical izquierdo plata
+	M.rect(sx, sy + bar, bar, bar, silver)
+	-- Barra central blanca + acentos esmeralda
+	M.rect(sx, sy + bar * 2, sw, bar, white)
+	M.rect(sx, sy + bar * 2, bar - 1, bar, em)
+	M.rect(sx + sw - bar + 1, sy + bar * 2, bar - 1, bar, em)
+	-- Tramo vertical derecho plata
+	M.rect(sx + sw - bar, sy + bar * 3, bar, bar, silver)
+	-- Barra inferior blanca
+	M.rect(sx, sy + bar * 4, sw, bar, white)
+end
+
 ----------------------------------------------------------------------
--- Dibujado principal RedEngine Rounded UI (0 sombra gris sobresaliendo)
+-- Dibujado principal RedEngine Rounded UI (Branding oficial Syntex Labs)
 ----------------------------------------------------------------------
 function M.drawMenu()
 	local T = M.T
@@ -865,18 +911,17 @@ function M.drawMenu()
 	-- Ventana principal redondeada limpia (SIN fondo gris que sobresalga)
 	M.roundRect(x, y, w, h, rWin, T.bg, T.border)
 
-	-- CABECERA LIMPIA
+	-- CABECERA OFICIAL SYNTEX LABS
 	local hc = y + T.headerH / 2
-	M.roundRect(x + 16, hc - 16, 32, 32, 7, T.accentDark, T.accent)
-	M.text(x + 32 - M.width("D", big) / 2, hc, "D", T.accent, big)
+	M.drawSyntexLogo(x + 15, hc - 18, 36)
 
-	M.text(x + 58, hc - 7, "DEDSEC", T.text, big)
-	local verTxt = T.version or "v7.5"
+	M.text(x + 60, hc - 7, "SYNTEX LABS", T.text, big)
+	local verTxt = T.version or "v7.6"
 	local verW = M.width(verTxt, body) + 12
-	local titleEnd = x + 58 + M.width("DEDSEC", big) + 8
+	local titleEnd = x + 60 + M.width("SYNTEX LABS", big) + 8
 	M.roundRect(titleEnd, hc - 15, verW, 18, 5, T.accentDark, T.accent)
 	M.text(titleEnd + 6, hc - 6, verTxt, T.accent, body)
-	M.text(x + 58, hc + 12, "TRAINER PRO", T.muted, body)
+	M.text(x + 60, hc + 12, "DEDSEC TRAINER PRO", T.accent, body)
 
 	-- Chips redondeados de estados activos en cabecera
 	local right = x + w - 16
@@ -1027,6 +1072,13 @@ function M.drawMenu()
 		kx = kx + kw + 6
 		M.text(kx, keysY, pair[2], T.dim, body)
 		kx = kx + M.width(pair[2], body) + 14
+	end
+
+	-- Firma oficial Syntex Labs en esquina inferior derecha
+	local brandTxt = "by Syntex Labs"
+	local brandW = M.width(brandTxt, body)
+	if x + w - 18 - brandW > kx + 10 then
+		M.text(x + w - 18 - brandW, keysY, brandTxt, T.accent, body)
 	end
 
 	-- MODAL DE CONFIRMACION REDONDEADO
@@ -1198,8 +1250,8 @@ if ScriptHook and ScriptHook.RegisterCommand then
 			DedSecNotify("Tema guardado: " .. tostring(label), "info")
 			print("[DedSec UI] Tema cambiado y guardado: " .. tostring(label))
 		else
-			print("[DedSec UI] Temas: dedsec (cyan), redengine (red), violet (purple), matrix (green)")
-			DedSecNotify("Temas: dedsec, redengine, violet, matrix", "danger")
+			print("[Syntex Labs UI] Temas: syntex (oficial), dedsec (cyan), redengine (red), violet (purple), matrix (green)")
+			DedSecNotify("Temas: syntex, dedsec, redengine, violet, matrix", "danger")
 		end
 	end, { { name = "tema", type = CommandArgumentType.String } }, "Cambia y guarda el tema visual del menu")
 end

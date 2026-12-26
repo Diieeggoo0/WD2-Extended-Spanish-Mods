@@ -7,7 +7,7 @@
 - **Live Game Trainer Path:** `D:\[Juegos]\WATCH_DOGS2\bin\ScriptHook\data\scripts\trainer`
 - **Desktop Launcher:** `C:\Users\PC-D13g0\Desktop\Watch_Dogs_2_Launcher.bat`
 - **Game Root:** `D:\[Juegos]\WATCH_DOGS2`
-- **Current Version:** `v7.5.0` (RedEngine Rounded UI + Bold Font + 13 Sectioned Categories + Launcher Pro v7.0; companion standalone mod: `Watch-Dogs-2-Police-Mod-SFPDFR`)
+- **Current Version:** `v7.6.0` (Syntex Labs Official Branding + RedEngine Rounded UI + Bold Font + 13 Sectioned Categories + Launcher Pro v7.1; companion standalone mod: `Watch-Dogs-2-Police-Mod-SFPDFR`)
 
 ## 2. Architecture
 - **`trainer/ui/` (`v7.0.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 persistent themes (`UITheme` / `UIClassicMode` / `UIScale` / `ShowTelemetryHUD` in `Storage.lua`), root multi-category global `Tab` search + per-submenu `Tab` filter, optional live Telemetry Mini HUD (`HH:MM`, `km/h`, coords, active pills when menu closed), sidebar active dots across all live categories, 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.

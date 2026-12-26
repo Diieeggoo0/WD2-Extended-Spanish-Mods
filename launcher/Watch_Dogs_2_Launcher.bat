@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Watch Dogs 2 - Launcher Pro v7.0 (Normal / WD2E Espanol / Mods / Backup / Doctor)
+title Syntex Labs - Watch Dogs 2 Launcher Pro v7.1 (WD2E / Mods / Backup / Doctor)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
@@ -36,7 +36,7 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo       WATCH DOGS 2 - LAUNCHER PRO v7.0 (WD2E ESPANOL + MODS)
+echo     SYNTEX LABS | WATCH DOGS 2 - LAUNCHER PRO v7.1 (WD2E + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!

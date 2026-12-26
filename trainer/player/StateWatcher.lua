@@ -1,4 +1,4 @@
--- StateWatcher v7.5.0 - Throttled persistent states, Auto-Save Session & LastVehicle
+-- StateWatcher v7.6.0 - Syntex Labs | Throttled persistent states & Auto-Save Session
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -347,7 +347,7 @@ function TryAdminLogin() return true end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	return sw and sw:BuildStatusString() or "DedSec v7.5"
+	return sw and sw:BuildStatusString() or "Syntex Labs v7.6"
 end
 
 function DedSecTeleportToLastVehicle()
