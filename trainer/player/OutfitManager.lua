@@ -126,6 +126,10 @@ function OutfitManager:RenameSlot(slot, newName)
 	end
 	if type(newName) == "string" and #newName > 0 then
 		self.Slots[idx].name = newName
+		if Storage then
+			Storage.Data.OutfitSlots = self.Slots
+			Storage:Save()
+		end
 		SafeNotify("Slot " .. idx .. " -> " .. newName)
 		return true
 	end

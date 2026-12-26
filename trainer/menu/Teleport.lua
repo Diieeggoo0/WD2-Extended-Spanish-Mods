@@ -28,7 +28,13 @@ local function RecordRecentTeleport(name, x, y, z)
 	Storage:Save()
 end
 
+DedSecRecordRecentTeleport = RecordRecentTeleport
+
 local function SavePosSlot(slot)
+	if type(QuickSave) == "function" then
+		QuickSave(slot)
+		return
+	end
 	local plyId = GetLocalPlayerEntityId()
 	if plyId == GetInvalidEntityId() then return end
 	local x = GetEntityPosition(plyId, 0)
@@ -39,6 +45,10 @@ local function SavePosSlot(slot)
 end
 
 local function LoadPosSlot(slot)
+	if type(QuickLoad) == "function" then
+		QuickLoad(slot)
+		return
+	end
 	local pos = Script().SavedSlots[slot]
 	if not pos then
 		ScriptHook.ShowNotification("Slot " .. slot .. " vacio: guarda una posicion primero")
@@ -152,12 +162,15 @@ end
 
 local function SavedSlotsMenu()
 	local menu = UI.SimpleMenu()
-	menu:SetTitle("SLOTS DE POSICIONES (1-3)")
+	menu:SetTitle("SLOTS DE POSICIONES (DISCO 1-3)")
 	AddBackButton(menu, WorldTeleportMenuRef, "<< Atras (Teletransporte)")
 
+	local slots = (Storage and Storage.Data and Storage.Data.QuickSaveSlots) or {}
 	for s = 1, 3 do
-		menu:AddButton("Guardar Posicion -> Slot " .. s, "Guarda tus coordenadas en el Slot " .. s, function() SavePosSlot(s) end)
-		menu:AddButton("Ir a Posicion -> Slot " .. s, "Teletransporta al Slot " .. s, function() LoadPosSlot(s) end)
+		local q = slots[s]
+		local status = (type(q) == "table" and q[1] and q[2]) and string.format("%.0f, %.0f", q[1], q[2]) or "Vacio"
+		menu:AddButton("Guardar Posicion -> Slot " .. s, "Guarda en disco en el Slot " .. s, function() SavePosSlot(s) end)
+		menu:AddButton(string.format("Ir a Slot %d [%s]", s, status), "Teletransporta al Slot " .. s, function() LoadPosSlot(s) end)
 	end
 	return menu
 end

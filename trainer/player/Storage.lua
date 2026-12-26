@@ -1,8 +1,9 @@
--- player/Storage.lua - Persistent settings, UI, Vehicles, Teleports, Profiles & Favorites (v6.8.0)
+-- player/Storage.lua - Persistent settings, UI, AutoProfile, Vehicles, Teleports & Favorites (v6.9.0)
 Storage = {
 	Data = {
 		UITheme = "dedsec",
 		UIClassicMode = false,
+		AutoLoadProfile = 0,
 		PreviewMode3D = true,
 		WarpIntoSpawnedVehicles = true,
 		OutfitSlots = {},
@@ -47,6 +48,7 @@ function Storage:Save()
 	f:write("return {\n")
 	f:write(string.format("\tUITheme = %s,\n", EscapeStr(self.Data.UITheme or "dedsec")))
 	f:write(string.format("\tUIClassicMode = %s,\n", tostring(self.Data.UIClassicMode == true)))
+	f:write(string.format("\tAutoLoadProfile = %d,\n", math.floor(tonumber(self.Data.AutoLoadProfile) or 0)))
 	f:write(string.format("\tPreviewMode3D = %s,\n", tostring(self.Data.PreviewMode3D == true)))
 	f:write(string.format("\tWarpIntoSpawnedVehicles = %s,\n", tostring(self.Data.WarpIntoSpawnedVehicles == true)))
 
@@ -148,6 +150,7 @@ function Storage:Load()
 
 	if type(tbl.UITheme) == "string" and tbl.UITheme ~= "" then self.Data.UITheme = tbl.UITheme end
 	if tbl.UIClassicMode ~= nil then self.Data.UIClassicMode = (tbl.UIClassicMode == true) end
+	if tonumber(tbl.AutoLoadProfile) ~= nil then self.Data.AutoLoadProfile = math.floor(tonumber(tbl.AutoLoadProfile)) end
 	if tbl.PreviewMode3D ~= nil then self.Data.PreviewMode3D = (tbl.PreviewMode3D == true) end
 	if tbl.WarpIntoSpawnedVehicles ~= nil then self.Data.WarpIntoSpawnedVehicles = (tbl.WarpIntoSpawnedVehicles == true) end
 	if type(tbl.OutfitSlots) == "table" then self.Data.OutfitSlots = tbl.OutfitSlots end

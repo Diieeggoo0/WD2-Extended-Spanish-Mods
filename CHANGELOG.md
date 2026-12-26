@@ -2,6 +2,27 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.9.0] - 2026-12-26
+
+### Arreglado (Auditoría profunda)
+- **`ApplyPreset()` (`trainer/menu/utils.lua`):** ahora sincroniza correctamente las claves WD2E (`infiniteBattery`, `noRecoil`, `droneNoCooldown`, `unlimitedAmmo`) con `Globals.FREEROAM.Trainer_*`, corrigiendo el favorito `Preset DedSec God Mode (1 Clic)`.
+- **`ResetPlayerSafe()` (`trainer/menu/utils.lua`):** ahora restaura también todos los flags WD2E (`Trainer_InfiniteBattery`, `NoRecoil`, `DroneCooldown`, `InfiniteAmmo`), el estado interno de `PhotoModeActive`, `StopAfterRain`, `PopEnvironmentWeatherOverride`, `EnableCameraDoF(0)`, `EnableMotionBlur(1)` y reactiva el tráfico (`WorldSpawner`) si estaba pausado.
+- **`RenameProfileSlot()` (`trainer/menu/Favorites.lua`):** corregida la firma de `UI.SimpleTextInput` para Nomad ScriptHook r185 (callback `function(ok, text)`).
+- **`OutfitManager:RenameSlot()` (`trainer/player/OutfitManager.lua`):** ahora guarda el nuevo nombre en disco (`Storage:Save()`).
+- **`SavedSlotsMenu()` (`trainer/menu/Teleport.lua`):** unificado con `QuickSave(1-3)` / `QuickLoad(1-3)` para que los 3 slots persistan en disco y muestren sus coordenadas guardadas.
+- **`clearpeds` (`trainer/commands/dedsec_pro.lua`):** corregida la firma de `UnspawnAllPedestriansInRadius(plyId, 80.0)` y eliminados restos de mensajes de contraseña Admin en modo Solitario.
+- **`BuildStatusString()` (`trainer/player/StateWatcher.lua`):** versión dinámica sincronizada con `DedSecTheme.version` + indicador `NR` (No Recoil).
+
+### Añadido
+- **Auto-Carga de Perfil al Iniciar (`Storage.lua`, `StateWatcher.lua`, `Favorites.lua`):** elige un slot (`OFF`, `Slot 1`, `2` o `3`) en `Perfiles Guardados` para aplicar automáticamente tus poderes y outfit nada más entrar a partida.
+- **Indicadores en vivo ampliados en UI Pro (`trainer/ui/Menu.lua`):** nuevas píldoras `NO RECOIL` y `FOTO` en cabecera + puntos verdes de estado activo en la sidebar para `[2] Poderes`, `[9] Mundo` y `[10] Personaje`.
+- **Consola `F1` ampliada (`trainer/commands/dedsec_pro.lua`):**
+  - `tp <lugar>` ahora busca primero en tus **Lugares Favoritos guardados** y registra cada destino en el **Historial Reciente**.
+  - Nuevos comandos: `profile <1-3>`, `favveh <nombre>` y `photo <sunset|neon|fog|noon|storm|reset>`.
+- **Launcher Pro v6.5 (`launcher/Watch_Dogs_2_Launcher.bat`):**
+  - Backup completo (`[5]`) ahora incluye `dedsec_settings.lua` y `WD2E_Config.txt` además de las partidas Ubisoft (`2688`).
+  - Diagnóstico "Doctor" (`[8]`) ahora verifica y optimiza automáticamente `ScriptHook\config.json` (`enableAutoRefresh: false`) para evitar cierres inesperados.
+
 ## [6.8.0] - 2026-12-26
 
 ### Añadido

@@ -1,16 +1,11 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.5.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.9.0
 -- ============================================================================
 
-ScriptHook.RegisterCommand("admin", function(password)
-	if TryAdminLogin(password) then
-		SafeNotify("Admin ACTIVADO en esta sesion")
-		print("Admin login: OK")
-	else
-		SafeNotify("Contrasena Admin incorrecta")
-		print("Admin login: FAILED")
-	end
-end, { { name = "password", type = CommandArgumentType.String } }, "Activa permisos Admin (admin <password>)")
+ScriptHook.RegisterCommand("admin", function()
+	SafeNotify("Modo Solitario: acceso completo activo")
+	print("DedSec Trainer Pro: acceso completo activo en modo Solitario.")
+end, {}, "Confirma acceso completo en modo Solitario")
 
 ScriptHook.RegisterCommand("god", function(state)
 	local plyId = GetValidPlayer()
@@ -50,10 +45,7 @@ ScriptHook.RegisterCommand("clearpeds", function()
 	local plyId = GetValidPlayer()
 	if not plyId then return end
 	if type(UnspawnAllPedestriansInRadius) == "function" then
-		local _, x = pcall(GetEntityPosition, plyId, 0)
-		local _, y = pcall(GetEntityPosition, plyId, 1)
-		local _, z = pcall(GetEntityPosition, plyId, 2)
-		pcall(UnspawnAllPedestriansInRadius, x, y, z, 80.0)
+		pcall(UnspawnAllPedestriansInRadius, plyId, 80.0)
 		SafeNotify("Peatones cercanos eliminados")
 	end
 end, {}, "Limpia peatones cercanos (80m)")
@@ -279,11 +271,29 @@ ScriptHook.RegisterCommand("tp", function(query)
 		print("Uso: tp <lugar> (ej: tp alcatraz, tp auto, tp golden, tp nudle)")
 		return
 	end
+	local function rec(name, x, y, z)
+		if type(DedSecRecordRecentTeleport) == "function" then
+			DedSecRecordRecentTeleport(name, x, y, z)
+		end
+	end
+	-- 0. Mis Lugares Favoritos guardados en disco
+	if Storage and Storage.Data and type(Storage.Data.CustomTeleports) == "table" then
+		for _, ct in ipairs(Storage.Data.CustomTeleports) do
+			if ct.name and string.find(string.lower(ct.name), q, 1, true) then
+				pcall(ScriptHook.Teleport, ct.x, ct.y, ct.z)
+				rec(ct.name, ct.x, ct.y, ct.z)
+				SafeNotify("TP Favorito: " .. ct.name)
+				print("TP Favorito -> " .. ct.name)
+				return
+			end
+		end
+	end
 	-- 1. Concesionarios y Bases Clave
 	if DedSecKeyLocations then
 		for _, loc in ipairs(DedSecKeyLocations) do
 			if string.find(string.lower(loc[1]), q, 1, true) then
 				pcall(ScriptHook.Teleport, loc[2], loc[3], loc[4])
+				rec(loc[1], loc[2], loc[3], loc[4])
 				SafeNotify("TP: " .. loc[1])
 				print("TP -> " .. loc[1])
 				return
@@ -295,6 +305,7 @@ ScriptHook.RegisterCommand("tp", function(query)
 		for _, entry in ipairs(DedSecGetMapAreaIcons()) do
 			if string.find(string.lower(entry[1]), q, 1, true) then
 				pcall(ScriptHook.Teleport, entry[2], entry[3], entry[4])
+				rec(entry[1], entry[2], entry[3], entry[4])
 				SafeNotify("TP: " .. entry[1])
 				print("TP Mapa -> " .. entry[1])
 				return
@@ -307,13 +318,14 @@ ScriptHook.RegisterCommand("tp", function(query)
 			local name, pos = spot[1], spot[2]
 			if name and pos and string.find(string.lower(name), q, 1, true) then
 				pcall(ScriptHook.Teleport, pos[1], pos[2], pos[3])
+				rec(name, pos[1], pos[2], pos[3])
 				SafeNotify("TP: " .. name)
 				print("TP -> " .. name)
 				return
 			end
 		end
 	end
-	-- 3. Interiores secretos (DATA)
+	-- 4. Interiores secretos (DATA)
 	if DATA then
 		for _, locs in pairs(DATA) do
 			for locName, locData in pairs(locs) do
@@ -328,6 +340,7 @@ ScriptHook.RegisterCommand("tp", function(query)
 					else
 						pcall(ScriptHook.Teleport, x, y, z)
 					end
+					rec(locName, x, y, z)
 					SafeNotify("TP Interior: " .. locName)
 					print("TP Interior -> " .. locName)
 					return
@@ -337,7 +350,33 @@ ScriptHook.RegisterCommand("tp", function(query)
 	end
 	print("Lugar no encontrado para: " .. q)
 	SafeNotify("TP no encontrado: " .. q)
-end, { { name = "lugar", type = CommandArgumentType.String } }, "Teletransporte por nombre (ej: tp alcatraz, tp auto, tp golden)")
+end, { { name = "lugar", type = CommandArgumentType.String } }, "Teletransporte por nombre (favoritos, mapa, SF e interiores)")
+
+ScriptHook.RegisterCommand("profile", function(slotStr)
+	local s = tonumber(slotStr)
+	if not s or s < 1 or s > 3 then
+		print("Uso: profile <1-3>")
+		return
+	end
+	if type(DedSecLoadProfileSlot) == "function" then
+		DedSecLoadProfileSlot(math.floor(s))
+	end
+end, { { name = "slot", type = CommandArgumentType.String } }, "Carga un perfil guardado (profile 1..3)")
+
+ScriptHook.RegisterCommand("favveh", function(query)
+	if type(DedSecSpawnFavoriteVehicle) == "function" then
+		DedSecSpawnFavoriteVehicle(query)
+	end
+end, { { name = "nombre", type = CommandArgumentType.String } }, "Spawnea un vehiculo favorito guardado por nombre")
+
+ScriptHook.RegisterCommand("photo", function(preset)
+	if type(DedSecApplyPhotoPreset) == "function" then
+		if not DedSecApplyPhotoPreset(preset) then
+			print("Presets foto: sunset, neon, fog, noon, storm, reset")
+			SafeNotify("Presets: sunset, neon, fog, noon, storm, reset")
+		end
+	end
+end, { { name = "preset", type = CommandArgumentType.String } }, "Aplica atmosfera de Estudio Foto Pro (sunset/neon/fog/noon/storm/reset)")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

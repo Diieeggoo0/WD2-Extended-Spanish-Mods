@@ -1,4 +1,4 @@
--- StateWatcher v6.8.0 - Throttled persistent states (100% functional, 0 decorative)
+-- StateWatcher v6.9.0 - Throttled persistent states & startup auto-profile
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -8,7 +8,8 @@ local StateWatcher = {
 	LastUpdateTime = 0,
 	ThrottleSeconds = 0.25,
 	FallbackTicks = 0,
-	MaxSpawnedEntities = 25
+	MaxSpawnedEntities = 25,
+	AutoProfileApplied = false
 }
 
 Script().StateWatcher = StateWatcher
@@ -108,17 +109,27 @@ function StateWatcher:CollectEntities(maxKeep)
 end
 
 function StateWatcher:BuildStatusString()
+	local ver = (DedSecTheme and DedSecTheme.version) or "v6.9"
 	local g = (self.State["god"] == true) and 1 or 0
 	local a = (self.State["unlimitedAmmo"] == true) and 1 or 0
 	local b = (Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_InfiniteBattery == true) and 1 or 0
+	local nr = (Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_NoRecoil == true) and 1 or 0
 	local w = (self.State["neverWanted"] == true) and 0 or 1
 	local v = (Script().VehicleGod == true) and 1 or 0
-	return string.format("DedSec v6.6 | G:%d A:%d B:%d W:%d V:%d", g, a, b, w, v)
+	return string.format("DedSec %s | G:%d A:%d B:%d NR:%d W:%d V:%d", ver, g, a, b, nr, w, v)
 end
 
 function StateWatcher:OnUpdate()
 	local okPly, curPlyId = pcall(GetLocalPlayerEntityId)
 	if not okPly or not curPlyId or curPlyId == GetInvalidEntityId() then return end
+
+	if not self.AutoProfileApplied then
+		self.AutoProfileApplied = true
+		local autoSlot = (Storage and Storage.Data and tonumber(Storage.Data.AutoLoadProfile)) or 0
+		if autoSlot >= 1 and autoSlot <= 3 and type(DedSecLoadProfileSlot) == "function" then
+			pcall(DedSecLoadProfileSlot, autoSlot)
+		end
+	end
 
 	local respawned = (self.PlayerId ~= nil and curPlyId ~= self.PlayerId)
 	self.PlayerId = curPlyId
@@ -196,5 +207,5 @@ function TryAdminLogin() return true end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	return sw and sw:BuildStatusString() or "DedSec v6.1"
+	return sw and sw:BuildStatusString() or "DedSec v6.9"
 end

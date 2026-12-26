@@ -571,21 +571,31 @@ function M.chips()
 	if sw and sw:GetState("god") == true then list[#list + 1] = "DIOS" end
 	if sw and sw:GetState("unlimitedAmmo") == true then list[#list + 1] = "MUNICI\195\147N" end
 	if Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_InfiniteBattery == true then list[#list + 1] = "BOTNET" end
+	if Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_NoRecoil == true then list[#list + 1] = "NO RECOIL" end
 	if sw and sw:GetState("neverWanted") == true then list[#list + 1] = "SIN POLI" end
 	if ScriptHook.HasLocalPlayerNoclip and ScriptHook.HasLocalPlayerNoclip() then list[#list + 1] = "VOLAR" end
 	if M.script.VehicleGod == true then list[#list + 1] = "VEH GOD" end
+	if type(DedSecIsPhotoModeActive) == "function" and DedSecIsPhotoModeActive() then list[#list + 1] = "FOTO" end
 	return list
 end
 
 function M.categoryHasActive(label)
 	local low = tostring(label or ""):lower()
 	local sw = M.script.StateWatcher
+	local fr = Globals and Globals.FREEROAM
 	if low:find("acciones", 1, true) then
 		return (sw and (sw:GetState("god") == true or sw:GetState("unlimitedAmmo") == true or sw:GetState("neverWanted") == true))
-			or (Globals and Globals.FREEROAM and Globals.FREEROAM.Trainer_InfiniteBattery == true)
+			or (fr and (fr.Trainer_InfiniteBattery == true or fr.Trainer_NoRecoil == true or fr.Trainer_DroneCooldown == true))
 			or (ScriptHook.HasLocalPlayerNoclip and ScriptHook.HasLocalPlayerNoclip())
+	elseif low:find("poderes", 1, true) then
+		return fr ~= nil and (fr.ctOSChaos_Toggle == 1 or fr.First_Person_Enabled == 1 or fr.Focus_Enabled == 1)
 	elseif low:find("garaje", 1, true) then
 		return M.script.VehicleGod == true or (sw and sw:GetState("autoRepair") == true)
+	elseif low:find("mundo", 1, true) then
+		return ScriptHook.IsWorldSpawnerEnabled ~= nil and ScriptHook.IsWorldSpawnerEnabled() == false
+	elseif low:find("personaje", 1, true) then
+		return (type(DedSecIsPhotoModeActive) == "function" and DedSecIsPhotoModeActive())
+			or (ScriptHook.HasLocalPlayerFreeCamera ~= nil and ScriptHook.HasLocalPlayerFreeCamera())
 	end
 	return false
 end

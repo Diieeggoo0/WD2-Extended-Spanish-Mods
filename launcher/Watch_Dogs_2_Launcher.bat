@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Watch Dogs 2 - Launcher Pro v6.4 (Normal / WD2E Espanol / Mods / Doctor / Update)
+title Watch Dogs 2 - Launcher Pro v6.5 (Normal / WD2E Espanol / Mods / Doctor / Update)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  Watch Dogs 2 - Launcher Pro v6.4 (Online / WD2E Espanol + Mods + Doctor)
+rem  Watch Dogs 2 - Launcher Pro v6.5 (Online / WD2E Espanol + Mods + Doctor)
 rem  Repositorio: https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
 rem  Licencia: MIT (Solo uso offline en modo Solitario con -eac_launcher)
 rem ============================================================================
@@ -36,7 +36,7 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo       WATCH DOGS 2 - LAUNCHER PRO v6.4 (WD2E ESPANOL + MODS)
+echo       WATCH DOGS 2 - LAUNCHER PRO v6.5 (WD2E ESPANOL + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!
@@ -197,8 +197,8 @@ exit /b 0
 
 :BACKUP_SAVES
 echo.
-echo Buscando partidas guardadas de Watch Dogs 2 (Ubisoft ID 2688)...
-powershell -NoProfile -Command "$src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $dst = Join-Path $docs ('WD2_Save_Backups\backup_' + $stamp); $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host '[AVISO] No se encontro carpeta 2688 en Ubisoft savegames.' } else { New-Item -ItemType Directory -Path $dst -Force | Out-Null; foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $dst -Recurse -Force }; Write-Host ('[OK] Backup guardado en: ' + $dst) }"
+echo Creando backup completo (Partidas 2688 + dedsec_settings.lua + WD2E_Config.txt)...
+powershell -NoProfile -Command "$src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $dst = Join-Path $docs ('WD2_Save_Backups\backup_' + $stamp); New-Item -ItemType Directory -Path $dst -Force | Out-Null; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host '[AVISO] No se encontro carpeta 2688 en Ubisoft savegames.' } else { foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $dst -Recurse -Force }; Write-Host '[OK] Partidas Ubisoft (2688) copiadas.' }; $cfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $cfg) { Copy-Item -LiteralPath $cfg -Destination $dst -Force; Write-Host '[OK] dedsec_settings.lua copiado.' }; $wd2e = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $wd2e) { Copy-Item -LiteralPath $wd2e -Destination $dst -Force; Write-Host '[OK] WD2E_Config.txt copiado.' }; Write-Host ('[OK] Backup completo en: ' + $dst)"
 echo.
 pause
 goto MENU
@@ -268,6 +268,7 @@ if exist "%MODS_DIR%\wd2_extended\patch3.dat" (
 ) else (
     echo   [AVISO] No hay patch3 instalado ^(solo modo Trainer puro^).
 )
+powershell -NoProfile -Command "$cfg = '%GAME_BIN%\ScriptHook\config.json'; if (Test-Path -LiteralPath $cfg) { $raw = Get-Content -LiteralPath $cfg -Raw; if ($raw -match 'enableAutoRefresh\W+true') { Write-Host '  [AVISO] ScriptHook enableAutoRefresh esta en true (puede causar crashes).' -ForegroundColor Yellow; $ans = Read-Host '  Cambiar enableAutoRefresh a false ahora? (S/N)'; if ($ans -match '^[sSyY]') { $raw = $raw -replace '(enableAutoRefresh\W+)true','${1}false'; [System.IO.File]::WriteAllText($cfg, $raw); Write-Host '  [OK]    ScriptHook config.json optimizado (enableAutoRefresh: false).' -ForegroundColor Green } } else { Write-Host '  [OK]    ScriptHook config.json optimizado (enableAutoRefresh: false).' -ForegroundColor Green } }"
 powershell -NoProfile -Command "$ubi = Join-Path $env:LOCALAPPDATA 'Ubisoft Game Launcher\settings.yaml'; if (Test-Path -LiteralPath $ubi) { $raw = Get-Content -LiteralPath $ubi -Raw; if ($raw -match 'overlay_enabled:\s*true') { Write-Host '  [AVISO] Overlay de Ubisoft Connect ACTIVO (puede causar crashes).' -ForegroundColor Yellow; $ans = Read-Host '  Desactivar Overlay de Ubisoft Connect ahora? (S/N)'; if ($ans -match '^[sSyY]') { $raw = $raw -replace 'overlay_enabled:\s*true','overlay_enabled: false'; [System.IO.File]::WriteAllText($ubi, $raw); Write-Host '  [OK]    Overlay de Ubisoft Connect desactivado.' -ForegroundColor Green } } else { Write-Host '  [OK]    Overlay de Ubisoft Connect desactivado.' -ForegroundColor Green } } else { Write-Host '  [INFO]  settings.yaml de Ubisoft Connect no encontrado.' }"
 echo.
 pause

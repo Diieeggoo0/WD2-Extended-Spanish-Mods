@@ -280,6 +280,8 @@ local function LoadProfileSlot(slot)
 	SafeNotify(string.format("Perfil %d cargado (%s)", slot, pr.name or ("Perfil " .. slot)))
 end
 
+DedSecLoadProfileSlot = LoadProfileSlot
+
 local function RenameProfileSlot(slot)
 	if not Storage or not UI or type(UI.SimpleTextInput) ~= "function" then return end
 	local pr = Storage.Data.Profiles[slot]
@@ -287,15 +289,13 @@ local function RenameProfileSlot(slot)
 		SafeNotify("Guarda el Perfil " .. slot .. " primero")
 		return
 	end
-	local inp = UI.SimpleTextInput("Nombre Perfil " .. slot, pr.name or ("Perfil " .. slot))
-	inp:OnSubmit(function(text)
-		if type(text) == "string" and text ~= "" then
+	UI.SimpleTextInput("Nombre Perfil " .. slot, function(ok, text)
+		if ok and type(text) == "string" and text ~= "" then
 			pr.name = string.sub(text, 1, 20)
 			Storage:Save()
 			SafeNotify("Perfil " .. slot .. ": " .. pr.name)
 		end
-	end)
-	inp:Activate()
+	end, "Maximo 20 caracteres", 20)
 end
 
 local function ProfilesSubMenu()
@@ -303,6 +303,17 @@ local function ProfilesSubMenu()
 	menu:SetTitle("PERFILES GUARDADOS (3 SLOTS)")
 	AddBackButton(menu)
 
+	if menu.AddSeparator then menu:AddSeparator("Inicio Automatico") end
+	local autoIdx = menu:AddButton("Auto-Cargar al Iniciar: OFF", "Cicla entre OFF y Slot 1, 2 o 3", function()
+		if not Storage or not Storage.Data then return end
+		local cur = math.floor(tonumber(Storage.Data.AutoLoadProfile) or 0)
+		local nxt = (cur + 1) % 4
+		Storage.Data.AutoLoadProfile = nxt
+		Storage:Save()
+		SafeNotify(nxt == 0 and "Auto-Carga de Perfil: OFF" or ("Auto-Carga: Slot " .. nxt))
+	end)
+
+	if menu.AddSeparator then menu:AddSeparator("Gestion de Slots (Disco)") end
 	for i = 1, 3 do
 		local pr = Storage and Storage.Data.Profiles[i]
 		local lbl = (type(pr) == "table" and pr.name) and pr.name or "Vacio"
@@ -316,6 +327,12 @@ local function ProfilesSubMenu()
 			RenameProfileSlot(i)
 		end)
 	end
+
+	menu:OnUpdate(function()
+		local cur = (Storage and Storage.Data and math.floor(tonumber(Storage.Data.AutoLoadProfile) or 0)) or 0
+		local tag = (cur >= 1 and cur <= 3) and ("Slot " .. cur) or "OFF"
+		menu:SetEntryText(autoIdx, "Auto-Cargar al Iniciar: " .. tag)
+	end)
 
 	return menu
 end

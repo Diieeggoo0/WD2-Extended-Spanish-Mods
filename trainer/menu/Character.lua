@@ -7,6 +7,15 @@ local CharRef = nil
 local MinimapVisible = true
 local PhotoModeActive = false
 
+function DedSecIsPhotoModeActive()
+	return PhotoModeActive == true
+end
+
+function DedSecResetPhotoModeState()
+	PhotoModeActive = false
+	MinimapVisible = true
+end
+
 function DedSecTogglePhotoMode()
 	PhotoModeActive = not PhotoModeActive
 	if PhotoModeActive then
@@ -141,6 +150,35 @@ local function ApplyPhotoAtmosphere(label, hour, minute, weatherPat, afterRain, 
 		pcall(EnableCameraDoF, dofOn and 1 or 0)
 	end
 	SafeNotify("Foto Pro: " .. label)
+end
+
+function DedSecApplyPhotoPreset(name)
+	local q = string.lower(tostring(name or ""))
+	if q == "sunset" or q == "atardecer" or q == "golden" then
+		ApplyPhotoAtmosphere("Atardecer Dorado", 19, 15, "clear", false, true)
+		return true
+	elseif q == "neon" or q == "cyberpunk" or q == "noche" then
+		ApplyPhotoAtmosphere("Noche Neon", 23, 30, "rain", true, true)
+		return true
+	elseif q == "fog" or q == "niebla" then
+		ApplyPhotoAtmosphere("Niebla SF", 6, 45, "fog", false, true)
+		return true
+	elseif q == "noon" or q == "mediodia" or q == "clean" then
+		ApplyPhotoAtmosphere("Mediodia Limpio", 13, 0, "clear", false, false)
+		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 0) end
+		return true
+	elseif q == "storm" or q == "tormenta" then
+		ApplyPhotoAtmosphere("Tormenta Dramatica", 18, 0, "storm", true, true)
+		return true
+	elseif q == "reset" or q == "normal" then
+		if type(PopEnvironmentWeatherOverride) == "function" then pcall(PopEnvironmentWeatherOverride) end
+		if type(StopAfterRain) == "function" then pcall(StopAfterRain) end
+		if type(EnableCameraDoF) == "function" then pcall(EnableCameraDoF, 0) end
+		if type(SetTimeScale) == "function" then pcall(SetTimeScale, 1.0) end
+		SafeNotify("Atmosfera y optica restauradas")
+		return true
+	end
+	return false
 end
 
 local function PhotoStudioMenu()

@@ -117,6 +117,32 @@ local function SpawnVehByHash(name, hash)
 	SafeNotify("Favorito generado: " .. tostring(name))
 end
 
+function DedSecSpawnFavoriteVehicle(query)
+	local favs = (Storage and Storage.Data and type(Storage.Data.FavoriteVehicles) == "table") and Storage.Data.FavoriteVehicles or {}
+	if #favs == 0 then
+		SafeNotify("No tienes vehiculos favoritos guardados")
+		return false
+	end
+	local q = string.lower(tostring(query or ""))
+	for _, fv in ipairs(favs) do
+		local fName = tostring(fv.name or "")
+		if q == "" or string.find(string.lower(fName), q, 1, true) then
+			if type(fv.archetype) == "string" and fv.archetype ~= "" then
+				local prev = Script().PreviewMode3D
+				Script().PreviewMode3D = false
+				SpawnVehByArchetype(fName, fv.archetype)
+				Script().PreviewMode3D = prev
+				return true
+			elseif fv.hash ~= nil then
+				SpawnVehByHash(fName, fv.hash)
+				return true
+			end
+		end
+	end
+	SafeNotify("Favorito no encontrado: " .. q)
+	return false
+end
+
 local function SaveCurrentVehicleFavorite()
 	local v = GetCurVeh()
 	if v == GetInvalidEntityId() then
