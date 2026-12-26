@@ -2,6 +2,23 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [6.7.0] - 2026-12-26
+
+### Añadido
+- **Rediseño completo de interfaz Red Engine × DedSec Pro (`trainer/ui/Theme.lua`, `Menu.lua`, `Font.lua`):**
+  - Layout de 2 columnas (Sidebar de categorías con vista previa en vivo + Panel de opciones con tarjetas, bordes de `1 px`, separadores por categoría y scrollbar fino).
+  - Paleta oscura DedSec (`#0B0F17`, `#111827`, `#00E5FF`, `#22C55E`, `#EF4444`) + 4 temas intercambiables en vivo desde `F1` (`theme dedsec|redengine|violet|matrix`) y modo fallback clásico (`DedSecTheme.classic = true`).
+  - Escalado automático 1080p / 1440p / 4K sin pisar el minimapa, contador entero limpio (`X / Y`), etiquetas dinámicas de estados activos (`DIOS`, `MUNICIÓN`, `BOTNET`, `SIN POLI`, `VOLAR`, `VEH GOD`), descripción de 2 líneas, cápsulas de teclas 60 %, toasts apilables y modal de confirmación para acciones irreversibles.
+  - Arquitectura *single-table* (`local M = {}`) compatible con el límite de upvalues de la VM Lua 5.1 del motor Disrupt.
+- **`[3] Desbloqueos y Progreso` (`menu/Unlocks.lua`) ampliado al 100 %:**
+  - **`+100 Puntos de Investigación (RP)`** reales (`SkillPointReward.Skillpoint` + `SetProgression(1, 100)`), funcional incluso en Nivel 45+.
+  - **`Todos los Datos Clave (41 Key Data)`** (`ItemComponents` + `ItemAccessCodes` + `ItemAccessCodesCoop`) para quitar el candado de todos los nodos finales del árbol de investigación.
+  - **`Todas las Armas WD2 (Impresora 3D/DLC)`** y **`Todas las Armas (Incl. WD1/Especiales)`**.
+  - **`Toda la Ropa (13 colecciones)`** (incluyendo `ItemClothingDefaultSkin`) + **`Abrir Armario Aquí`**.
+  - **`DESBLOQUEAR TODO EL JUEGO (100%)`** en 1 clic con guardado automático.
+- **`[4] Misiones y Juego` (`menu/Game.lua`) clasificado por categorías:**
+  - Asistente de Misión (*Modo Pasar Misión Rápido*, *Limpiar Zona*, *Tregua Total*, *Hackear/Abrir Puerta en Mira*, *Completar Interacción/Hackeo*, *Dar por Cumplida Misión/Objetivo*), Carreras y Control de Partida.
+
 ## [6.6.1] - 2026-12-26
 
 ### Arreglado

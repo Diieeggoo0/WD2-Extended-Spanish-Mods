@@ -1,50 +1,203 @@
 -- ============================================================================
--- [3] DESBLOQUEOS Y PROGRESO - DedSec Trainer Pro v5.0
+-- [3] DESBLOQUEOS Y PROGRESO (100% COMPLETO) - DedSec Trainer Pro v6.7.0
 -- ============================================================================
-local function UnlockTable(tbl, label)
-	if not tbl then
-		ScriptHook.ShowNotification("Tabla no disponible: " .. label)
-		return
+if not SafeNotify then include("utils.lua") end
+
+local function GiveItemSafe(itemId, qty)
+	if type(itemId) ~= "string" or itemId == "" then return false end
+	local amount = qty or 1
+	local ok = pcall(ScriptHook.AddInventoryItem, itemId, amount)
+	if type(AddItem) == "function" then
+		pcall(AddItem, itemId, amount)
+	end
+	return ok
+end
+
+local function UnlockTable(tbl, label, filterFn, silent)
+	if type(tbl) ~= "table" then
+		if not silent then SafeNotify("Tabla no disponible: " .. tostring(label), "danger") end
+		return 0
 	end
 	local count = 0
-	for _, itemId in pairs(tbl) do
-		if type(itemId) == "string" then
-			ScriptHook.AddInventoryItem(itemId, 1)
+	for k, itemId in pairs(tbl) do
+		if type(itemId) == "string" and (not filterFn or filterFn(tostring(k), itemId)) then
+			GiveItemSafe(itemId, 1)
 			count = count + 1
 		end
 	end
-	ScriptHook.ShowNotification(string.format("Desbloqueados %d elementos (%s)", count, label))
+	if not silent then
+		SafeNotify(string.format("%s: %d desbloqueados", tostring(label), count), "on")
+	end
+	return count
 end
 
-local function UnlockAllCarsAndBoats()
+-- +100 Puntos de Investigacion (funciona incluso en Nivel 45+ con +0 RP por nivel)
+local function GiveResearchPoints(amount, silent)
+	local pts = amount or 100
+	local rpId = (Items and Items["SkillPointReward.Skillpoint"]) or "D64BC2C602000080"
+	GiveItemSafe(rpId, pts)
+	-- Respaldo por progression ID 1 (Skill/Research Points en WD2)
+	pcall(ScriptHook.SetProgression, 1, pts)
+	if not silent then
+		SafeNotify(string.format("+%d Puntos de Investigacion (RP)", pts), "on")
+	end
+end
+
+-- Todos los Datos Clave (Key Data) para desbloquear nodos bloqueados del arbol
+local function UnlockAllKeyData(silent)
+	local n = 0
+	n = n + UnlockTable(ItemComponents, "Datos Clave", function(k)
+		return not string.find(k, "DONOTUSE", 1, true)
+	end, true)
+	n = n + UnlockTable(ItemAccessCodes, "Codigos Acceso", function(k)
+		return k ~= "Template"
+	end, true)
+	n = n + UnlockTable(ItemAccessCodesCoop, "Codigos Coop", nil, true)
+	if not silent then
+		SafeNotify(string.format("Datos Clave y accesos: %d desbloqueados", n), "on")
+	end
+	return n
+end
+
+-- Todas las habilidades, mejoras de hackeo, BotNet y Gadgets
+local function UnlockAllSkillsAndUpgrades(silent)
+	local n = 0
+	n = n + UnlockTable(ItemSkills, "Skill Tree", nil, true)
+	n = n + UnlockTable(ItemUpgrades, "Mejoras Hack", nil, true)
+	local extras = {
+		"ToyCar.Drone.FlyingDrone",
+		"ToyCar.Drone.Jumping",
+		"ToyCar.ToyCar.Jumper",
+		"Tech.WD2_MassHacks.MassDisruptComms",
+		"Tech.WD2_MassHacks.MassSystemCrash",
+		"Tech.WD2_MassHacks.MassVehicleHack",
+	}
+	if Items then
+		for _, key in ipairs(extras) do
+			if Items[key] then
+				GiveItemSafe(Items[key], 1)
+				n = n + 1
+			end
+		end
+	end
+	if type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
+	if not silent then
+		SafeNotify(string.format("Habilidades y mejoras: %d desbloqueadas", n), "on")
+	end
+	return n
+end
+
+-- Todas las armas (WD2 Impresora 3D + DLC, o todas incluyendo WD1)
+local function UnlockAllWeapons(includeWD1, silent)
+	if type(WeaponIDs) ~= "table" then
+		if not silent then SafeNotify("Tabla WeaponIDs no disponible", "danger") end
+		return 0
+	end
 	local count = 0
-	if ItemCarHackingRewards then
+	for k, itemId in pairs(WeaponIDs) do
+		local kl = string.lower(tostring(k))
+		local isNpc = string.find(kl, "npc", 1, true) ~= nil
+		local isMp = string.find(kl, "_mp", 1, true) ~= nil
+		local isCut = string.find(kl, "zcut_", 1, true) ~= nil
+		local isWD2 = string.find(kl, "wd2_weapon", 1, true) ~= nil
+		if type(itemId) == "string" and not isNpc and not isMp and (includeWD1 or (isWD2 and not isCut)) then
+			GiveItemSafe(itemId, 1)
+			count = count + 1
+		end
+	end
+	if not silent then
+		SafeNotify(string.format("Armas desbloqueadas: %d (Impresora 3D/DLC)", count), "on")
+	end
+	return count
+end
+
+-- Todos los vehiculos + barcos + coches raros (App Coche a la Carta)
+local function UnlockAllCarsAndBoats(silent)
+	local count = 0
+	if type(ItemCarHackingRewards) == "table" then
 		for _, itemId in pairs(ItemCarHackingRewards) do
 			if type(itemId) == "string" then
 				if type(UnlockAndBuyCarOnDemand) == "function" then
 					pcall(UnlockAndBuyCarOnDemand, itemId)
 				end
-				ScriptHook.AddInventoryItem(itemId, 1)
+				GiveItemSafe(itemId, 1)
 				count = count + 1
 			end
 		end
 	end
-	if ItemYacht then
-		for _, itemId in pairs(ItemYacht) do
-			if type(itemId) == "string" then
-				ScriptHook.AddInventoryItem(itemId, 1)
-				count = count + 1
-			end
-		end
+	count = count + UnlockTable(ItemYacht, "Barcos", nil, true)
+	count = count + UnlockTable(ItemAccessCodesRareCar, "Coches Raros", nil, true)
+	if not silent then
+		SafeNotify(string.format("Vehiculos y barcos: %d desbloqueados", count), "on")
 	end
-	if ItemAccessCodesRareCar then
-		for _, itemId in pairs(ItemAccessCodesRareCar) do
-			if type(itemId) == "string" then
-				ScriptHook.AddInventoryItem(itemId, 1)
-			end
-		end
+	return count
+end
+
+-- Toda la ropa del juego (las 13 tablas completas: tiendas, armario, DLC, recompensas)
+local function UnlockAllClothing(silent)
+	local tables = {
+		ItemClothingBundles,
+		ItemClothingKiosk,
+		ItemClothingShopsBiker,
+		ItemClothingShopsHighEndSuits,
+		ItemClothingShopsHipHop,
+		ItemClothingShopsHipster,
+		ItemClothingShopsNormcore,
+		ItemClothingShopsUrbanSkate,
+		ItemClothingVendingMachines,
+		ItemClothingCollectibles,
+		ItemClothingDefaultSkin,
+		ItemClothingULC,
+		ItemClothingReward,
+	}
+	local total = 0
+	for _, tbl in ipairs(tables) do
+		total = total + UnlockTable(tbl, "Ropa", nil, true)
 	end
-	ScriptHook.ShowNotification(string.format("Desbloqueados %d vehiculos/barcos (App + DLC + Yacht)", count))
+	if not silent then
+		SafeNotify(string.format("Ropa completa: %d prendas desbloqueadas", total), "on")
+	end
+	return total
+end
+
+-- Pinturas de coches, skins de armas y skins de Dron/Jumper RC
+local function UnlockAllPaintsAndSkins(silent)
+	local total = 0
+	total = total + UnlockTable(ItemVehicleDecals, "Pinturas Vehiculos", nil, true)
+	total = total + UnlockTable(ItemWeaponDecals, "Skins Armas", nil, true)
+	total = total + UnlockTable(ItemsRCSkins, "Skins RC", nil, true)
+	if not silent then
+		SafeNotify(string.format("Pinturas y skins: %d desbloqueadas", total), "on")
+	end
+	return total
+end
+
+-- Emotes, guia de supervivencia, datos narrativos, carreras y objetos valiosos
+local function UnlockAllExtras(silent)
+	local total = 0
+	total = total + UnlockTable(ItemEmotes, "Emotes", nil, true)
+	total = total + UnlockTable(ItemsSurvivalGuide, "Guia", nil, true)
+	total = total + UnlockTable(ItemsNarrative, "Narrativa", nil, true)
+	total = total + UnlockTable(ItemValueables, "Valuables", nil, true)
+	total = total + UnlockTable(ItemsRaces, "Carreras", nil, true)
+	if not silent then
+		SafeNotify(string.format("Emotes y coleccionables: %d desbloqueados", total), "on")
+	end
+	return total
+end
+
+local function UnlockEverything100()
+	GiveResearchPoints(100, true)
+	UnlockAllKeyData(true)
+	UnlockAllSkillsAndUpgrades(true)
+	UnlockAllWeapons(false, true)
+	UnlockAllCarsAndBoats(true)
+	UnlockAllClothing(true)
+	UnlockAllPaintsAndSkins(true)
+	UnlockAllExtras(true)
+	pcall(ScriptHook.SetProgression, 0, 1000000)
+	if type(SaveTheGame) == "function" then pcall(SaveTheGame) end
+	SafeNotify("100% Desbloqueado (+100 RP + Todo + Guardado)", "on")
 end
 
 local function UnlocksCategoryMenu()
@@ -52,65 +205,54 @@ local function UnlocksCategoryMenu()
 	menu:SetTitle("[3] DESBLOQUEOS Y PROGRESO")
 	AddBackButton(menu)
 
-	menu:AddButton("Todos los Vehiculos + Barcos (App/DLC)", "Desbloquea 84 coches, barcos y garajes", UnlockAllCarsAndBoats)
-	menu:AddButton("Todas las Habilidades + Mejoras Hack", "Skill Tree + mejoras de BotNet y hackeo", function()
-		UnlockTable(ItemSkills, "Skill Tree")
-		if ItemUpgrades then
-			for _, id in pairs(ItemUpgrades) do
-				if type(id) == "string" then ScriptHook.AddInventoryItem(id, 1) end
-			end
-		end
+	AddSection(menu, "Desbloqueo Total")
+	menu:AddButton("DESBLOQUEAR TODO EL JUEGO (100%)", "100 RP + Datos Clave + Armas + Ropa", UnlockEverything100)
+
+	AddSection(menu, "Investigacion y Habilidades")
+	menu:AddButton("+100 Puntos de Investigacion (RP)", "Anade 100 RP reales (funciona a Nivel 45+)", function()
+		GiveResearchPoints(100, false)
 	end)
-	menu:AddButton("Subir Nivel (+2M Seguidores = +10/11 RP)", "Recibe puntos de investigacion al subir", function()
-		ScriptHook.SetProgression(3, 2000000)
+	menu:AddButton("Todos los Datos Clave (41 Key Data)", "Quita el candado de nodos del arbol", function()
+		UnlockAllKeyData(false)
+	end)
+	menu:AddButton("Todas las Habilidades + Mejoras + RC", "Skill Tree, BotNet, Dron y Mass Hacks", function()
+		UnlockAllSkillsAndUpgrades(false)
+	end)
+	menu:AddButton("Subir Nivel (+2M Seguidores)", "Suma 2 millones de seguidores al perfil", function()
+		pcall(ScriptHook.SetProgression, 3, 2000000)
 		local total = (type(GetFollowers) == "function") and GetFollowers() or 0
-		ScriptHook.ShowNotification(string.format("+2.000.000 seguidores | Total: %d", total))
+		SafeNotify(string.format("+2M seguidores | Total: %d", math.floor(total)), "on")
 	end)
-	menu:AddButton("Todas las Pinturas de Vehiculos", "Pinturas y vinilos de Coche a la Carta", function()
-		UnlockTable(ItemVehicleDecals, "Pinturas Vehiculos")
+
+	AddSection(menu, "Armas, Vehiculos y Ropa")
+	menu:AddButton("Todas las Armas WD2 (Impresora 3D/DLC)", "Desbloquea todo el arsenal de Watch Dogs 2", function()
+		UnlockAllWeapons(false, false)
 	end)
-	menu:AddButton("Todas las Skins de Armas", "Vinilos de armas (Impresora 3D)", function()
-		UnlockTable(ItemWeaponDecals, "Skins Armas")
+	menu:AddButton("Todas las Armas (Incl. WD1/Especiales)", "Arsenal completo WD2 + WD1 + ULC", function()
+		UnlockAllWeapons(true, false)
 	end)
-	menu:AddButton("Todas las Skins de Dron y Jumper RC", "Skins del cuadricoptero y jumper", function()
-		UnlockTable(ItemRCSkins, "Skins RC")
+	menu:AddButton("Todos los Vehiculos + Barcos (App/DLC)", "Desbloquea y compra coches y barcos", function()
+		UnlockAllCarsAndBoats(false)
 	end)
-	menu:AddButton("Toda la Ropa de Tiendas y Coleccionables", "Todas las tiendas y coleccionables", function()
-		local tables = {
-			ItemClothingBundles, ItemClothingKiosk, ItemClothingShopsBiker,
-			ItemClothingShopsHighEndSuits, ItemClothingShopsHipHop,
-			ItemClothingShopsHipster, ItemClothingShopsNormcore,
-			ItemClothingShopsUrbanSkate, ItemClothingVendingMachines,
-			ItemClothingCollectibles
-		}
-		local total = 0
-		for _, tbl in ipairs(tables) do
-			if tbl then
-				for _, itemId in pairs(tbl) do
-					if type(itemId) == "string" then
-						ScriptHook.AddInventoryItem(itemId, 1)
-						total = total + 1
-					end
-				end
-			end
+	menu:AddButton("Toda la Ropa (Tiendas + DLC + Premios)", "Las 13 colecciones para el armario", function()
+		UnlockAllClothing(false)
+	end)
+	menu:AddButton("Abrir Armario Aqui (Cambiar Ropa)", "Abre el armario en cualquier lugar", function()
+		if type(OpenMenuPage) == "function" then
+			pcall(OpenMenuPage, "UIMenuPageDB.9223372046350598820")
+			SafeNotify("Armario abierto", "info")
 		end
-		ScriptHook.ShowNotification("Desbloqueadas " .. total .. " prendas de todas las tiendas")
 	end)
-	menu:AddButton("Toda la Ropa DLC / ULC", "Packs de ropa DLC y ULC", function()
-		UnlockTable(ItemClothingULC, "Ropa DLC/ULC")
+
+	AddSection(menu, "Cosmeticos y Coleccionables")
+	menu:AddButton("Todas las Pinturas y Skins (Coches/Armas/RC)", "Pinturas de coches, armas y skins RC", function()
+		UnlockAllPaintsAndSkins(false)
 	end)
-	menu:AddButton("Toda la Ropa de Recompensas", "Ropa de eventos y recompensas", function()
-		UnlockTable(ItemClothingReward, "Ropa Recompensas")
-	end)
-	menu:AddButton("Todos los Emotes", "Todos los gestos de Marcus", function()
-		UnlockTable(ItemEmotes, "Emotes")
-	end)
-	menu:AddButton("Guia Supervivencia y Datos Narrativos", "Desbloquea tutoriales y datos intel", function()
-		UnlockTable(ItemsSurvivalGuide, "Guia Supervivencia")
-		if ItemsNarrative then UnlockTable(ItemsNarrative, "Datos Narrativos") end
+	menu:AddButton("Emotes, Guia, Narrativa y Coleccionables", "Gestos, tutoriales, datos intel y carreras", function()
+		UnlockAllExtras(false)
 	end)
 
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[3] Desbloqueos y Progreso", "Coches, barcos, Skill Tree, RP y ropa", Script():CacheMenu(UnlocksCategoryMenu) })
+table.insert(SimpleTrainerMenuItems, { "[3] Desbloqueos y Progreso", "100 RP, Datos Clave, armas, coches y ropa", Script():CacheMenu(UnlocksCategoryMenu) })

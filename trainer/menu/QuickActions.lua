@@ -54,6 +54,7 @@ local function QuickActionsMenu()
 	menu:SetTitle("[1] ACCIONES RAPIDAS")
 	AddBackButton(menu)
 
+	AddSection(menu, "Presets")
 	menu:AddButton("Preset: Stealth Mode", "Sin busqueda + Paz con facciones", function()
 		ApplyPreset("Stealth Mode", {
 			god = false, unlimitedAmmo = false, neverWanted = true, autoRepair = false
@@ -84,9 +85,11 @@ local function QuickActionsMenu()
 		end)
 	end)
 
+	AddSection(menu, "Busqueda y Facciones")
 	menu:AddButton("Limpiar Toda Busqueda (Poli/Seg/Bandas)", "Quita Policia, Umeni, Tezcas, Bratva", QuickClearAllSearch)
 	menu:AddButton("Tregua Total (Facciones No Atacan)", "Pone Policia, Seguridad y Bandas en paz", QuickPeaceAllFactions)
 
+	AddSection(menu, "Estados Persistentes")
 	local godIdx = menu:AddCheckbox("Modo Dios (Persistente)", "Invencibilidad total permanente", function()
 		ToggleState("god", "Modo Dios", function(on)
 			local plyId = GetValidPlayer()
@@ -129,7 +132,9 @@ local function QuickActionsMenu()
 	end)
 
 	local noclipIdx = menu:AddCheckbox("Volar (Noclip)", "Atraviesa edificios y vuela libre", function()
-		pcall(ScriptHook.SetLocalPlayerNoclip, not ScriptHook.HasLocalPlayerNoclip())
+		local nextVal = not ScriptHook.HasLocalPlayerNoclip()
+		pcall(ScriptHook.SetLocalPlayerNoclip, nextVal)
+		SafeNotify(nextVal and "Volar (Noclip): ON" or "Volar (Noclip): OFF", nextVal and "on" or "off")
 	end)
 
 	local noPolIdx = menu:AddCheckbox("Nunca Buscado (Poli + Bandas)", "Limpia cualquier busqueda automatico", function()
@@ -138,6 +143,7 @@ local function QuickActionsMenu()
 		end)
 	end)
 
+	AddSection(menu, "Utilidades y Riesgo")
 	menu:AddButton("Desbloquear BotNet Maxima (Bateria)", "Activa todas las mejoras de bateria", UnlockMaxBotNet)
 	menu:AddButton("Guardar Partida Ahora", "Fuerza guardado oficial del juego", function()
 		if type(SaveTheGame) == "function" then
@@ -148,6 +154,7 @@ local function QuickActionsMenu()
 	menu:AddButton("Resetear Jugador (1 Clic)", "Restaura estados, camara y HUD", ResetPlayerSafe)
 	menu:AddButton("Limpiar Entidades Spawneadas (GC)", "Libera coches generados (+FPS)", function() RunEntityGC(0) end)
 
+	AddSection(menu, "Dinero y Seguidores")
 	menu:AddButton("+100.000 $ (Dinero)", "Anade $100.000 a tu cartera", function()
 		pcall(ScriptHook.SetProgression, 0, 100000)
 		SafeNotify("+$100.000 anadidos")

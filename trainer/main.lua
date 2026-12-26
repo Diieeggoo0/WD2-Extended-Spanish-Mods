@@ -1,6 +1,9 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v6.6.0 - Main Entry Point
+-- DEDSEC TRAINER PRO v6.7.0 - Main Entry Point
 -- ============================================================================
+
+-- Interfaz Red Engine x DedSec Pro (d3d)
+include("ui/Menu.lua")
 
 -- Nucleo: Watchdog, Utilidades, QuickSave, EntityMaster y Poderes
 include("player/Storage.lua")
@@ -37,7 +40,7 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v6.6.0 cargado correctamente!")
+	print("DedSec Trainer Pro v6.7.0 cargado correctamente!")
 end
 
 function script:OnUpdate()

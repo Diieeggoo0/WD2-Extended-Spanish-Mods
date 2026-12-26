@@ -1,11 +1,21 @@
--- menu/utils.lua - Shared UI, State, Preset, GC and Reset helpers (v6.1.0)
+-- menu/utils.lua - Shared UI, State, Preset, GC and Reset helpers (v6.7.0)
 
-function SafeNotify(msg)
+function SafeNotify(msg, kind)
 	local text = tostring(msg or "")
+	if type(DedSecNotify) == "function" then
+		pcall(DedSecNotify, text, kind)
+		return
+	end
 	if #text > 42 then
 		text = string.sub(text, 1, 39) .. "..."
 	end
 	pcall(ScriptHook.ShowNotification, text)
+end
+
+function AddSection(submenu, title)
+	if submenu and type(submenu.AddSeparator) == "function" then
+		submenu:AddSeparator(title)
+	end
 end
 
 function AddBackButton(submenu, targetMenu, label)

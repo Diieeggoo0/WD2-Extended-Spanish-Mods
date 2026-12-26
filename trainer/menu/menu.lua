@@ -1,14 +1,16 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v6.2.0 (Menu compacto 11 Categorias | Teclado 60%)
+-- DEDSEC TRAINER PRO v6.7.0 (Interfaz Red Engine x DedSec Pro | Teclado 60%)
 -- ============================================================================
 local script = Script()
 
 function script:CacheMenu(menu_callback)
 	local menu_cached = nil
-	return function()
+	local open = function()
 		menu_cached = menu_cached or menu_callback()
 		return menu_cached
 	end
+	if DedSecSubmenus then DedSecSubmenus[open] = true end
+	return open
 end
 
 -- Menu Principal con barra de estado dinamica
