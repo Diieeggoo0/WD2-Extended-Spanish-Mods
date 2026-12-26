@@ -19,7 +19,14 @@ Storage = {
 		},
 		FavoriteVehicles = {},
 		CustomTeleports = {},
-		RecentTeleports = {}
+		RecentTeleports = {},
+		PoliceCareer = {
+			xp = 0,
+			calls = 0,
+			arrests = 0,
+			stops = 0,
+			autoDispatch = true
+		}
 	}
 }
 
@@ -154,6 +161,15 @@ function Storage:Save()
 			end
 		end
 	end
+	f:write("\t},\n")
+
+	local pc = type(self.Data.PoliceCareer) == "table" and self.Data.PoliceCareer or {}
+	f:write("\tPoliceCareer = {\n")
+	f:write(string.format("\t\txp = %d,\n", math.floor(tonumber(pc.xp) or 0)))
+	f:write(string.format("\t\tcalls = %d,\n", math.floor(tonumber(pc.calls) or 0)))
+	f:write(string.format("\t\tarrests = %d,\n", math.floor(tonumber(pc.arrests) or 0)))
+	f:write(string.format("\t\tstops = %d,\n", math.floor(tonumber(pc.stops) or 0)))
+	f:write(string.format("\t\tautoDispatch = %s\n", tostring(pc.autoDispatch ~= false)))
 	f:write("\t}\n")
 
 	f:write("}\n")
@@ -190,6 +206,15 @@ function Storage:Load()
 	if type(tbl.FavoriteVehicles) == "table" then self.Data.FavoriteVehicles = tbl.FavoriteVehicles end
 	if type(tbl.CustomTeleports) == "table" then self.Data.CustomTeleports = tbl.CustomTeleports end
 	if type(tbl.RecentTeleports) == "table" then self.Data.RecentTeleports = tbl.RecentTeleports end
+	if type(tbl.PoliceCareer) == "table" then
+		self.Data.PoliceCareer = {
+			xp = math.floor(tonumber(tbl.PoliceCareer.xp) or 0),
+			calls = math.floor(tonumber(tbl.PoliceCareer.calls) or 0),
+			arrests = math.floor(tonumber(tbl.PoliceCareer.arrests) or 0),
+			stops = math.floor(tonumber(tbl.PoliceCareer.stops) or 0),
+			autoDispatch = (tbl.PoliceCareer.autoDispatch ~= false)
+		}
+	end
 	return true
 end
 

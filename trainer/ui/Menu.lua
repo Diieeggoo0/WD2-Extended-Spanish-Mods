@@ -653,6 +653,7 @@ function M.chips()
 	if sw and sw:GetState("neverWanted") == true then list[#list + 1] = "SIN POLI" end
 	if ScriptHook.HasLocalPlayerNoclip and ScriptHook.HasLocalPlayerNoclip() then list[#list + 1] = "VOLAR" end
 	if M.script.VehicleGod == true then list[#list + 1] = "VEH GOD" end
+	if SFPDMod and SFPDMod.OnDuty then list[#list + 1] = "SFPD" end
 	if type(DedSecIsPhotoModeActive) == "function" and DedSecIsPhotoModeActive() then list[#list + 1] = "FOTO" end
 	return list
 end
@@ -674,6 +675,8 @@ function M.categoryHasActive(label)
 	elseif low:find("personaje", 1, true) then
 		return (type(DedSecIsPhotoModeActive) == "function" and DedSecIsPhotoModeActive())
 			or (ScriptHook.HasLocalPlayerFreeCamera ~= nil and ScriptHook.HasLocalPlayerFreeCamera())
+	elseif low:find("policia", 1, true) or low:find("sfpd", 1, true) then
+		return SFPDMod ~= nil and SFPDMod.OnDuty == true
 	end
 	return false
 end
@@ -1076,12 +1079,43 @@ function M.drawTelemetryHUD()
 	end
 end
 
+function M.drawPoliceBanner()
+	if not (SFPDMod and SFPDMod.OnDuty and type(SFPDMod.GetRadioBanner) == "function") then return end
+	if type(DedSecIsPhotoModeActive) == "function" and DedSecIsPhotoModeActive() then return end
+	if ScriptHook and type(ScriptHook.IsIngameUIEnabled) == "function" then
+		local okUi, uiOn = pcall(ScriptHook.IsIngameUIEnabled)
+		if okUi and not uiOn then return end
+	end
+	local b = SFPDMod:GetRadioBanner()
+	if not b then return end
+
+	local T = M.T
+	local body = DedSecFont.body
+	local l1 = M.pretty(b.line1)
+	local l2 = M.pretty(b.line2)
+	local bw = math.max(360, math.min(640, math.max(M.width(l1, body), M.width(l2, body)) + 36))
+	local bh = 46
+	local virtW = M.vpW / M.k
+	local x = math.floor((virtW - bw) / 2)
+	local y = 20
+
+	local pulseRed = b.alert and ((math.floor(os.clock() * 3) % 2) == 0)
+	local barCol = b.alert and (pulseRed and { 239, 68, 68, 255 } or { 37, 99, 235, 255 }) or { 37, 99, 235, 255 }
+
+	M.rect(x + 4, y + 4, bw, bh, T.shadow)
+	M.borderRect(x, y, bw, bh, T.bg, barCol)
+	M.rect(x, y, bw, 3, barCol)
+	M.text(x + 14, y + 16, M.fit(l1, bw - 28, body), b.alert and T.text or T.accent, body)
+	M.text(x + 14, y + 34, M.fit(l2, bw - 28, body), T.dim, body)
+end
+
 ----------------------------------------------------------------------
 -- Loop OnRender (0 impacto en FPS cuando cerrado y sin toasts/HUD)
 ----------------------------------------------------------------------
 function M.script:OnRender()
 	local showHud = (not M.current) and (Storage and Storage.Data and Storage.Data.ShowTelemetryHUD == true)
-	if not M.current and #M.toasts == 0 and not showHud then return end
+	local showPolice = (not M.current) and (SFPDMod ~= nil and SFPDMod.OnDuty == true)
+	if not M.current and #M.toasts == 0 and not showHud and not showPolice then return end
 	local w, h = d3d.GetViewportSize()
 	M.vpW = tonumber(w) or 1920
 	M.vpH = tonumber(h) or 1080
@@ -1094,8 +1128,9 @@ function M.script:OnRender()
 			print("[DedSec UI] " .. tostring(err))
 			M.current = nil
 		end
-	elseif showHud then
-		pcall(M.drawTelemetryHUD)
+	else
+		if showHud then pcall(M.drawTelemetryHUD) end
+		if showPolice then pcall(M.drawPoliceBanner) end
 	end
 	if #M.toasts > 0 then
 		pcall(M.drawToasts)

@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.3.0] - 2026-12-26
+
+### Añadido
+- **NUEVA CATEGORÍA `[12] Policía SFPD (LSPDFR para Watch Dogs 2)` (`trainer/police/SFPDMod.lua`, `trainer/menu/Police.lua`):**
+  - **Servicio Policial Real (On/Off Duty):** te viste con el uniforme de tu rango, equipa tu armamento reglamentario (incluyendo Taser no letal), despliega tu patrulla oficial, hace aliada a la policía (`RelationShips["Friend"]` + `FelonySystemEnable(false)`) y marca a las bandas criminales como hostiles.
+  - **Carrera Policial de 5 Rangos Persistente en Disco (`Storage.Data.PoliceCareer`):** *Cadete SFPD* (0 XP) → *Oficial de Patrulla* (150 XP) → *Sargento Interceptor* (400 XP) → *Detective / FBI* (800 XP) → *Comandante SWAT* (1400 XP), desbloqueando progresivamente uniformes, armas y **11 vehículos oficiales** (Patrullas SFPD/Oakland, Interceptores, SUV/Furgón FBI, Blindado SWAT, Lancha SFPD, Ambulancia y Bomberos).
+  - **Central de Radio y 5 Tipos de Avisos Reales (Callouts + Auto-Dispatch):** `[10-80]` Robo de Vehículo / Persecución IA, `[10-71]` Asalto / Tiroteo de Bandas, `[10-32]` Vehículo Sospechoso / Contrabando, `[10-54]` Fuga a Alta Velocidad y `[10-66]` Apoyo a Unidad / Emboscada, todos con **GPS 3D (`SetGPS3DTarget`)**, seguimiento en vivo y recompensas de **XP SFPD + Dinero + Reputación WD2E**.
+  - **Banner de Radio SFPD en Vivo (`trainer/ui/Menu.lua`):** barra superior central con baliza azul/roja pulsante durante alertas activas mostrando código, zona, distancia en metros y rango.
+  - **Acciones Tácticas:** **Dar el Alto (`10-11 Traffic Stop`)**, **Arrestar Sospechoso en Mira**, **Código 3 (Sirena + Balizas + Foco)** y **Pedir Refuerzos SFPD (Patrulla IA)**.
+  - **Nuevos comandos `F1`:** `duty`, `call`, `stop`, `arrest`, `backup`, `code3`.
+
 ## [7.2.0] - 2026-12-26
 
 ### Añadido

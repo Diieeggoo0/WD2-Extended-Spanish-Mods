@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.2
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.3
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.2** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.3** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -41,7 +41,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
      - `[3]` **Gestor Dinámico de Mods (`data_win64\mods\*`)**: alterna entre múltiples mods `patch3` sin pisarlos.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
      - `[5]` **Backups y Restauración en 1 Clic** (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt` con snapshot automático previo), `[6]` **Auto-Updater de GitHub**, `[7]` **Editor Visual de `WD2E_Config.txt`** y `[8]` **Diagnóstico "Doctor"** (optimiza `ScriptHook\config.json` y desactiva el Overlay de Ubisoft Connect en 1 clic).
-3. **DedSec Trainer Pro v7.2 (`trainer/`)**
+3. **DedSec Trainer Pro v7.3 (`trainer/`)**
    - **Interfaz Red Engine × DedSec Pro (`trainer/ui/`):** panel moderno de 2 columnas con **4 temas persistentes**, **escala ajustable (`85% / 100% / 115%`)**, **Búsqueda Global Multi-Categoría con `Tab`** desde la raíz, **Mini HUD de Telemetría opcional** (hora, `km/h`, coordenadas y badges activos al cerrar el menú), toasts y modal de confirmación.
    - **Compatible con teclados 60 %:** navegación fluida con `Flechas`, `Enter`, `Backspace` (`Back`), `Tab` (buscar) y `F4`.
 
@@ -53,7 +53,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
-## Las 11 categorías compactas de DedSec Trainer Pro v7.2
+## Las 12 categorías de DedSec Trainer Pro v7.3
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
@@ -69,6 +69,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 | 9 | **[9] Mundo y Clima** | Hora en vivo + **Timelapse**, cámara lenta (`0.25x–2x`), clima + **Tormenta de Arena**, Calles Mojadas, **Ciudad Vacía (Tráfico/Peatones)**, **Motion Blur**, semáforos y policía. |
 | 10 | **[10] Personaje, Gadgets y Cámara** | **Modo Foto Pro (1 Clic)**, **Estudio Foto Pro** (5 presets de atmósfera/luz, congelar escena `0.01x`, DoF, reflejos), **Cámaras Cinematográficas (13 vistas)**, FreeCam, ocultar HUD/Minimapa, NPCs, facciones, Dron y Jumper RC. |
 | 11 | **[11] Entity Master** | Spawn por Hash/Archetype, lista dinámica de entidades (TP, congelar, invencible, autónomo IA, seguir), **Escolta Invencible en Mira**, inspeccionar mira y **Entity GC** (máx. 25). |
+| 12 | **[12] Policía SFPD (LSPDFR)** | **Modo Policía completo (On/Off Duty):** **5 rangos progresivos** (*Cadete → Oficial → Sargento Interceptor → Detective FBI → Comandante SWAT*) con uniformes, armas y **11 vehículos oficiales** desbloqueables, **5 tipos de avisos por radio** con GPS 3D y banner policial en vivo, **Control de Tráfico 10-11**, **Arrestos**, **Código 3** y **Refuerzos SFPD**. |
 
 ---
 
