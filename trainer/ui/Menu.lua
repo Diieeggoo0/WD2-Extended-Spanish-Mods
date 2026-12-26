@@ -557,7 +557,7 @@ pcall(function()
 end)
 
 ----------------------------------------------------------------------
--- Primitivas de dibujo escaladas (1080p / 1440p / 4K)
+-- Primitivas de dibujo escaladas + esquinas redondeadas reales (1080p/1440p/4K)
 ----------------------------------------------------------------------
 function M.px(v) return math.floor(v * M.k + 0.5) end
 
@@ -575,6 +575,52 @@ function M.borderRect(x, y, w, h, fillCol, borderCol)
 		M.rect(x, y + h - 1, w, 1, borderCol)
 		M.rect(x, y, 1, h, borderCol)
 		M.rect(x + w - 1, y, 1, h, borderCol)
+	end
+end
+
+-- Rectangulo con esquinas redondeadas reales por scanlines + borde curvo 1px
+function M.roundRect(x, y, w, h, r, fillCol, borderCol)
+	if w <= 0 or h <= 0 then return end
+	local rad = math.floor(math.min(r or 6, w / 2, h / 2))
+	if rad <= 1 then
+		M.borderRect(x, y, w, h, fillCol, borderCol)
+		return
+	end
+
+	-- Relleno principal redondeado
+	if fillCol then
+		M.rect(x, y + rad, w, h - rad * 2, fillCol)
+		for dy = 0, rad - 1 do
+			local d = rad - dy - 0.5
+			local inset = math.floor(rad - math.sqrt(math.max(0, rad * rad - d * d)) + 0.5)
+			local sw = w - inset * 2
+			if sw > 0 then
+				M.rect(x + inset, y + dy, sw, 1, fillCol)
+				M.rect(x + inset, y + h - 1 - dy, sw, 1, fillCol)
+			end
+		end
+	end
+
+	-- Borde curvo 1px
+	if borderCol then
+		M.rect(x, y + rad, 1, h - rad * 2, borderCol)
+		M.rect(x + w - 1, y + rad, 1, h - rad * 2, borderCol)
+		local prevInset = rad
+		for dy = 0, rad - 1 do
+			local d = rad - dy - 0.5
+			local inset = math.floor(rad - math.sqrt(math.max(0, rad * rad - d * d)) + 0.5)
+			if dy == 0 then
+				M.rect(x + inset, y, w - inset * 2, 1, borderCol)
+				M.rect(x + inset, y + h - 1, w - inset * 2, 1, borderCol)
+			else
+				local span = math.max(1, prevInset - inset)
+				M.rect(x + inset, y + dy, span, 1, borderCol)
+				M.rect(x + w - inset - span, y + dy, span, 1, borderCol)
+				M.rect(x + inset, y + h - 1 - dy, span, 1, borderCol)
+				M.rect(x + w - inset - span, y + h - 1 - dy, span, 1, borderCol)
+			end
+			prevInset = inset
+		end
 	end
 end
 
@@ -665,10 +711,10 @@ end
 
 function M.drawSwitch(x, cy, on)
 	local T = M.T
-	local w, h = 42, 20
-	M.borderRect(x, cy - h / 2, w, h, on and T.on or T.off, on and T.on or T.cardBorder)
-	local knobX = on and (x + w - 16) or (x + 3)
-	M.rect(knobX, cy - 7, 13, 14, T.text)
+	local w, h = 40, 20
+	M.roundRect(x, cy - h / 2, w, h, 9, on and T.on or T.off, on and T.on or T.cardBorder)
+	local knobX = on and (x + w - 16) or (x + 4)
+	M.roundRect(knobX, cy - 6, 12, 12, 5, T.text, nil)
 end
 
 function M.chips()
@@ -727,6 +773,7 @@ end
 function M.drawRows(menu, list, x, y, w, focus)
 	local T = M.T
 	local body = DedSecFont.body
+	local rBtn = T.rBtn or 6
 	local count = math.min(T.rows, #list)
 	for row = 0, count - 1 do
 		local pos = (focus and menu.top or 1) + row
@@ -740,20 +787,21 @@ function M.drawRows(menu, list, x, y, w, focus)
 		if it.sep then
 			local secLabel = string.upper(M.pretty(it.text))
 			local lw = M.width(secLabel, body)
-			M.text(x + 4, cy + 2, secLabel, T.muted, body)
-			local lineX = x + lw + 14
-			if lineX < x + w - 4 then
-				M.rect(lineX, cy + 2, (x + w - 4) - lineX, 1, T.line)
+			M.roundRect(x + 2, cy - 1, 6, 6, 2, T.accent, nil)
+			M.text(x + 14, cy + 2, secLabel, T.accent, body)
+			local lineX = x + lw + 24
+			if lineX < x + w - 6 then
+				M.rect(lineX, cy + 2, (x + w - 6) - lineX, 1, T.line)
 			end
 		else
 			local sel = focus and (pos == menu.sel)
 			local danger = M.isDanger(it)
-			local cardBg = sel and (danger and T.dangerBg or T.sel) or T.card
-			local cardBdr = sel and (danger and T.danger or T.selBorder) or T.cardBorder
-
-			M.borderRect(x, ry + 2, w, T.rowH - 4, cardBg, cardBdr)
 			if sel then
-				M.rect(x, ry + 2, 3, T.rowH - 4, danger and T.danger or T.accent)
+				local cardBg = danger and T.dangerBg or T.sel
+				local cardBdr = danger and T.danger or T.selBorder
+				M.roundRect(x, ry + 2, w, T.rowH - 4, rBtn, cardBg, cardBdr)
+			elseif row < count - 1 then
+				M.rect(x + 10, ry + T.rowH - 1, w - 20, 1, T.line)
 			end
 
 			local right = x + w - 12
@@ -762,13 +810,13 @@ function M.drawRows(menu, list, x, y, w, focus)
 			if tagged then label = label:sub(#tagged + 1) end
 
 			if it.check or tagged then
-				M.drawSwitch(right - 42, cy, (tagged ~= nil) or (it.checked == true))
-				right = right - 54
+				M.drawSwitch(right - 40, cy, (tagged ~= nil) or (it.checked == true))
+				right = right - 52
 			elseif it.search then
 				local pillTxt = (menu.filter and menu.filter ~= "") and ("Filtro: " .. menu.filter) or "Tab / Enter: Buscar"
 				pillTxt = M.fit(pillTxt, 170, body)
 				local pw = M.width(pillTxt, body) + 18
-				M.borderRect(right - pw, cy - 11, pw, 22, T.accentDark, T.accent)
+				M.roundRect(right - pw, cy - 11, pw, 22, 6, T.accentDark, T.accent)
 				M.text(right - pw + 9, cy, pillTxt, T.accent, body)
 				right = right - pw - 10
 			elseif DedSecSubmenus[it.fn] or getmetatable(it.fn) == M.Menu then
@@ -776,19 +824,19 @@ function M.drawRows(menu, list, x, y, w, focus)
 				right = right - 22
 			elseif danger then
 				local bw = M.width("!", body) + 12
-				M.borderRect(right - bw, cy - 10, bw, 20, T.dangerBg, T.danger)
+				M.roundRect(right - bw, cy - 10, bw, 20, 5, T.dangerBg, T.danger)
 				M.text(right - bw + 6, cy, "!", T.danger, body)
 				right = right - bw - 10
 			end
 
-			local txtCol = it.disabled and T.muted or (danger and (sel and T.text or T.danger) or (focus and T.text or T.dim))
+			local txtCol = it.disabled and T.muted or (danger and (sel and T.text or T.danger) or (sel and T.text or (focus and T.text or T.dim)))
 			M.text(x + 14, cy, M.fit(M.pretty(label), right - (x + 14), body), txtCol, body)
 		end
 	end
 end
 
 ----------------------------------------------------------------------
--- Dibujado principal del panel (1 solo upvalue: M)
+-- Dibujado principal RedEngine Rounded UI (0 sombra gris sobresaliendo)
 ----------------------------------------------------------------------
 function M.drawMenu()
 	local T = M.T
@@ -810,49 +858,48 @@ function M.drawMenu()
 	local x, y = T.x, T.y
 	local body, big = DedSecFont.body, DedSecFont.title
 	local w = T.sideW + T.mainW
-	local bodyH = T.subH + T.rows * T.rowH + 14
+	local bodyH = T.subH + T.rows * T.rowH + 18
 	local h = T.headerH + bodyH + T.footerH
+	local rWin, rPanel, rBtn = T.rWin or 12, T.rPanel or 8, T.rBtn or 6
 
-	-- Ventana + sombra + borde 1px + barra de acento superior
-	M.rect(x + 8, y + 10, w, h, T.shadow)
-	M.borderRect(x, y, w, h, T.bg, T.border)
-	M.rect(x, y, w, 3, T.accent)
+	-- Ventana principal redondeada limpia (SIN fondo gris que sobresalga)
+	M.roundRect(x, y, w, h, rWin, T.bg, T.border)
 
-	-- CABECERA
-	M.rect(x + 1, y + 3, w - 2, T.headerH - 3, T.header)
-	local hc = y + T.headerH / 2 + 1
+	-- CABECERA LIMPIA
+	local hc = y + T.headerH / 2
+	M.roundRect(x + 16, hc - 16, 32, 32, 7, T.accentDark, T.accent)
+	M.text(x + 32 - M.width("D", big) / 2, hc, "D", T.accent, big)
 
-	M.borderRect(x + 16, hc - 17, 34, 34, T.accentDark, T.accent)
-	M.rect(x + 16, hc - 17, 3, 34, T.accent)
-	M.text(x + 33 - M.width("D", big) / 2, hc, "D", T.accent, big)
-
-	M.text(x + 62, hc - 8, "DEDSEC", T.text, big)
-	local verTxt = T.version or "v6.7"
+	M.text(x + 58, hc - 7, "DEDSEC", T.text, big)
+	local verTxt = T.version or "v7.5"
 	local verW = M.width(verTxt, body) + 12
-	local titleEnd = x + 62 + M.width("DEDSEC", big) + 10
-	M.borderRect(titleEnd, hc - 16, verW, 18, T.accentDark, T.accent)
-	M.text(titleEnd + 6, hc - 7, verTxt, T.accent, body)
-	M.text(x + 62, hc + 12, "TRAINER PRO", T.dim, body)
+	local titleEnd = x + 58 + M.width("DEDSEC", big) + 8
+	M.roundRect(titleEnd, hc - 15, verW, 18, 5, T.accentDark, T.accent)
+	M.text(titleEnd + 6, hc - 6, verTxt, T.accent, body)
+	M.text(x + 58, hc + 12, "TRAINER PRO", T.muted, body)
 
+	-- Chips redondeados de estados activos en cabecera
 	local right = x + w - 16
+	local onG = T.onGreen or T.on
 	for _, tag in ipairs(M.chips()) do
 		local tw = M.width(tag, body) + 22
 		if right - tw < titleEnd + verW + 16 then break end
-		M.borderRect(right - tw, hc - 11, tw, 22, T.onBg, T.on)
-		M.rect(right - tw + 6, hc - 2, 4, 4, T.on)
-		M.text(right - tw + 14, hc, tag, T.text, body)
-		right = right - tw - 8
+		M.roundRect(right - tw, hc - 11, tw, 22, 6, T.onBg, onG)
+		M.roundRect(right - tw + 6, hc - 2, 5, 5, 2, onG, nil)
+		M.text(right - tw + 15, hc, tag, T.text, body)
+		right = right - tw - 6
 	end
 
 	y = y + T.headerH
-	M.rect(x + 1, y, w - 2, 1, T.line)
+	M.rect(x + 12, y, w - 24, 1, T.line)
 
-	-- SIDEBAR IZQUIERDA
-	M.rect(x + 1, y + 1, T.sideW - 1, bodyH - 1, T.side)
-	M.text(x + 18, y + T.subH / 2 - 2, "CATEGOR\195\141AS", T.dim, body)
-	M.rect(x + 18, y + T.subH - 7, 26, 2, T.accent)
-
+	-- SIDEBAR IZQUIERDA (estilo RedEngine con pill de busqueda + pills redondeadas)
 	local sideFocus = (menu == root)
+	-- Pill "Tab: Buscar global..." estilo RedEngine "Find a page"
+	M.roundRect(x + 12, y + 8, T.sideW - 22, 26, 7, T.panel, T.cardBorder)
+	M.roundRect(x + 20, y + 17, 7, 7, 3, T.accent, nil)
+	M.text(x + 33, y + 21, "Tab: Buscar global...", T.dim, body)
+
 	for row = 0, math.min(T.rows, #rootList) - 1 do
 		local pos = root.top + row
 		local it = root.items[rootList[pos]]
@@ -862,14 +909,15 @@ function M.drawMenu()
 		local hasAct = M.categoryHasActive(it.text)
 
 		if sel then
-			M.borderRect(x + 8, ry + 2, T.sideW - 16, T.rowH - 4, sideFocus and T.sel or T.card, sideFocus and T.selBorder or T.cardBorder)
-			M.rect(x + 8, ry + 2, 3, T.rowH - 4, T.accent)
+			M.roundRect(x + 12, ry + 2, T.sideW - 22, T.rowH - 4, rBtn, sideFocus and T.sel or T.panel, sideFocus and T.selBorder or T.cardBorder)
 		end
 
-		local maxLbl = T.sideW - (hasAct and 44 or 32)
-		M.text(x + 20, ry + T.rowH / 2, M.fit(M.pretty(it.text), maxLbl, body), sel and T.text or T.dim, body)
+		-- Indicador geometrico de categoria a la izquierda
+		M.roundRect(x + 20, ry + T.rowH / 2 - 3, 6, 6, 2, sel and T.accent or T.muted, nil)
+		local maxLbl = T.sideW - (hasAct and 54 or 42)
+		M.text(x + 32, ry + T.rowH / 2, M.fit(M.pretty(it.text), maxLbl, body), sel and T.text or T.dim, body)
 		if hasAct then
-			M.rect(x + T.sideW - 22, ry + T.rowH / 2 - 3, 6, 6, T.on)
+			M.roundRect(x + T.sideW - 24, ry + T.rowH / 2 - 3, 6, 6, 3, onG, nil)
 		end
 	end
 
@@ -877,13 +925,13 @@ function M.drawMenu()
 		local sListH = T.rows * T.rowH
 		local sth = math.max(24, sListH * T.rows / #rootList)
 		local sty = y + T.subH + (sListH - sth) * (root.top - 1) / math.max(1, #rootList - T.rows)
-		M.rect(x + T.sideW - 5, y + T.subH + 2, 2, sListH - 4, T.line)
-		M.rect(x + T.sideW - 5, sty, 2, sth, sideFocus and T.accent or T.muted)
+		M.roundRect(x + T.sideW - 6, y + T.subH + 2, 3, sListH - 4, 1, T.line, nil)
+		M.roundRect(x + T.sideW - 6, sty, 3, sth, 1, sideFocus and T.accent or T.muted, nil)
 	end
 
-	M.rect(x + T.sideW, y + 1, 1, bodyH - 1, T.line)
+	M.rect(x + T.sideW, y + 10, 1, bodyH - 20, T.line)
 
-	-- PANEL DERECHO
+	-- PANEL DERECHO (Contenedor redondeado RedEngine)
 	local mx, mw = x + T.sideW + 14, T.mainW - 28
 	local shown, shownList, focus = menu, list, not sideFocus
 	if not focus then
@@ -900,69 +948,70 @@ function M.drawMenu()
 			names[#names + 1] = M.pretty(M.path[i].title)
 		end
 		names[#names + 1] = M.pretty(shown.title)
-		local route = table.concat(names, " > ")
-		if shown.filter and shown.filter ~= "" then
-			route = route .. "  [" .. shown.filter .. "]"
-		end
+		local route = table.concat(names, "  /  ")
 
 		local selRank, totalSel = M.selectableStats(shown, shownList)
 		local countStr = focus
 			and string.format("%d / %d", math.floor(selRank), math.floor(totalSel))
 			or string.format("%d", math.floor(totalSel))
-		local cw = M.width(countStr, body) + 14
+		local cw = M.width(countStr, body) + 16
 
 		local rightEdge = mx + mw - cw
-		M.borderRect(rightEdge, y + T.subH / 2 - 10, cw, 20, T.accentDark, T.selBorder)
-		M.text(rightEdge + 7, y + T.subH / 2, countStr, T.accent, body)
+		M.roundRect(rightEdge, y + 10, cw, 22, 6, T.accentDark, T.selBorder)
+		M.text(rightEdge + 8, y + 21, countStr, T.accent, body)
 
 		if shown.filter and shown.filter ~= "" then
 			local fTxt = M.fit("Filtro: " .. shown.filter, 180, body)
-			local fw = M.width(fTxt, body) + 14
+			local fw = M.width(fTxt, body) + 16
 			rightEdge = rightEdge - fw - 8
-			M.borderRect(rightEdge, y + T.subH / 2 - 10, fw, 20, T.sel, T.accent)
-			M.text(rightEdge + 7, y + T.subH / 2, fTxt, T.text, body)
+			M.roundRect(rightEdge, y + 10, fw, 22, 6, T.sel, T.accent)
+			M.text(rightEdge + 8, y + 21, fTxt, T.text, body)
 		end
 
-		M.text(mx + 2, y + T.subH / 2, M.fit(route, rightEdge - mx - 14, body), T.text, body)
+		M.text(mx + 4, y + 21, M.fit(route, rightEdge - mx - 14, body), T.text, body)
 
-		local listW = (#shownList > T.rows) and (mw - 10) or mw
+		-- Tarjeta contenedora redondeada para la lista de opciones
+		local cardY = y + T.subH
+		local cardH = T.rows * T.rowH + 8
+		M.roundRect(mx, cardY, mw, cardH, rPanel, T.panel, T.cardBorder)
+
+		local innerX, innerY = mx + 8, cardY + 4
+		local listW = (#shownList > T.rows) and (mw - 24) or (mw - 16)
 		if #shownList == 0 and shown.filter and shown.filter ~= "" then
-			M.borderRect(mx, y + T.subH + 6, mw, 48, T.card, T.cardBorder)
-			M.text(mx + 14, y + T.subH + 22, M.fit("Sin resultados para: " .. shown.filter, mw - 28, body), T.dim, body)
-			M.text(mx + 14, y + T.subH + 40, "Pulsa Back para limpiar el filtro", T.accent, body)
+			M.text(innerX + 12, innerY + 24, M.fit("Sin resultados para: " .. shown.filter, listW - 24, body), T.dim, body)
+			M.text(innerX + 12, innerY + 44, "Pulsa Back para limpiar el filtro", T.accent, body)
 		else
-			M.drawRows(shown, shownList, mx, y + T.subH, listW, focus)
+			M.drawRows(shown, shownList, innerX, innerY, listW, focus)
 		end
 
 		if #shownList > T.rows then
-			local listH = T.rows * T.rowH - 4
+			local listH = T.rows * T.rowH - 6
 			local th = math.max(24, listH * T.rows / #shownList)
 			local topIdx = focus and shown.top or 1
-			local ty = y + T.subH + 2 + (listH - th) * (topIdx - 1) / math.max(1, #shownList - T.rows)
-			M.rect(mx + mw - 4, y + T.subH + 2, 4, listH, T.line)
-			M.rect(mx + mw - 4, ty, 4, th, focus and T.accent or T.muted)
+			local ty = innerY + 3 + (listH - th) * (topIdx - 1) / math.max(1, #shownList - T.rows)
+			M.roundRect(mx + mw - 10, innerY + 3, 4, listH, 2, T.line, nil)
+			M.roundRect(mx + mw - 10, ty, 4, th, 2, focus and T.accent or T.muted, nil)
 		end
 	else
-		M.text(mx + 2, y + T.subH / 2, "Pulsa Enter para abrir", T.dim, body)
+		M.text(mx + 4, y + 21, "Pulsa Enter para abrir", T.dim, body)
 	end
 
 	y = y + bodyH
 
-	-- PIE (Descripcion 2 lineas + teclas 60%)
-	M.rect(x + 1, y, w - 2, 1, T.line)
-	M.rect(x + 1, y + 1, w - 2, T.footerH - 2, T.header)
+	-- PIE INTEGRADO (sin bordes que sobresalgan)
+	M.rect(x + 12, y, w - 24, 1, T.line)
 
 	local src = menu.items[list[menu.sel] or 0]
 	local hintStr = M.pretty(src and src.hint or "")
 	local l1, l2 = M.wrapTwoLines(hintStr, w - 36, body)
 	if l2 then
-		M.text(x + 18, y + 15, l1, T.text, body)
-		M.text(x + 18, y + 32, l2, T.dim, body)
+		M.text(x + 18, y + 14, l1, T.text, body)
+		M.text(x + 18, y + 30, l2, T.dim, body)
 	else
-		M.text(x + 18, y + 20, l1 ~= "" and l1 or "Selecciona una opci\195\179n para ver detalles", T.text, body)
+		M.text(x + 18, y + 18, l1 ~= "" and l1 or "Selecciona una opci\195\179n para ver detalles", T.text, body)
 	end
 
-	local keysY = y + T.footerH - 15
+	local keysY = y + T.footerH - 16
 	local hints = {
 		{ "Flechas", "Mover" },
 		{ "Enter", "Activar" },
@@ -972,33 +1021,32 @@ function M.drawMenu()
 	}
 	local kx = x + 18
 	for _, pair in ipairs(hints) do
-		local kw = M.width(pair[1], body) + 10
-		M.borderRect(kx, keysY - 9, kw, 18, T.keyBg, T.cardBorder)
-		M.text(kx + 5, keysY, pair[1], T.accent, body)
+		local kw = M.width(pair[1], body) + 12
+		M.roundRect(kx, keysY - 9, kw, 18, 5, T.keyBg, T.cardBorder)
+		M.text(kx + 6, keysY, pair[1], T.accent, body)
 		kx = kx + kw + 6
 		M.text(kx, keysY, pair[2], T.dim, body)
-		kx = kx + M.width(pair[2], body) + 16
+		kx = kx + M.width(pair[2], body) + 14
 	end
 
-	-- MODAL DE CONFIRMACION
+	-- MODAL DE CONFIRMACION REDONDEADO
 	if M.confirm then
 		local c = M.confirm
 		local mwBox, mhBox = 440, 166
 		local bx = x + (w - mwBox) / 2
 		local by = T.y + (h - mhBox) / 2
-		M.rect(x + 1, T.y + 3, w - 2, h - 4, { 0, 0, 0, 165 })
-		M.borderRect(bx, by, mwBox, mhBox, T.card, T.danger)
-		M.rect(bx, by, mwBox, 3, T.danger)
+		M.roundRect(x + 2, T.y + 2, w - 4, h - 4, rWin, { 0, 0, 0, 170 }, nil)
+		M.roundRect(bx, by, mwBox, mhBox, 10, T.panel, T.danger)
 
 		M.text(bx + 22, by + 30, "CONFIRMAR ACCI\195\147N", T.danger, big)
 		M.text(bx + 22, by + 64, M.fit(M.pretty(c.item.text), mwBox - 44, body), T.text, body)
 		M.text(bx + 22, by + 84, M.fit(M.pretty(c.item.hint or "Esta acci\195\179n no se puede deshacer."), mwBox - 44, body), T.dim, body)
 
 		local btnW = 186
-		M.borderRect(bx + 22, by + 112, btnW, 34, c.yes and T.off or T.sel, c.yes and T.cardBorder or T.accent)
+		M.roundRect(bx + 22, by + 112, btnW, 34, 7, c.yes and T.off or T.sel, c.yes and T.cardBorder or T.accent)
 		M.text(bx + 22 + btnW / 2 - M.width("Cancelar", body) / 2, by + 129, "Cancelar", T.text, body)
 
-		M.borderRect(bx + mwBox - 22 - btnW, by + 112, btnW, 34, c.yes and T.danger or T.off, c.yes and T.danger or T.cardBorder)
+		M.roundRect(bx + mwBox - 22 - btnW, by + 112, btnW, 34, 7, c.yes and T.danger or T.off, c.yes and T.danger or T.cardBorder)
 		M.text(bx + mwBox - 22 - btnW / 2 - M.width("Confirmar", body) / 2, by + 129, "Confirmar", T.text, body)
 	end
 end
@@ -1015,23 +1063,23 @@ function M.drawToasts()
 
 	local T = M.T
 	local body = DedSecFont.body
-	local tw = T.toastW or 330
+	local tw = T.toastW or 334
 	local th = T.toastH or 36
 	local gap = T.toastGap or 8
 	local tx = (M.vpW / M.k) - tw - 24
 	local ty = 24
+	local onG = T.onGreen or T.on
 
 	for i, toast in ipairs(M.toasts) do
 		local y = ty + (i - 1) * (th + gap)
 		local barCol = T.accent
-		if toast.kind == "on" then barCol = T.on
+		if toast.kind == "on" then barCol = onG
 		elseif toast.kind == "off" then barCol = T.dim
 		elseif toast.kind == "danger" then barCol = T.danger end
 
-		M.rect(tx + 4, y + 4, tw, th, T.shadow)
-		M.borderRect(tx, y, tw, th, T.bg, T.border)
-		M.rect(tx, y, 4, th, barCol)
-		M.text(tx + 14, y + th / 2, M.fit(toast.text, tw - 24, body), T.text, body)
+		M.roundRect(tx, y, tw, th, 8, T.bg, barCol)
+		M.roundRect(tx + 8, y + th / 2 - 4, 8, 8, 4, barCol, nil)
+		M.text(tx + 22, y + th / 2, M.fit(toast.text, tw - 32, body), T.text, body)
 	end
 end
 
@@ -1088,16 +1136,16 @@ function M.drawTelemetryHUD()
 	end
 
 	local x, y, h = 24, 22, 30
-	local tw = M.width(txt, body) + 24
-	M.rect(x + 3, y + 3, tw, h, T.shadow)
-	M.borderRect(x, y, tw, h, T.bg, T.border)
-	M.rect(x, y, 3, h, T.accent)
-	M.text(x + 12, y + h / 2, txt, T.text, body)
+	local tw = M.width(txt, body) + 28
+	local onG = T.onGreen or T.on
+	M.roundRect(x, y, tw, h, 8, T.bg, T.border)
+	M.roundRect(x + 8, y + h / 2 - 3, 6, 6, 3, T.accent, nil)
+	M.text(x + 20, y + h / 2, txt, T.text, body)
 
 	local cx = x + tw + 8
 	for _, tag in ipairs(M.chips()) do
 		local cw = M.width(tag, body) + 16
-		M.borderRect(cx, y + 4, cw, 22, T.onBg, T.on)
+		M.roundRect(cx, y + 4, cw, 22, 6, T.onBg, onG)
 		M.text(cx + 8, y + 15, tag, T.text, body)
 		cx = cx + cw + 6
 	end

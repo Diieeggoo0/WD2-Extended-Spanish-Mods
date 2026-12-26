@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.5.0] - 2026-12-26
+
+### Añadido y Rediseñado
+- **Rediseño visual RedEngine Rounded UI (`trainer/ui/Theme.lua`, `Menu.lua`):**
+  - **Esquinas redondeadas reales (`M.roundRect`):** ventana principal (`12 px`), contenedor interior (`8 px`), botones/pills (`6 px`), interruptores tipo píldora RedEngine (`9 px`), toasts y modal de confirmación con curvatura real y borde curvo `1 px`.
+  - **Eliminado el fondo gris que sobresalía:** retirada la sombra desplazada y migrada la paleta a **obsidiana mate profunda** (`#0B0D12` / `#0C0C0F`) con mayor contraste y limpieza visual.
+  - **Nuevo diseño de estructura:** pill `"Tab: Buscar global..."` integrada en la sidebar izquierda, indicadores geométricos por categoría, contenedor interior redondeado para las opciones (sin cajas recargadas en filas no seleccionadas; solo la fila activa brilla con borde curvo luminoso) y barra inferior integrada.
+- **`[4] Misiones y Juego` 100 % real y pulido (`trainer/menu/Game.lua`):**
+  - `Limpiar Zona` ahora neutraliza también drones/RC enemigos, `Tregua Total` activa perks sigilo WD2E, `Hackear / Abrir Puerta` añade fallback a entidad más cercana, nuevo botón `Recarga Total + Quitar Busqueda`, y `Modo Carrera Facil` repara e invencibiliza tu vehículo al instante. Retirado el botón engañoso de saltar misión que el motor Disrupt no expone a ScriptHook.
+
 ## [7.4.0] - 2026-12-26
 
 ### Añadido y Mejorado

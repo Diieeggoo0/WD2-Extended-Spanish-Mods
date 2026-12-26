@@ -1,5 +1,5 @@
 -- ============================================================================
--- [4] MISIONES Y JUEGO (COMPLETO Y CLASIFICADO) - DedSec Trainer Pro v6.7.0
+-- [4] MISIONES Y JUEGO (100% REAL Y VERIFICADO) - DedSec Trainer Pro v7.5.0
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
 
@@ -16,6 +16,9 @@ function DedSecClearMissionEnemies()
 			end
 		end
 	end
+	if RealityBender and type(RealityBender.KillAllDronesAndRC) == "function" then
+		pcall(function() RealityBender:KillAllDronesAndRC() end)
+	end
 	pcall(SquadForceVanishAll)
 	pcall(FelonyForceVanishAll)
 	if Script().StateWatcher then Script().StateWatcher:ClearAllSearch(plyId) end
@@ -29,22 +32,33 @@ local function PeaceAllMissionFactions()
 	for _, affId in pairs(Affiliation) do
 		pcall(SetSquadRelationship, affId, safeRel, plyId)
 	end
+	if Globals and Globals.FREEROAM then
+		Globals.FREEROAM.Skill_ElectronicStealth = 2
+		Globals.FREEROAM.Skill_Perks_DetectionSpeed = 2
+	end
 	if Script().StateWatcher then Script().StateWatcher:ClearAllSearch(plyId) end
-	SafeNotify("Enemigos y facciones en paz (sigilo)", "on")
+	SafeNotify("Tregua Total + Sigilo WD2E activos", "on")
 end
 
 local function OpenOrHackTarget()
-	if type(GetReticleHitEntity) ~= "function" then return end
-	local ok, ent = pcall(GetReticleHitEntity)
-	if not ok or not ent or ent == GetInvalidEntityId() then
-		SafeNotify("Apunta a una puerta o terminal", "danger")
+	local ent = nil
+	if type(GetReticleHitEntity) == "function" then
+		local ok, e = pcall(GetReticleHitEntity)
+		if ok and e and e ~= GetInvalidEntityId() then ent = e end
+	end
+	if not ent and EntityManager and type(EntityManager.GetTargetOrNearest) == "function" then
+		ent = EntityManager:GetTargetOrNearest()
+	end
+	if not ent or ent == GetInvalidEntityId() then
+		if type(ForceCompleteInteraction) == "function" then pcall(ForceCompleteInteraction) end
+		SafeNotify("Apunta a una puerta o terminal cercana", "danger")
 		return
 	end
 	pcall(OpenDoor, ent)
 	pcall(SetDoorLockState, ent, 0)
 	pcall(ForceHackOn, ent)
-	pcall(ForceCompleteInteraction)
-	SafeNotify("Puerta / Terminal hackeada", "on")
+	if type(ForceCompleteInteraction) == "function" then pcall(ForceCompleteInteraction) end
+	SafeNotify("Puerta / Terminal hackeada y abierta", "on")
 end
 
 local function CompleteCurrentInteraction()
@@ -55,36 +69,28 @@ local function CompleteCurrentInteraction()
 	end
 	if type(ForceEndIOP) == "function" then
 		pcall(ForceEndIOP)
+		ran = true
 	end
 	if type(ScriptUIIncrementCompletion) == "function" then
 		pcall(ScriptUIIncrementCompletion)
 	end
-	SafeNotify(ran and "Interaccion / hackeo completado" or "Sin interaccion activa", ran and "on" or "info")
+	SafeNotify(ran and "Interaccion / descarga / IOP completada" or "Sin interaccion activa", ran and "on" or "info")
 end
 
-local function ForceCompleteMissionAttempt()
-	local inMission = (Globals and Globals.FREEROAM and Globals.FREEROAM.InMission == 1)
-	if type(ForceCompleteInteraction) == "function" then pcall(ForceCompleteInteraction) end
-	if type(ForceEndIOP) == "function" then pcall(ForceEndIOP) end
-	if type(ScriptUIObjectiveSuccess) == "function" then pcall(ScriptUIObjectiveSuccess) end
-	if type(ScriptUIMissionSuccess_v2) == "function" then pcall(ScriptUIMissionSuccess_v2) end
-
-	local succeeded = false
-	if type(SucceedMission_v2) == "function" then
-		local ok = pcall(SucceedMission_v2)
-		if ok then succeeded = true end
+local function CombatEmergencyBoost()
+	local plyId = GetValidPlayer()
+	if type(LooterAddAmmo) == "function" then pcall(LooterAddAmmo) end
+	if type(LooterAddBattery) == "function" then pcall(LooterAddBattery) end
+	if type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
+	if type(ReloadWeaponPlayer) == "function" then pcall(ReloadWeaponPlayer) end
+	if plyId then
+		local okV, v = pcall(GetCurrentVehicleEntityId, plyId)
+		if okV and v and v ~= GetInvalidEntityId() then
+			pcall(ScriptHook.RepairVehicle, v)
+		end
+		if Script().StateWatcher then Script().StateWatcher:ClearAllSearch(plyId) end
 	end
-	if not succeeded and type(SucceedMission) == "function" then
-		local ok = pcall(SucceedMission)
-		if ok then succeeded = true end
-	end
-	if type(SaveTheGame) == "function" then pcall(SaveTheGame) end
-
-	if inMission and succeeded then
-		SafeNotify("Objetivo/Mision marcada como cumplida", "on")
-	else
-		SafeNotify("Senal enviada (si no salta, limpia zona)", "info")
-	end
+	SafeNotify("Equipo 100% + Coche reparado + Sin Poli", "on")
 end
 
 local function EasyRaceMode()
@@ -96,9 +102,16 @@ local function EasyRaceMode()
 			local ok, on = pcall(ScriptHook.IsWorldSpawnerEnabled)
 			if ok and on then pcall(ScriptHook.ToggleWorldSpawner) end
 		end
-		if type(UnspawnAllPedestriansInRadius) == "function" then
-			local p = GetValidPlayer()
-			if p then pcall(UnspawnAllPedestriansInRadius, p, 250.0) end
+		local p = GetValidPlayer()
+		if p then
+			if type(UnspawnAllPedestriansInRadius) == "function" then
+				pcall(UnspawnAllPedestriansInRadius, p, 250.0)
+			end
+			local okV, v = pcall(GetCurrentVehicleEntityId, p)
+			if okV and v and v ~= GetInvalidEntityId() then
+				pcall(ScriptHook.RepairVehicle, v)
+				pcall(ActivateInvincibility, v)
+			end
 		end
 		if type(DedSecCleanSpawnedVehicles) == "function" then
 			pcall(DedSecCleanSpawnedVehicles)
@@ -139,30 +152,27 @@ local function GameMenu()
 	menu:SetTitle("[4] MISIONES Y JUEGO")
 	AddBackButton(menu)
 
-	AddSection(menu, "Asistente de Mision")
+	AddSection(menu, "Asistente Real de Mision")
 	menu:AddButton("Modo Pasar Mision Rapido (1 Clic)", "God + Municion + BotNet + Sin Policia", function()
 		ApplyPreset("Mision Rapida", {
-			god = true, unlimitedAmmo = true, neverWanted = true, autoRepair = true
+			god = true, unlimitedAmmo = true, infiniteBattery = true,
+			noRecoil = true, droneNoCooldown = true, neverWanted = true,
+			vehicleGod = true, autoRepair = true
 		}, function()
-			if Globals and Globals.FREEROAM then
-				Globals.FREEROAM.Trainer_InfiniteBattery = true
-				Globals.FREEROAM.Trainer_InfiniteAmmo = true
-				Globals.FREEROAM.Trainer_NoRecoil = true
-				Globals.FREEROAM.Trainer_DroneCooldown = true
-			end
-			if Script().StateWatcher then Script().StateWatcher:ClearAllSearch() end
+			CombatEmergencyBoost()
+			pcall(SquadForceVanishAll)
 		end)
 	end)
-	menu:AddButton("Limpiar Zona de Mision (Enemigos)", "Neutraliza enemigos y patrullas del area", DedSecClearMissionEnemies)
-	menu:AddButton("Tregua Total (Enemigos Pacificos)", "Pone facciones en paz para sigilo total", PeaceAllMissionFactions)
-	menu:AddButton("Hackear / Abrir Puerta en Mira", "Abre puertas y terminales cerradas", OpenOrHackTarget)
-	menu:AddButton("Completar Interaccion / Hackeo", "Finaliza interaccion, IOP o descarga", CompleteCurrentInteraction)
-	menu:AddButton("Dar por Cumplida Mision / Objetivo", "Envia senal de exito de objetivo y guarda", ForceCompleteMissionAttempt)
+	menu:AddButton("Limpiar Zona (Enemigos + Drones)", "Neutraliza enemigos, drones y patrullas", DedSecClearMissionEnemies)
+	menu:AddButton("Tregua Total (Sigilo sin Deteccion)", "Facciones en paz + perks sigilo WD2E", PeaceAllMissionFactions)
+	menu:AddButton("Hackear / Abrir Puerta o Terminal", "Abre puertas y terminales en mira", OpenOrHackTarget)
+	menu:AddButton("Completar Interaccion / Descarga / IOP", "Finaliza interaccion o hackeo activo", CompleteCurrentInteraction)
+	menu:AddButton("Recarga Total + Quitar Busqueda", "Municion, BotNet, reparar y sin poli", CombatEmergencyBoost)
 
 	AddSection(menu, "Carreras y Actividades")
 	menu:AddButton("Modo Carrera Facil (Oro Garantizado)", "Sin trafico + Veh God + Auto-Repair", EasyRaceMode)
-	menu:AddButton("Marcar Hitos de Carreras (Todas)", "Barco, Dron, eKart, Motocross y Crono", CompleteRaceMilestones)
 	menu:AddButton("Restaurar Trafico Normal", "Reactiva trafico tras terminar carrera", RestoreTrafficMode)
+	menu:AddButton("Marcar Hitos y Premios de Carreras", "Barco, Dron, eKart, Motocross y Crono", CompleteRaceMilestones)
 
 	AddSection(menu, "Control de Partida")
 	menu:AddButton("Guardar Partida Ahora", "Fuerza guardado inmediato en disco", function()
@@ -177,16 +187,16 @@ local function GameMenu()
 			SafeNotify("Cargando checkpoint...", "info")
 		end
 	end)
-	menu:AddButton("Abortar Mision Actual", "Cancela la mision activa actual", function()
+	menu:AddDangerButton("Abortar Mision Actual", "Cancela la mision activa actual", function()
 		if type(AbortMission_v2) == "function" then pcall(AbortMission_v2) end
 		if type(AbortMission) == "function" then pcall(AbortMission) end
 		SafeNotify("Senal de abortar mision enviada", "info")
 	end)
-	menu:AddButton("Forzar Game Over", "Reinicia desde el ultimo checkpoint", function()
+	menu:AddDangerButton("Forzar Game Over", "Reinicia desde el ultimo checkpoint", function()
 		pcall(GameOver, 1)
 	end)
 
 	return menu
 end
 
-table.insert(SimpleTrainerMenuItems, { "[4] Misiones y Juego", "Asistente real, objetivos y carreras", Script():CacheMenu(GameMenu) })
+table.insert(SimpleTrainerMenuItems, { "[4] Misiones y Juego", "Asistente real, sigilo, puertas y carreras", Script():CacheMenu(GameMenu) })

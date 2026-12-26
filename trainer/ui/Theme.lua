@@ -1,136 +1,141 @@
 -- ============================================================================
--- DedSec Trainer Pro v6.7 - Theme & Layout Configuration (1080p / 1440p / 4K)
--- Style: Red Engine x DedSec Pro (Dark Obsidian + Electric Cyan / Presets)
+-- DedSec Trainer Pro v7.5 - Theme & Rounded RedEngine Layout Configuration
+-- Style: Deep Matte Obsidian + True Rounded Corners (Zero Protruding Shadow)
 -- ============================================================================
 
 DedSecThemePresets = {
-	-- Predeterminado: Paleta DedSec Hacker (#0B0F17 + #00E5FF)
+	-- Predeterminado: Obsidian + DedSec Electric Cyan
 	dedsec = {
 		name = "DedSec Cyan",
-		bg          = { 11,  15,  23, 242 }, -- #0B0F17 ~95%
-		header      = {  9,  13,  20, 250 }, -- Cabecera profunda
-		side        = { 14,  20,  31, 248 }, -- Sidebar contrastada
-		card        = { 17,  24,  39, 246 }, -- #111827 filas
-		cardBorder  = { 30,  41,  59, 255 }, -- Borde sutil 1px
-		sel         = { 16,  38,  56, 255 }, -- Fondo seleccion cian oscuro
-		selBorder   = {  0, 229, 255, 130 }, -- Borde luminoso seleccion
-		text        = { 243, 244, 246, 255 }, -- #F3F4F6 texto principal
-		dim         = { 156, 163, 175, 255 }, -- #9CA3AF texto secundario
-		muted       = { 94,  104, 122, 255 }, -- Separadores / deshabilitado
+		bg          = { 11,  13,  18, 250 }, -- #0B0D12 obsidiana profunda
+		header      = { 14,  17,  24, 252 }, -- Barra superior sutil
+		side        = { 13,  15,  21, 252 }, -- Sidebar integrada
+		panel       = { 16,  19,  27, 248 }, -- Contenedor interior redondeado
+		card        = { 18,  22,  31, 240 }, -- Filas limpias
+		cardBorder  = { 32,  38,  52, 255 }, -- Borde fino 1px
+		sel         = { 14,  34,  48, 255 }, -- Pill seleccionada cian oscuro
+		selBorder   = {  0, 229, 255, 220 }, -- Borde luminoso redondeado
+		text        = { 244, 246, 250, 255 }, -- Texto principal nitido
+		dim         = { 154, 162, 178, 255 }, -- Texto secundario
+		muted       = { 96,  106, 124, 255 }, -- Cabeceras de seccion
 		accent      = {  0, 229, 255, 255 }, -- #00E5FF acento cian
-		accentDark  = {  9,  32,  44, 255 }, -- Relleno badges/pills
-		on          = { 34, 197,  94, 255 }, -- #22C55E activado
-		onBg        = { 15,  46,  31, 255 }, -- Pill estado activo
-		off         = { 55,  65,  81, 255 }, -- Interruptor apagado
+		accentDark  = { 10,  28,  40, 255 }, -- Relleno pills/badges
+		on          = {  0, 229, 255, 255 }, -- Switch activo (acento)
+		onGreen     = { 34, 197,  94, 255 }, -- #22C55E verde estado
+		onBg        = { 14,  38,  30, 255 }, -- Fondo badge activo
+		off         = { 38,  44,  58, 255 }, -- Switch apagado
 		danger      = { 239,  68,  68, 255 }, -- #EF4444 peligro
-		dangerBg    = { 54,  18,  24, 255 }, -- Fondo peligro
-		line        = { 31,  41,  55, 255 }, -- Divisores internos
-		border      = { 44,  58,  80, 255 }, -- Borde exterior ventana
-		shadow      = {  0,   0,   0, 110 }, -- Sombra ventana
-		keyBg       = { 24,  33,  49, 255 }, -- Capsula tecla pie
+		dangerBg    = { 52,  16,  22, 255 }, -- Fondo peligro
+		line        = { 28,  33,  46, 255 }, -- Divisores sutiles
+		border      = { 42,  52,  70, 255 }, -- Borde exterior redondeado
+		keyBg       = { 22,  27,  38, 255 }, -- Capsula tecla pie
 	},
 
-	-- Estilo Red Engine clasico (Obsidiana + Carmesi)
+	-- Estilo RedEngine Oficial (Obsidiana Pura + Carmesi Neon)
 	redengine = {
 		name = "Red Engine",
-		bg          = { 10,  11,  16, 238 },
-		header      = {  8,   9,  13, 248 },
-		side        = { 14,  16,  23, 246 },
-		card        = { 19,  22,  32, 244 },
-		cardBorder  = { 34,  39,  54, 255 },
-		sel         = { 46,  20,  31, 255 },
-		selBorder   = { 232,  41,  82, 150 },
-		text        = { 243, 244, 246, 255 },
-		dim         = { 156, 163, 175, 255 },
-		muted       = { 98,  104, 120, 255 },
-		accent      = { 232,  41,  82, 255 }, -- #E82952
-		accentDark  = { 44,  16,  26, 255 },
-		on          = { 34, 197,  94, 255 },
-		onBg        = { 15,  46,  31, 255 },
-		off         = { 58,  62,  76, 255 },
+		bg          = { 12,  12,  15, 252 }, -- #0C0C0F obsidiana pura
+		header      = { 15,  15,  19, 254 },
+		side        = { 14,  14,  18, 254 },
+		panel       = { 18,  18,  23, 250 },
+		card        = { 21,  22,  28, 242 },
+		cardBorder  = { 36,  38,  48, 255 },
+		sel         = { 44,  17,  26, 255 },
+		selBorder   = { 236,  48,  86, 230 }, -- #EC3056
+		text        = { 245, 245, 248, 255 },
+		dim         = { 156, 160, 172, 255 },
+		muted       = { 104, 108, 122, 255 },
+		accent      = { 236,  48,  86, 255 }, -- #EC3056 carmesi RedEngine
+		accentDark  = { 40,  14,  22, 255 },
+		on          = { 236,  48,  86, 255 },
+		onGreen     = { 34, 197,  94, 255 },
+		onBg        = { 42,  16,  25, 255 },
+		off         = { 42,  44,  54, 255 },
 		danger      = { 239,  68,  68, 255 },
-		dangerBg    = { 58,  18,  24, 255 },
-		line        = { 36,  40,  54, 255 },
-		border      = { 54,  58,  76, 255 },
-		shadow      = {  0,   0,   0, 120 },
-		keyBg       = { 26,  29,  42, 255 },
+		dangerBg    = { 56,  18,  24, 255 },
+		line        = { 32,  34,  44, 255 },
+		border      = { 50,  52,  66, 255 },
+		keyBg       = { 24,  25,  33, 255 },
 	},
 
 	-- Estilo DedSec Neon Violeta
 	violet = {
 		name = "DedSec Violet",
-		bg          = { 11,  10,  20, 236 },
-		header      = {  9,   8,  17, 248 },
-		side        = { 16,  14,  28, 246 },
-		card        = { 21,  19,  36, 242 },
-		cardBorder  = { 38,  34,  62, 255 },
-		sel         = { 38,  24,  62, 255 },
-		selBorder   = { 168,  85, 247, 145 },
-		text        = { 243, 244, 246, 255 },
-		dim         = { 156, 163, 175, 255 },
-		muted       = { 100,  96, 126, 255 },
-		accent      = { 168,  85, 247, 255 }, -- #A855F7
-		accentDark  = { 36,  20,  56, 255 },
-		on          = { 34, 197,  94, 255 },
-		onBg        = { 15,  46,  31, 255 },
-		off         = { 58,  56,  78, 255 },
+		bg          = { 11,  10,  18, 252 },
+		header      = { 14,  13,  22, 254 },
+		side        = { 13,  12,  21, 254 },
+		panel       = { 17,  15,  27, 250 },
+		card        = { 20,  18,  32, 242 },
+		cardBorder  = { 38,  34,  58, 255 },
+		sel         = { 38,  22,  60, 255 },
+		selBorder   = { 168,  85, 247, 225 },
+		text        = { 244, 244, 250, 255 },
+		dim         = { 158, 156, 178, 255 },
+		muted       = { 104,  98, 130, 255 },
+		accent      = { 168,  85, 247, 255 },
+		accentDark  = { 34,  18,  52, 255 },
+		on          = { 168,  85, 247, 255 },
+		onGreen     = { 34, 197,  94, 255 },
+		onBg        = { 34,  18,  52, 255 },
+		off         = { 44,  40,  62, 255 },
 		danger      = { 239,  68,  68, 255 },
 		dangerBg    = { 54,  18,  24, 255 },
-		line        = { 38,  34,  58, 255 },
-		border      = { 56,  50,  84, 255 },
-		shadow      = {  0,   0,   0, 115 },
-		keyBg       = { 28,  25,  46, 255 },
+		line        = { 34,  30,  52, 255 },
+		border      = { 52,  46,  78, 255 },
+		keyBg       = { 24,  22,  38, 255 },
 	},
 
 	-- Estilo Terminal Matrix Verde
 	matrix = {
 		name = "Terminal Green",
-		bg          = {  8,  14,  12, 238 },
-		header      = {  6,  11,  10, 248 },
-		side        = { 11,  19,  16, 246 },
-		card        = { 14,  24,  20, 242 },
+		bg          = {  8,  13,  11, 252 },
+		header      = { 10,  16,  14, 254 },
+		side        = {  9,  15,  13, 254 },
+		panel       = { 12,  20,  17, 250 },
+		card        = { 15,  24,  20, 242 },
 		cardBorder  = { 24,  44,  36, 255 },
-		sel         = { 16,  46,  34, 255 },
-		selBorder   = { 34, 197,  94, 145 },
-		text        = { 243, 244, 246, 255 },
-		dim         = { 156, 163, 175, 255 },
-		muted       = { 86,  110,  98, 255 },
-		accent      = { 34, 197,  94, 255 }, -- #22C55E
-		accentDark  = { 14,  40,  28, 255 },
+		sel         = { 14,  44,  32, 255 },
+		selBorder   = { 34, 197,  94, 225 },
+		text        = { 242, 248, 244, 255 },
+		dim         = { 148, 168, 158, 255 },
+		muted       = { 86,  112,  98, 255 },
+		accent      = { 34, 197,  94, 255 },
+		accentDark  = { 12,  36,  24, 255 },
 		on          = { 34, 197,  94, 255 },
-		onBg        = { 15,  46,  31, 255 },
-		off         = { 48,  64,  58, 255 },
+		onGreen     = { 34, 197,  94, 255 },
+		onBg        = { 12,  36,  24, 255 },
+		off         = { 36,  52,  46, 255 },
 		danger      = { 239,  68,  68, 255 },
 		dangerBg    = { 54,  18,  24, 255 },
-		line        = { 24,  42,  35, 255 },
-		border      = { 36,  62,  52, 255 },
-		shadow      = {  0,   0,   0, 115 },
-		keyBg       = { 20,  34,  28, 255 },
+		line        = { 22,  38,  32, 255 },
+		border      = { 34,  58,  48, 255 },
+		keyBg       = { 16,  28,  23, 255 },
 	}
 }
 
--- Medidas base en unidades virtuales de 1080p (escalan automaticamente a 1440p y 4K)
--- Posicionado arriba-izquierda dejando margen limpio sobre el minimapa
+-- Medidas base 1080p (escalan a 1440p/4K + UIScale)
 DedSecTheme = {
-	classic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true) or false,
-	preset  = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "dedsec",
-	scale   = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0,
+	classic  = (Storage and Storage.Data and Storage.Data.UIClassicMode == true) or false,
+	preset   = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "dedsec",
+	scale    = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0,
 	boldFont = not (Storage and Storage.Data and Storage.Data.UIBoldFont == false),
-	version = "v7.4",
+	version  = "v7.5",
 
-	-- Geometria base 1080p
 	x       = 42,
-	y       = 44,
-	sideW   = 248,
-	mainW   = 582,
-	headerH = 60,
-	subH    = 38,
+	y       = 42,
+	sideW   = 254,
+	mainW   = 596,
+	headerH = 56,
+	subH    = 40,
 	rowH    = 36,
-	footerH = 70,
-	rows    = 10, -- 10 filas visibles fijas sin cortes (margen libre sobre minimapa)
+	footerH = 66,
+	rows    = 10,
 
-	-- Toasts (esquina superior derecha)
-	toastW        = 330,
+	rWin    = 12, -- Radio esquinas ventana principal
+	rPanel  = 8,  -- Radio contenedor interior
+	rBtn    = 6,  -- Radio botones / pills
+
+	toastW        = 334,
 	toastH        = 36,
 	toastGap      = 8,
 	toastDuration = 2.6,
@@ -159,7 +164,6 @@ function DedSecApplyTheme(name, persist)
 	return true, p.name
 end
 
--- Aplicar tema guardado o predeterminado al cargar
 if not DedSecApplyTheme(DedSecTheme.preset, false) then
 	DedSecApplyTheme("dedsec", false)
 end
