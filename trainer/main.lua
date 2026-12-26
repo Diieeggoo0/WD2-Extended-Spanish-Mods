@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v7.3.0 - Main Entry Point
+-- DEDSEC TRAINER PRO v7.3.1 - Main Entry Point
 -- ============================================================================
 
 -- Persistencia primero para aplicar tema y modo UI al iniciar
@@ -17,7 +17,6 @@ include("entity/EntityManager.lua")
 include("powers/AIOverlord.lua")
 include("entity/EntityBrowser.lua")
 include("powers/RealityBender.lua")
-include("police/SFPDMod.lua")
 
 -- Comandos de consola (F1)
 include("commands/spawn.lua")
@@ -43,14 +42,11 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v7.3.0 cargado correctamente!")
+	print("DedSec Trainer Pro v7.3.1 cargado correctamente!")
 end
 
 function script:OnUpdate()
 	self.StateWatcher:OnUpdate()
-	if SFPDMod and type(SFPDMod.OnUpdate) == "function" then
-		SFPDMod:OnUpdate()
-	end
 end
 
 function script:InitCallbacks()
@@ -58,9 +54,6 @@ function script:InitCallbacks()
 end
 
 function script:OnUnload()
-	if SFPDMod and type(SFPDMod.ClearActiveCall) == "function" then
-		SFPDMod:ClearActiveCall(true)
-	end
 	self.StateWatcher:Shutdown()
 	if EntityManager then
 		EntityManager:ClearAll()

@@ -53,7 +53,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
-## Las 12 categorías de DedSec Trainer Pro v7.3
+## Las 11 categorías compactas de DedSec Trainer Pro v7.3
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |
@@ -69,7 +69,8 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 | 9 | **[9] Mundo y Clima** | Hora en vivo + **Timelapse**, cámara lenta (`0.25x–2x`), clima + **Tormenta de Arena**, Calles Mojadas, **Ciudad Vacía (Tráfico/Peatones)**, **Motion Blur**, semáforos y policía. |
 | 10 | **[10] Personaje, Gadgets y Cámara** | **Modo Foto Pro (1 Clic)**, **Estudio Foto Pro** (5 presets de atmósfera/luz, congelar escena `0.01x`, DoF, reflejos), **Cámaras Cinematográficas (13 vistas)**, FreeCam, ocultar HUD/Minimapa, NPCs, facciones, Dron y Jumper RC. |
 | 11 | **[11] Entity Master** | Spawn por Hash/Archetype, lista dinámica de entidades (TP, congelar, invencible, autónomo IA, seguir), **Escolta Invencible en Mira**, inspeccionar mira y **Entity GC** (máx. 25). |
-| 12 | **[12] Policía SFPD (LSPDFR)** | **Modo Policía completo (On/Off Duty):** **5 rangos progresivos** (*Cadete → Oficial → Sargento Interceptor → Detective FBI → Comandante SWAT*) con uniformes, armas y **11 vehículos oficiales** desbloqueables, **5 tipos de avisos por radio** con GPS 3D y banner policial en vivo, **Control de Tráfico 10-11**, **Arrestos**, **Código 3** y **Refuerzos SFPD**. |
+
+> **¿Buscas jugar como Policía (LSPDFR para Watch Dogs 2)?** Instala nuestro mod hermano independiente y 100 % compatible: **[Watch-Dogs-2-Police-Mod-SFPDFR](https://github.com/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR)** (`[E]` en Comisarías SFPD, `[F5]` Radio Policial, 5 rangos y 5 tipos de avisos).
 
 ---
 

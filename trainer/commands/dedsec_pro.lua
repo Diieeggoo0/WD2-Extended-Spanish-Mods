@@ -455,30 +455,6 @@ ScriptHook.RegisterCommand("rankall", function()
 	end
 end, {}, "Otorga puntos de clasificacion x10 en Coop, Hackeo, Bounty y Showd0wn")
 
-ScriptHook.RegisterCommand("duty", function()
-	if SFPDMod then SFPDMod:ToggleDuty() end
-end, {}, "Entra o sale de servicio SFPD (modo LSPDFR)")
-
-ScriptHook.RegisterCommand("call", function(kind)
-	if SFPDMod then SFPDMod:TriggerCallout((kind and #kind > 0) and kind or nil) end
-end, {}, "Lanza un aviso policial SFPD por radio ahora")
-
-ScriptHook.RegisterCommand("stop", function()
-	if SFPDMod then SFPDMod:TrafficStopTarget() end
-end, {}, "Da el alto (10-11) al vehiculo al que apuntas")
-
-ScriptHook.RegisterCommand("arrest", function()
-	if SFPDMod then SFPDMod:ArrestTarget() end
-end, {}, "Arresta o neutraliza al sospechoso en tu mira")
-
-ScriptHook.RegisterCommand("backup", function()
-	if SFPDMod then SFPDMod:CallBackup() end
-end, {}, "Pide refuerzos SFPD (patrulla de apoyo IA)")
-
-ScriptHook.RegisterCommand("code3", function()
-	if SFPDMod then SFPDMod:ToggleCode3() end
-end, {}, "Enciende o apaga sirena, balizas y foco policial")
-
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())
 	local okPly, plyId = pcall(GetLocalPlayerEntityId)

@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.3.1] - 2026-12-26
+
+### Cambiado
+- **Extracción de SFPDFR a mod independiente:** El modo Policía **SFPD First Response (LSPDFR)** pasa a su propio repositorio independiente y 100 % compatible ([Watch-Dogs-2-Police-Mod-SFPDFR](https://github.com/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR)) con comisarías interactivas (`[E]`), menú propio (`[F5]`) y cero conflictos con `F4`.
+- **Diagnóstico mejorado en `trainer/ui/Menu.lua`:** `M.run` usa `xpcall` + `debug.traceback` para informar menú, botón y línea exacta ante cualquier error de ejecución.
+
 ## [7.3.0] - 2026-12-26
 
 ### Añadido

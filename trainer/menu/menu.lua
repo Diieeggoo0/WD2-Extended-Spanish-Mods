@@ -39,7 +39,6 @@ include("Character.lua")
 if type(EntityMasterMenu) == "function" then
 	table.insert(SimpleTrainerMenuItems, { "[11] Entity Master", "Spawn hash, escolta y Entity GC", Script():CacheMenu(EntityMasterMenu) })
 end
-include("Police.lua")
 
 for _, data in ipairs(SimpleTrainerMenuItems) do
 	menu:AddButton(unpack(data))
