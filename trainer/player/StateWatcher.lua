@@ -1,4 +1,4 @@
--- StateWatcher v7.3.1 - Throttled persistent states, Auto-Save Session & LastVehicle
+-- StateWatcher v7.3.2 - Throttled persistent states, Auto-Save Session & LastVehicle
 local StateWatcher = {
 	EventIDs = {},
 	State = {},

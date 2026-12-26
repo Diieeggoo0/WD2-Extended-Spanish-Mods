@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.3.2] - 2026-12-26
+
+### Arreglado
+- **`UI.SimpleTextInput` (`trainer/ui/Menu.lua`):** eliminado el reenvío de varargs extra (`...`) hacia `M.nativeUI.SimpleTextInput` de Nomad ScriptHook r185 (que solo acepta 2 argumentos `title, callback`), corrigiendo el error `bad argument #2` en `EntityBrowser`, `Vehicle` (matrícula), `Favorites` (renombrar perfil) y `Packs` (Outfit Saver / Model Tools).
+
 ## [7.3.1] - 2026-12-26
 
 ### Cambiado

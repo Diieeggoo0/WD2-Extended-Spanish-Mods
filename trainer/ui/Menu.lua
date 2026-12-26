@@ -207,12 +207,12 @@ function M.closedInput()
 	M.inputClosed = os.clock()
 end
 
-function M.textInput(title, arg, ...)
+function M.textInput(title, arg)
 	M.inputOpen = true
 	if type(arg) == "function" then
-		return M.nativeUI.SimpleTextInput(title, function(...) M.closedInput(); arg(...) end, ...)
+		return M.nativeUI.SimpleTextInput(title, function(...) M.closedInput(); arg(...) end)
 	end
-	local inp = M.nativeUI.SimpleTextInput(title, arg, ...)
+	local inp = M.nativeUI.SimpleTextInput(title, tostring(arg or ""))
 	return {
 		OnSubmit = function(_, fn) inp:OnSubmit(function(...) M.closedInput(); fn(...) end) end,
 		Activate = function() if inp and inp.Activate then inp:Activate() end end,
