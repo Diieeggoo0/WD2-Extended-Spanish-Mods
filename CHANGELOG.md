@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.0.0] - 2026-12-26
+
+### Añadido
+- **Búsqueda Global Multi-Categoría desde la Raíz (`trainer/ui/Menu.lua`):**
+  - Pulsar `Tab` en el menú principal abre la búsqueda global en las 11 categorías (incluyendo submenús cacheados como *Estudio Foto Pro*, *Showroom 3D*, *WD2 Extended En Vivo* y *DedSec Customs*) y permite ejecutar o abrir cualquier resultado en 1 clic.
+- **Mini HUD / Barra de Telemetría Opcional (`trainer/ui/Menu.lua`, `Storage.lua`, `Favorites.lua`):**
+  - Barra compacta opcional en la esquina superior izquierda cuando el menú está cerrado (se oculta automáticamente en Modo Foto y al ocultar el HUD): muestra hora en vivo (`HH:MM`), velocímetro real (`km/h` en vehículo), coordenadas `(X, Y, Z)` y badges de estados activos (`DIOS`, `BOTNET`, `NO RECOIL`, `SIN POLI`, `VEH GOD`, `VOLAR`).
+  - Toggle persistente en `Ajustes de Interfaz (UI Pro)` y comando `hudbar` en consola `F1`.
+- **Escala de Interfaz Persistente (`UIScale`: `85%` / `100%` / `115%`):**
+  - Ajusta el tamaño de la UI Pro y la barra de telemetría en vivo desde `Ajustes de Interfaz (UI Pro)` o con `uiscale <valor>` en `F1`.
+- **TP a Mi Último Vehículo (`StateWatcher.lua`, `Vehicle.lua`, `dedsec_pro.lua`):**
+  - Rastrea automáticamente el último vehículo conducido (`LastVehicleId`) para volver a él en 1 clic desde `[6] Garaje DedSec` o con el comando `mycar` en `F1`.
+- **Launcher Pro v7.0 (`launcher/Watch_Dogs_2_Launcher.bat`):**
+  - Opción `[5]` ampliada a **Gestor de Backups y Restauración en 1 Clic**: crea backups completos (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt`), lista todos los backups en `Mis Documentos\WD2_Save_Backups`, crea un snapshot de seguridad `pre_restore_` antes de sobrescribir y restaura todo automáticamente.
+
 ## [6.9.0] - 2026-12-26
 
 ### Arreglado (Auditoría profunda)

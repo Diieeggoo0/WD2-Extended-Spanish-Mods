@@ -394,6 +394,27 @@ local function UISettingsSubMenu()
 		themeIndices[t.key] = { idx = idx, title = t.title }
 	end
 
+	if menu.AddSeparator then menu:AddSeparator("HUD y Escala") end
+
+	local hudBarIdx = menu:AddCheckbox("Mini HUD Telemetria (Cerrado)", "Hora, km/h, coords y badges al cerrar", function(_, _, _, _, enabled)
+		if Storage and Storage.Data then
+			Storage.Data.ShowTelemetryHUD = enabled
+			Storage:Save()
+		end
+		SafeNotify(enabled and "Mini HUD Telemetria: ON" or "Mini HUD Telemetria: OFF")
+	end)
+
+	local scaleIdx = menu:AddButton("Escala de Interfaz: 100%", "Cicla entre 85%, 100% y 115%", function()
+		local cur = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0
+		local nxt = 1.0
+		if cur < 0.95 then nxt = 1.0
+		elseif cur < 1.10 then nxt = 1.15
+		else nxt = 0.85 end
+		if type(DedSecSetUIScale) == "function" then DedSecSetUIScale(nxt, true)
+		elseif Storage and Storage.Data then Storage.Data.UIScale = nxt; Storage:Save() end
+		SafeNotify(string.format("Escala UI: %d%%", math.floor(nxt * 100 + 0.5)))
+	end)
+
 	if menu.AddSeparator then menu:AddSeparator("Modo de Interfaz") end
 
 	local classicIdx = menu:AddCheckbox("Modo Clasico (UI.SimpleMenu)", "Usa menu clasico al recargar scripts", function(_, _, _, _, enabled)
@@ -408,15 +429,18 @@ local function UISettingsSubMenu()
 	if menu.AddSeparator then menu:AddSeparator("Utilidades UI") end
 
 	menu:AddButton("Probar Notificacion Toast", "Muestra una alerta con el tema actual", function()
-		SafeNotify("DedSec UI Pro v6.8: Vista previa OK")
+		SafeNotify("DedSec UI Pro v7.0: Vista previa OK")
 	end)
-	menu:AddButton("Restaurar Ajustes UI por Defecto", "Vuelve a DedSec Cyan + UI Pro", function()
+	menu:AddButton("Restaurar Ajustes UI por Defecto", "Vuelve a DedSec Cyan, 100% y UI Pro", function()
 		if Storage and Storage.Data then
 			Storage.Data.UITheme = "dedsec"
 			Storage.Data.UIClassicMode = false
+			Storage.Data.UIScale = 1.0
+			Storage.Data.ShowTelemetryHUD = false
 			Storage:Save()
 		end
 		if type(DedSecApplyTheme) == "function" then DedSecApplyTheme("dedsec", false) end
+		if type(DedSecSetUIScale) == "function" then DedSecSetUIScale(1.0, false) end
 		if DedSecTheme then DedSecTheme.classic = false end
 		SafeNotify("Ajustes UI restaurados")
 	end)
@@ -426,6 +450,9 @@ local function UISettingsSubMenu()
 		for k, info in pairs(themeIndices) do
 			menu:SetEntryText(info.idx, (cur == k and "[ON] " or "") .. info.title)
 		end
+		local sc = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0
+		menu:SetEntryText(scaleIdx, string.format("Escala de Interfaz: %d%%", math.floor(sc * 100 + 0.5)))
+		menu:SetChecked(hudBarIdx, Storage and Storage.Data and Storage.Data.ShowTelemetryHUD == true or false)
 		local isClassic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true)
 		menu:SetChecked(classicIdx, isClassic)
 	end)

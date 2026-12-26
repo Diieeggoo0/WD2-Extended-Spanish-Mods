@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v6.9.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v7.0.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function()
@@ -377,6 +377,30 @@ ScriptHook.RegisterCommand("photo", function(preset)
 		end
 	end
 end, { { name = "preset", type = CommandArgumentType.String } }, "Aplica atmosfera de Estudio Foto Pro (sunset/neon/fog/noon/storm/reset)")
+
+ScriptHook.RegisterCommand("hudbar", function()
+	if Storage and Storage.Data then
+		Storage.Data.ShowTelemetryHUD = not (Storage.Data.ShowTelemetryHUD == true)
+		Storage:Save()
+		SafeNotify(Storage.Data.ShowTelemetryHUD and "Mini HUD Telemetria: ON" or "Mini HUD Telemetria: OFF")
+	end
+end, {}, "Activa o desactiva la barra Mini HUD de telemetria")
+
+ScriptHook.RegisterCommand("uiscale", function(val)
+	local sc = tonumber(val)
+	if sc and type(DedSecSetUIScale) == "function" and DedSecSetUIScale(sc, true) then
+		SafeNotify(string.format("Escala UI: %d%%", math.floor(sc * 100 + 0.5)))
+	else
+		print("Uso: uiscale <0.85 | 1.0 | 1.15>")
+		SafeNotify("Escala valida: 0.75 a 1.35")
+	end
+end, { { name = "escala", type = CommandArgumentType.String } }, "Cambia la escala de la interfaz (ej: uiscale 0.85, 1.0, 1.15)")
+
+ScriptHook.RegisterCommand("mycar", function()
+	if type(DedSecTeleportToLastVehicle) == "function" then
+		DedSecTeleportToLastVehicle()
+	end
+end, {}, "Te teletransporta de vuelta a tu ultimo vehiculo conducido")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

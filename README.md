@@ -1,4 +1,4 @@
-# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v6.9
+# WATCH_DOGS 2 Extended (Español) + Mods & DedSec Trainer Pro v7.0
 
 [![Release](https://img.shields.io/github/v/release/Diieeggoo0/WD2-Extended-Spanish-Mods?label=Descargar%20Release&color=brightgreen)](https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 [![ScriptHook](https://img.shields.io/badge/Requires-Nomad%20ScriptHook%20r185-orange.svg)](docs/INSTALL_GUIDE.md)
 [![Author](https://img.shields.io/badge/Author-Diieeggoo0-black.svg?logo=github)](https://github.com/Diieeggoo0)
 
-Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v6.9** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
+Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Trainer Pro v7.0** en español para jugar a **Watch Dogs 2 (PC)** con **WATCH_DOGS 2 Extended (WD2E) en Español + Mods (`patch3`)** en modo **Solitario (Offline)**, sin romper los archivos originales del juego y con soporte total para **teclados 60 %**.
 
 > **Aviso importante de uso legítimo:** Este proyecto es un **mod de comunidad sin ánimo de lucro diseñado exclusivamente para jugar en solitario (offline)** utilizando el parámetro oficial `-eac_launcher`. **No** es un exploit, crack, vulneración ni truco para el modo online, y **no redistribuye archivos con derechos de autor ni binarios de terceros**. Consulta la política completa en [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md).
 
@@ -34,15 +34,15 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
    - Crea copia de seguridad automática de tu trainer original (`trainer_backup`) y evita menús duplicados (`teleporter_backup`).
    - Optimiza `config.json` (`enableAutoRefresh: false`) para evitar cierres inesperados.
    - Permite importar en un paso el ZIP de traducción al español (**SlimeSpanish** vía VFS) y el ZIP de **WATCH_DOGS 2 Extended** (`patch3.dat` / `patch3.fat`).
-2. **Launcher Pro v6.5 (`launcher/Watch_Dogs_2_Launcher.bat`)**
+2. **Launcher Pro v7.0 (`launcher/Watch_Dogs_2_Launcher.bat`)**
    - Se instala en tu Escritorio para gestionar todo en 1 clic sin corromper archivos:
      - `[1]` **Modo Normal (Online / Vanilla / Sin Mods)** — desactiva `dinput8.dll` y retira los `patch3` de mods de forma atómica.
      - `[2]` **Modo Solitario: WATCH_DOGS 2 Extended (Español) + DedSec Trainer Pro (`F4`)**.
      - `[3]` **Gestor Dinámico de Mods (`data_win64\mods\*`)**: alterna entre múltiples mods `patch3` sin pisarlos.
      - `[4]` **Modo Solitario: Solo ScriptHook + DedSec Trainer Pro (sin `patch3`)**.
-     - `[5]` **Backup de Partidas (`2688`)**, `[6]` **Auto-Updater de GitHub con Backup Automático**, `[7]` **Editor Visual de `WD2E_Config.txt`** y `[8]` **Diagnóstico "Doctor"** (comprueba salud y desactiva el Overlay de Ubisoft Connect en 1 clic).
-3. **DedSec Trainer Pro v6.9 (`trainer/`)**
-   - **Interfaz Red Engine × DedSec Pro (`trainer/ui/`):** panel moderno de 2 columnas (Sidebar + Contenido) sobre `d3d.DrawRect` con fuente vectorial propia en español, escalado automático 1080p/1440p/4K, badges activos, switches, toasts, modal de confirmación, **4 temas persistentes en disco** con menú `Ajustes de Interfaz (UI Pro)` y **búsqueda rápida global con `Tab`** en cualquier submenú.
+     - `[5]` **Backups y Restauración en 1 Clic** (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt` con snapshot automático previo), `[6]` **Auto-Updater de GitHub**, `[7]` **Editor Visual de `WD2E_Config.txt`** y `[8]` **Diagnóstico "Doctor"** (optimiza `ScriptHook\config.json` y desactiva el Overlay de Ubisoft Connect en 1 clic).
+3. **DedSec Trainer Pro v7.0 (`trainer/`)**
+   - **Interfaz Red Engine × DedSec Pro (`trainer/ui/`):** panel moderno de 2 columnas con **4 temas persistentes**, **escala ajustable (`85% / 100% / 115%`)**, **Búsqueda Global Multi-Categoría con `Tab`** desde la raíz, **Mini HUD de Telemetría opcional** (hora, `km/h`, coordenadas y badges activos al cerrar el menú), toasts y modal de confirmación.
    - **Compatible con teclados 60 %:** navegación fluida con `Flechas`, `Enter`, `Backspace` (`Back`), `Tab` (buscar) y `F4`.
 
 ---
@@ -53,7 +53,7 @@ Pack completo de instalación, launcher seguro con diagnóstico y **DedSec Train
 
 ---
 
-## Las 11 categorías compactas de DedSec Trainer Pro v6.9
+## Las 11 categorías compactas de DedSec Trainer Pro v7.0
 
 | # | Categoría | Funciones destacadas |
 | :-: | :--- | :--- |

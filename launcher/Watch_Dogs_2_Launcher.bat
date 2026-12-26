@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Watch Dogs 2 - Launcher Pro v6.5 (Normal / WD2E Espanol / Mods / Doctor / Update)
+title Watch Dogs 2 - Launcher Pro v7.0 (Normal / WD2E Espanol / Mods / Backup / Doctor)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  Watch Dogs 2 - Launcher Pro v6.5 (Online / WD2E Espanol + Mods + Doctor)
+rem  Watch Dogs 2 - Launcher Pro v7.0 (Online / WD2E Espanol + Mods + Restore)
 rem  Repositorio: https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
 rem  Licencia: MIT (Solo uso offline en modo Solitario con -eac_launcher)
 rem ============================================================================
@@ -36,7 +36,7 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo       WATCH DOGS 2 - LAUNCHER PRO v6.5 (WD2E ESPANOL + MODS)
+echo       WATCH DOGS 2 - LAUNCHER PRO v7.0 (WD2E ESPANOL + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!
@@ -47,7 +47,7 @@ echo   [1] Modo NORMAL (Online / Vanilla / Sin Mods ni ScriptHook)
 echo   [2] Modo SOLITARIO: WATCH_DOGS 2 Extended (Espanol) + Trainer [!WD2E_AVAIL!]
 echo   [3] Modo SOLITARIO: Elegir Cualquier Mod patch3 (data_win64\mods)
 echo   [4] Modo SOLITARIO: Solo ScriptHook + DedSec Trainer Pro (Sin patch3)
-echo   [5] Hacer Backup de Partida Guardada (Mis Documentos\WD2_Save_Backups)
+echo   [5] Backups y Restauracion en 1 Clic (Partidas 2688 + Settings + WD2E)
 echo   [6] Actualizar DedSec Trainer Pro desde GitHub (Con Backup Auto)
 echo   [7] Editor Visual de WD2E_Config.txt (1ra Persona, Focus, Reputacion...)
 echo   [8] Diagnostico "Doctor" (Verificar Salud + Arreglar Overlay Ubisoft)
@@ -196,12 +196,39 @@ timeout /t 2 >nul
 exit /b 0
 
 :BACKUP_SAVES
+cls
+echo ====================================================================
+echo       GESTOR DE BACKUPS Y RESTAURACION (2688 + SETTINGS + WD2E)
+echo ====================================================================
+echo.
+echo   [1] Crear Backup Completo ahora (Partidas + Trainer + WD2E_Config)
+echo   [2] Restaurar un Backup existente en 1 Clic (con copia de seguridad)
+echo   [3] Abrir carpeta de Backups (Mis Documentos\WD2_Save_Backups)
+echo   [0] Volver al Menu Principal
+echo.
+set /p "BOP=Elige una opcion (0-3): "
+if "%BOP%"=="0" goto MENU
+if "%BOP%"=="3" (
+    powershell -NoProfile -Command "$d = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WD2_Save_Backups'; if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }; Start-Process explorer.exe $d"
+    goto BACKUP_SAVES
+)
+if "%BOP%"=="2" goto RESTORE_SAVES
+if not "%BOP%"=="1" goto BACKUP_SAVES
 echo.
 echo Creando backup completo (Partidas 2688 + dedsec_settings.lua + WD2E_Config.txt)...
 powershell -NoProfile -Command "$src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $dst = Join-Path $docs ('WD2_Save_Backups\backup_' + $stamp); New-Item -ItemType Directory -Path $dst -Force | Out-Null; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host '[AVISO] No se encontro carpeta 2688 en Ubisoft savegames.' } else { foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $dst -Recurse -Force }; Write-Host '[OK] Partidas Ubisoft (2688) copiadas.' }; $cfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $cfg) { Copy-Item -LiteralPath $cfg -Destination $dst -Force; Write-Host '[OK] dedsec_settings.lua copiado.' }; $wd2e = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $wd2e) { Copy-Item -LiteralPath $wd2e -Destination $dst -Force; Write-Host '[OK] WD2E_Config.txt copiado.' }; Write-Host ('[OK] Backup completo en: ' + $dst)"
 echo.
 pause
-goto MENU
+goto BACKUP_SAVES
+
+:RESTORE_SAVES
+call :CHECK_RUNNING
+if errorlevel 1 goto BACKUP_SAVES
+echo.
+powershell -NoProfile -Command "$docs = [Environment]::GetFolderPath('MyDocuments'); $root = Join-Path $docs 'WD2_Save_Backups'; if (-not (Test-Path -LiteralPath $root)) { Write-Host '[AVISO] No existe carpeta WD2_Save_Backups todavia.'; exit 0 }; $dirs = @(Get-ChildItem -LiteralPath $root -Directory | Sort-Object LastWriteTime -Descending); if ($dirs.Count -eq 0) { Write-Host '[AVISO] No hay backups disponibles.'; exit 0 }; Write-Host 'Backups disponibles:'; for ($i=0; $i -lt $dirs.Count; $i++) { Write-Host ('  [' + ($i+1) + '] ' + $dirs[$i].Name) }; Write-Host '  [0] Cancelar'; Write-Host ''; $c = Read-Host 'Elige numero de backup a restaurar'; if ($c -eq '0' -or -not ($c -match '^\d+$')) { exit 0 }; $idx = [int]$c - 1; if ($idx -lt 0 -or $idx -ge $dirs.Count) { Write-Host '[ERROR] Seleccion invalida.'; exit 0 }; $pick = $dirs[$idx].FullName; $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $safety = Join-Path $root ('pre_restore_' + $stamp); New-Item -ItemType Directory -Path $safety -Force | Out-Null; $ubiRoot = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $cur2688 = Get-ChildItem -Path $ubiRoot -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue | Select-Object -First 1; $src2688 = Join-Path $pick '2688'; if ((Test-Path -LiteralPath $src2688) -and $cur2688) { Copy-Item -LiteralPath $cur2688.FullName -Destination $safety -Recurse -Force; Copy-Item -Path (Join-Path $src2688 '*') -Destination $cur2688.FullName -Recurse -Force; Write-Host '[OK] Partidas Ubisoft (2688) restauradas.' }; $srcCfg = Join-Path $pick 'dedsec_settings.lua'; $dstCfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $srcCfg) { if (Test-Path -LiteralPath $dstCfg) { Copy-Item -LiteralPath $dstCfg -Destination $safety -Force }; Copy-Item -LiteralPath $srcCfg -Destination $dstCfg -Force; Write-Host '[OK] dedsec_settings.lua restaurado.' }; $srcWd = Join-Path $pick 'WD2E_Config.txt'; $dstWd = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $srcWd) { if (Test-Path -LiteralPath $dstWd) { Copy-Item -LiteralPath $dstWd -Destination $safety -Force }; Copy-Item -LiteralPath $srcWd -Destination $dstWd -Force; Write-Host '[OK] WD2E_Config.txt restaurado.' }; Write-Host ('[OK] Copia de seguridad previa guardada en: ' + $safety)"
+echo.
+pause
+goto BACKUP_SAVES
 
 :AUTO_UPDATE
 call :CHECK_RUNNING

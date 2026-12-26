@@ -7,14 +7,14 @@
 - **Live Game Trainer Path:** `D:\[Juegos]\WATCH_DOGS2\bin\ScriptHook\data\scripts\trainer`
 - **Desktop Launcher:** `C:\Users\PC-D13g0\Desktop\Watch_Dogs_2_Launcher.bat`
 - **Game Root:** `D:\[Juegos]\WATCH_DOGS2`
-- **Current Version:** `v6.9.0` (Red Engine × DedSec Pro UI + Launcher Pro v6.5)
+- **Current Version:** `v7.0.0` (Red Engine × DedSec Pro UI + Launcher Pro v7.0)
 
 ## 2. Architecture
-- **`trainer/ui/` (`v6.9.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 persistent themes (`UITheme` / `UIClassicMode` in `Storage.lua`), global `Tab` quick search with visual filter badge, sidebar active dots across all live categories, 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.
+- **`trainer/ui/` (`v7.0.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 persistent themes (`UITheme` / `UIClassicMode` / `UIScale` / `ShowTelemetryHUD` in `Storage.lua`), root multi-category global `Tab` search + per-submenu `Tab` filter, optional live Telemetry Mini HUD (`HH:MM`, `km/h`, coords, active pills when menu closed), sidebar active dots across all live categories, 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.
 - **`trainer/manifest.json`:** Keybinds (`F4`, `Up/Down/Left/Right`, `Return`, `Back`, `Delete`, `Tab`).
 - **`trainer/player/`:**
-  - `Storage.lua`: disk persistence (`ScriptHook/data/dedsec_settings.lua`) for `UITheme`, `UIClassicMode`, `AutoLoadProfile` (0-3), 3 Profiles, editable `PinnedFavorites`, 5 Outfit slots, 3 QuickSave slots, `FavoriteVehicles`, `CustomTeleports` (12), `RecentTeleports` (8), `PreviewMode3D`, `WarpIntoSpawnedVehicles`.
-  - `StateWatcher.lua`: 0.25s throttled watchdog, persistent God, Ammo, NeverWanted (`ClearAllSearch`), VehicleGod, AutoRepair, Entity GC (max 25).
+  - `Storage.lua`: disk persistence (`ScriptHook/data/dedsec_settings.lua`) for `UITheme`, `UIClassicMode`, `UIScale`, `ShowTelemetryHUD`, `AutoLoadProfile` (0-3), 3 Profiles, editable `PinnedFavorites`, 5 Outfit slots, 3 QuickSave slots, `FavoriteVehicles`, `CustomTeleports` (12), `RecentTeleports` (8), `PreviewMode3D`, `WarpIntoSpawnedVehicles`.
+  - `StateWatcher.lua`: 0.25s throttled watchdog, persistent God, Ammo, NeverWanted (`ClearAllSearch`), VehicleGod, AutoRepair, `LastVehicleId` tracking (`DedSecTeleportToLastVehicle`), startup `AutoLoadProfile`, Entity GC (max 25).
   - `QuickSave.lua`: 3-slot position QuickSave/QuickLoad (`qs <1-3>`, `ql <1-3>`).
   - `OutfitManager.lua`: 5-slot named Outfit Saver + Model Tools + Wardrobe unlock.
 - **`trainer/menu/` (11 Categories):**
@@ -31,7 +31,7 @@
   - `[10] Character.lua` (Photo Mode Pro, 13 Cinematic Cameras + DoF, FreeCam, HUD/Minimap, Drone/Jumper RC)
   - `[11] EntityBrowser.lua` & `entity/EntityManager.lua` (Spawn by hash, dynamic entity list, invincible bodyguard, Entity GC)
 - **`trainer/commands/`:** `dedsec_pro.lua` (`tp <lugar>`, `camreset`, `photomode`, `cloneveh`, `cleanmission`, `save`, etc.) and `dev_dumper.lua` (`dumpfuncs`, `dumpall`, `inspect`, `scanmarker`, `scanmissions`).
-- **`launcher/Watch_Dogs_2_Launcher.bat` (v6.5):** Normal/Online mode, WD2E Spanish mode, dynamic `patch3` mod picker, Solo ScriptHook mode, Full Backup (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt`), GitHub Auto-Updater with pre-update backup, Visual `WD2E_Config.txt` Editor, and Health "Doctor" (with `ScriptHook\config.json` `enableAutoRefresh` + Ubisoft Connect Overlay auto-fixers).
+- **`launcher/Watch_Dogs_2_Launcher.bat` (v7.0):** Normal/Online mode, WD2E Spanish mode, dynamic `patch3` mod picker, Solo ScriptHook mode, 1-Click Backup & Restore Manager (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt` with pre-restore safety snapshot), GitHub Auto-Updater with pre-update backup, Visual `WD2E_Config.txt` Editor, and Health "Doctor" (with `ScriptHook\config.json` `enableAutoRefresh` + Ubisoft Connect Overlay auto-fixers).
 - **`docs/`:** `INSTALL_GUIDE.md`, `USAGE_GUIDE.md`, `COMPATIBLE_MODS.md`, `images/launcher_pro.png`.
 - **`scripts/validate_release.ps1`:** Automated pre-release integrity validator.
 

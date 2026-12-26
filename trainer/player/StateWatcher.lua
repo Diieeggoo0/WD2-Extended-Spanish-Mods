@@ -1,10 +1,11 @@
--- StateWatcher v6.9.0 - Throttled persistent states & startup auto-profile
+-- StateWatcher v7.0.0 - Throttled persistent states, auto-profile & LastVehicle
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
 	Dirty = {},
 	PlayerId = nil,
 	VehicleId = nil,
+	LastVehicleId = nil,
 	LastUpdateTime = 0,
 	ThrottleSeconds = 0.25,
 	FallbackTicks = 0,
@@ -176,6 +177,7 @@ function StateWatcher:OnUpdate()
 	if okVeh and curVeh and curVeh ~= GetInvalidEntityId() then
 		local vehChanged = (curVeh ~= self.VehicleId)
 		self.VehicleId = curVeh
+		self.LastVehicleId = curVeh
 
 		if Script().VehicleGod == true and (vehChanged or self.Dirty["vehicleGod"]) then
 			pcall(ActivateInvincibility, curVeh)
@@ -207,5 +209,34 @@ function TryAdminLogin() return true end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	return sw and sw:BuildStatusString() or "DedSec v6.9"
+	return sw and sw:BuildStatusString() or "DedSec v7.0"
+end
+
+function DedSecTeleportToLastVehicle()
+	local sw = Script().StateWatcher
+	local veh = sw and sw.LastVehicleId
+	if not veh or veh == GetInvalidEntityId() then
+		SafeNotify("Sube primero a un vehiculo")
+		return false
+	end
+	if type(DoesEntityExist) == "function" then
+		local ok, ex = pcall(DoesEntityExist, veh)
+		if ok and ex == 0 then
+			sw.LastVehicleId = nil
+			SafeNotify("Tu ultimo vehiculo ya no existe")
+			return false
+		end
+	end
+	local okX, x = pcall(GetEntityPosition, veh, 0)
+	local okY, y = pcall(GetEntityPosition, veh, 1)
+	local okZ, z = pcall(GetEntityPosition, veh, 2)
+	if okX and okY and okZ and x and y and z then
+		pcall(ScriptHook.Teleport, x, y, z + 1.5)
+		pcall(SetVehicleLockState, veh, 1)
+		pcall(ScriptHook.PutPlayerInVehicleDelayed, veh, 150)
+		SafeNotify("Teletransportado a tu ultimo vehiculo")
+		return true
+	end
+	SafeNotify("No se pudo localizar tu vehiculo")
+	return false
 end

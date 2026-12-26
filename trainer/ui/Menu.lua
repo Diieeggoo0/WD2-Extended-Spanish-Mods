@@ -1,5 +1,5 @@
 -- ============================================================================
--- DedSec Trainer Pro v6.7 - Red Engine x DedSec Pro UI Engine (Nomad r185 d3d)
+-- DedSec Trainer Pro v7.0 - Red Engine x DedSec Pro UI Engine (Nomad r185 d3d)
 -- Arquitectura single-table M para 1 solo upvalue por funcion (Disrupt Lua 5.1)
 -- ============================================================================
 include("Theme.lua")
@@ -24,6 +24,15 @@ local M = {
 	toasts = {},
 	widthCache = {},
 	widthCacheCount = 0,
+	hudT = 0,
+	hudX = 0,
+	hudY = 0,
+	hudZ = 0,
+	hudKmh = 0,
+	hudInVeh = false,
+	hudHour = 12,
+	hudMin = 0,
+	hudReady = false,
 	CHAR = "[%z\1-\127\194-\244][\128-\191]*",
 	DANGER = { "resetear", "game over", "abortar", "fallar", "explotar", "borrar", "eliminar" },
 	WORDS = {
@@ -449,9 +458,78 @@ function M.side(d)
 	end
 end
 
+function M.openGlobalSearch()
+	M.textInput("Busqueda global (todas las categorias)", function(ok, txt)
+		if not ok then return end
+		local q = M.trim(tostring(txt or ""))
+		if q == "" then return end
+		local lowQ = q:lower()
+		local res = M.newMenu()
+		res:SetTitle("GLOBAL: " .. q)
+		res:AddButton("<< Volver al Menu Principal", "Volver a las categorias", function()
+			if SimpleTrainerMenu then SimpleTrainerMenu:Activate() end
+		end)
+
+		local seen, count = {}, 0
+		local function scanMenu(sub, catTag, depth)
+			if not sub or type(sub.items) ~= "table" or count >= 40 then return end
+			for idx, it in ipairs(sub.items) do
+				if count >= 40 then break end
+				if it and not it.sep and not it.search and not M.isRedundantRootBack(it, true) then
+					local rawText = tostring(it.text or "")
+					local lowText = rawText:lower()
+					local lowHint = tostring(it.hint or ""):lower()
+					local isBack = (lowText:find("<<", 1, true) ~= nil)
+					if not isBack then
+						if lowText:find(lowQ, 1, true) or lowHint:find(lowQ, 1, true) then
+							local key = catTag .. "|" .. rawText
+							if not seen[key] then
+								seen[key] = true
+								count = count + 1
+								local label = "[" .. catTag .. "] " .. M.pretty(rawText)
+								local capturedSub, capturedIt, capturedIdx = sub, it, idx
+								res:AddButton(label, it.hint or "", function()
+									M.run(capturedSub, capturedIt, capturedIdx)
+								end)
+							end
+						end
+						if depth < 1 and DedSecSubmenus[it.fn] then
+							local okS, child = pcall(it.fn)
+							if okS and getmetatable(child) == M.Menu then
+								scanMenu(child, catTag, depth + 1)
+							end
+						end
+					end
+				end
+			end
+		end
+
+		if SimpleTrainerMenu and type(SimpleTrainerMenu.items) == "table" then
+			for _, cat in ipairs(SimpleTrainerMenu.items) do
+				if count >= 40 then break end
+				if type(cat.fn) == "function" then
+					local okC, sub = pcall(cat.fn)
+					if okC and getmetatable(sub) == M.Menu then
+						local tag = M.pretty(cat.text):gsub("%s*%b()", "")
+						if #tag > 12 then tag = tag:sub(1, 12) end
+						scanMenu(sub, tag, 0)
+					end
+				end
+			end
+		end
+
+		if count == 0 then
+			res:AddButton("Sin resultados para: " .. q, "Prueba otra palabra (god, tp, foto...)", function() end)
+		end
+		res:Activate()
+	end)
+end
+
 function M.quickSearch()
 	if M.busy() or M.confirm then return end
-	if M.current ~= SimpleTrainerMenu then
+	if M.current == SimpleTrainerMenu then
+		M.openGlobalSearch()
+	else
 		M.triggerSearch(M.current)
 	end
 end
@@ -862,7 +940,7 @@ function M.drawMenu()
 		{ "Flechas", "Mover" },
 		{ "Enter", "Activar" },
 		{ "Back", "Volver" },
-		{ "Tab", "Buscar" },
+		{ "Tab", (menu == root) and "Global" or "Buscar" },
 		{ "F4", "Cerrar" },
 	}
 	local kx = x + 18
@@ -930,15 +1008,85 @@ function M.drawToasts()
 	end
 end
 
+function M.updateTelemetry()
+	local now = os.clock()
+	if M.hudReady and (now - M.hudT) < 0.12 then return end
+	local okPly, plyId = pcall(GetLocalPlayerEntityId)
+	if not okPly or not plyId or plyId == GetInvalidEntityId() then return end
+
+	local okX, x = pcall(GetEntityPosition, plyId, 0)
+	local okY, y = pcall(GetEntityPosition, plyId, 1)
+	local okZ, z = pcall(GetEntityPosition, plyId, 2)
+	if not (okX and okY and okZ and x and y and z) then return end
+
+	local dt = now - M.hudT
+	if M.hudReady and dt > 0.05 and dt < 2.0 then
+		local dx, dy, dz = x - M.hudX, y - M.hudY, z - M.hudZ
+		local spd = (math.sqrt(dx * dx + dy * dy + dz * dz) / dt) * 3.6
+		if spd < 450 then
+			M.hudKmh = math.floor(spd + 0.5)
+		end
+	else
+		M.hudKmh = 0
+	end
+
+	M.hudT, M.hudX, M.hudY, M.hudZ, M.hudReady = now, x, y, z, true
+	local okVeh, v = pcall(GetCurrentVehicleEntityId, plyId)
+	M.hudInVeh = (okVeh and v ~= nil and v ~= GetInvalidEntityId())
+	local okH, hh = pcall(GetTimeOfDayHour)
+	local okM, mm = pcall(GetTimeOfDayMinute)
+	if okH and type(hh) == "number" then M.hudHour = hh end
+	if okM and type(mm) == "number" then M.hudMin = mm end
+end
+
+function M.drawTelemetryHUD()
+	if type(DedSecIsPhotoModeActive) == "function" and DedSecIsPhotoModeActive() then return end
+	if ScriptHook and type(ScriptHook.IsIngameUIEnabled) == "function" then
+		local okUi, uiOn = pcall(ScriptHook.IsIngameUIEnabled)
+		if okUi and not uiOn then return end
+	end
+
+	M.updateTelemetry()
+	if not M.hudReady then return end
+
+	local T = M.T
+	local body = DedSecFont.body
+	local txt
+	if M.hudInVeh then
+		txt = string.format("%02d:%02d  |  %d km/h  |  %.0f, %.0f, %.0f",
+			M.hudHour, M.hudMin, M.hudKmh, M.hudX, M.hudY, M.hudZ)
+	else
+		txt = string.format("%02d:%02d  |  %.0f, %.0f, %.0f",
+			M.hudHour, M.hudMin, M.hudX, M.hudY, M.hudZ)
+	end
+
+	local x, y, h = 24, 22, 30
+	local tw = M.width(txt, body) + 24
+	M.rect(x + 3, y + 3, tw, h, T.shadow)
+	M.borderRect(x, y, tw, h, T.bg, T.border)
+	M.rect(x, y, 3, h, T.accent)
+	M.text(x + 12, y + h / 2, txt, T.text, body)
+
+	local cx = x + tw + 8
+	for _, tag in ipairs(M.chips()) do
+		local cw = M.width(tag, body) + 16
+		M.borderRect(cx, y + 4, cw, 22, T.onBg, T.on)
+		M.text(cx + 8, y + 15, tag, T.text, body)
+		cx = cx + cw + 6
+	end
+end
+
 ----------------------------------------------------------------------
--- Loop OnRender (0 impacto en FPS cuando cerrado y sin toasts)
+-- Loop OnRender (0 impacto en FPS cuando cerrado y sin toasts/HUD)
 ----------------------------------------------------------------------
 function M.script:OnRender()
-	if not M.current and #M.toasts == 0 then return end
+	local showHud = (not M.current) and (Storage and Storage.Data and Storage.Data.ShowTelemetryHUD == true)
+	if not M.current and #M.toasts == 0 and not showHud then return end
 	local w, h = d3d.GetViewportSize()
 	M.vpW = tonumber(w) or 1920
 	M.vpH = tonumber(h) or 1080
-	M.k = math.max(0.6, M.vpH / 1080)
+	local userScale = (M.T and tonumber(M.T.scale)) or 1.0
+	M.k = math.max(0.55, (M.vpH / 1080) * userScale)
 
 	if M.current then
 		local ok, err = pcall(M.drawMenu)
@@ -946,10 +1094,23 @@ function M.script:OnRender()
 			print("[DedSec UI] " .. tostring(err))
 			M.current = nil
 		end
+	elseif showHud then
+		pcall(M.drawTelemetryHUD)
 	end
 	if #M.toasts > 0 then
 		pcall(M.drawToasts)
 	end
+end
+
+function DedSecSetUIScale(val, persist)
+	local sc = tonumber(val)
+	if not sc or sc < 0.75 or sc > 1.35 then return false end
+	if DedSecTheme then DedSecTheme.scale = sc end
+	if persist and Storage and Storage.Data then
+		Storage.Data.UIScale = sc
+		Storage:Save()
+	end
+	return true
 end
 
 ----------------------------------------------------------------------
