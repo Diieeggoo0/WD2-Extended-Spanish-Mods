@@ -171,24 +171,28 @@ local function DedSecPowersMenu()
 	menu:SetTitle("[2] PODERES DEDSEC Y CAOS")
 	AddBackButton(menu)
 
-	menu:AddButton(">> WD2 Extended En Vivo (Sin Reiniciar)", "ctOS Chaos, PaintShops, Taser RC, Focus", Script():CacheMenu(WD2ExtendedLiveMenu))
+	AddSection(menu, "WD2 Extended En Vivo")
+	menu:AddButton("WD2 Extended En Vivo (Sin Reiniciar) >", "ctOS Chaos, PaintShops, Taser RC, Focus", Script():CacheMenu(WD2ExtendedLiveMenu))
 
+	AddSection(menu, "Poderes de Mira (Vehiculos)")
 	menu:AddButton("Explotar Vehiculo al que Apuntas", "Detona el coche en tu mira", DedSecExplodeTarget)
 	menu:AddButton("Subirse al Vehiculo que Apuntas", "Te teletransporta dentro del coche", DedSecEnterTargetVehicle)
 	menu:AddButton("Reparar Vehiculo al que Apuntas", "Repara al 100% el coche en mira", DedSecRepairTarget)
-	menu:AddButton("Pantallas de la Ciudad (32 Videos)", "Hackea carteles con Broadcasts", Script():CacheMenu(BroadcastsMenu))
-	menu:AddButton("Retos Sandbox (Supervivencia/Sigilo)", "Modos especiales en 1 clic", Script():CacheMenu(SandboxChallengesMenu))
+
+	AddSection(menu, "Ciudad, Caos y Retos")
+	menu:AddButton("Pantallas de la Ciudad (32 Videos) >", "Hackea carteles con Broadcasts", Script():CacheMenu(BroadcastsMenu))
+	menu:AddButton("Retos Sandbox (Supervivencia/Sigilo) >", "Modos especiales en 1 clic", Script():CacheMenu(SandboxChallengesMenu))
 	if type(RealityBenderMenu) == "function" then
-		menu:AddButton("Reality Bender (Blackout/SlowMo/Caos)", "Apagon Max, tormenta y guerra", Script():CacheMenu(RealityBenderMenu))
+		menu:AddButton("Reality Bender (Blackout/SlowMo) >", "Apagon Max, tormenta y guerra", Script():CacheMenu(RealityBenderMenu))
 	end
 	if AIOverlord and type(AIOverlord.BuildMenu) == "function" then
-		menu:AddButton("AI Overlord (Control Masivo NPCs)", "Tag, vanish, follow, flee, shoot", function()
+		menu:AddButton("AI Overlord (Control Masivo NPCs) >", "Tag, vanish, follow, flee, shoot", function()
 			return AIOverlord:BuildMenu(PowersRef)
 		end)
 	end
 	menu:AddButton("Recargar Municion y Granadas", "Rellena equipo al 100%", function()
 		pcall(LooterAddAmmo); pcall(LooterAddGrenades); pcall(ReloadWeaponPlayer)
-		SafeNotify("Municion y granadas recargadas")
+		SafeNotify("Municion y granadas recargadas", "on")
 	end)
 
 	return menu

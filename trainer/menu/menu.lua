@@ -35,9 +35,10 @@ include("Armory.lua")
 include("Packs.lua")
 include("WorldQuick.lua")
 include("Character.lua")
+include("CombatAI.lua")
 
 if type(EntityMasterMenu) == "function" then
-	table.insert(SimpleTrainerMenuItems, { "[11] Entity Master", "Spawn hash, escolta y Entity GC", Script():CacheMenu(EntityMasterMenu) })
+	table.insert(SimpleTrainerMenuItems, { "[12] Entity Master", "Spawn rapido/hash, mira y Entity GC", Script():CacheMenu(EntityMasterMenu) })
 end
 
 for _, data in ipairs(SimpleTrainerMenuItems) do

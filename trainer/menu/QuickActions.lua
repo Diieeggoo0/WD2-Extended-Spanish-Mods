@@ -54,35 +54,96 @@ local function QuickActionsMenu()
 	menu:SetTitle("[1] ACCIONES RAPIDAS")
 	AddBackButton(menu)
 
-	AddSection(menu, "Presets")
-	menu:AddButton("Preset: Stealth Mode", "Sin busqueda + Paz con facciones", function()
-		ApplyPreset("Stealth Mode", {
-			god = false, unlimitedAmmo = false, neverWanted = true, autoRepair = false
-		}, QuickPeaceAllFactions)
-	end)
-
-	menu:AddButton("Preset: DedSec God Mode", "God + Municion + BotNet + Sin Retroceso", function()
-		ApplyPreset("DedSec God Mode", {
-			god = true, unlimitedAmmo = true, neverWanted = true, vehicleGod = true, autoRepair = true
+	AddSection(menu, "Presets Pro (1 Clic)")
+	menu:AddButton("Preset: DedSec God Mode (Total)", "God + Municion + BotNet + NoRecoil + Veh", function()
+		ApplyPreset("DedSec God Total", {
+			god = true, unlimitedAmmo = true, infiniteBattery = true,
+			noRecoil = true, droneNoCooldown = true, neverWanted = true,
+			vehicleGod = true, autoRepair = true
 		}, function()
 			if Globals and Globals.FREEROAM then
-				Globals.FREEROAM.Trainer_InfiniteBattery = true
-				Globals.FREEROAM.Trainer_NoRecoil = true
-				Globals.FREEROAM.Trainer_DroneCooldown = true
-				Globals.FREEROAM.Trainer_InfiniteAmmo = true
+				Globals.FREEROAM.Skill_BulletDamageReduction = 2
+				Globals.FREEROAM.Skill_ExplosiveDamageReduction = 2
 			end
 			UnlockMaxBotNet()
+			if type(LooterAddAmmo) == "function" then pcall(LooterAddAmmo) end
+			if type(LooterAddGrenades) == "function" then pcall(LooterAddGrenades) end
 			QuickClearAllSearch()
 		end)
 	end)
 
-	menu:AddButton("Preset: Chaos Mode", "God + Municion + Blackout + TagAll", function()
-		ApplyPreset("Chaos Mode", {
-			god = true, unlimitedAmmo = true, neverWanted = false, vehicleGod = true, autoRepair = true
+	menu:AddButton("Preset: Sigilo Fantasma (Stealth Pro)", "Paz + Sin Poli + Armas Silenciadas + Perks", function()
+		ApplyPreset("Sigilo Fantasma", {
+			god = false, unlimitedAmmo = true, infiniteBattery = true,
+			noRecoil = true, droneNoCooldown = true, neverWanted = true,
+			vehicleGod = false, autoRepair = false
 		}, function()
-			if RealityBender then RealityBender:BlackoutMax() end
+			if Globals and Globals.FREEROAM then
+				Globals.FREEROAM.ctOSChaos_Toggle = 0
+				Globals.FREEROAM.Skill_ElectronicStealth = 2
+				Globals.FREEROAM.Skill_Perks_StealthMelee = 2
+				Globals.FREEROAM.Skill_Perks_DetectionSpeed = 2
+			end
+			if WeaponIDs then
+				local stealthW = { "WD2_Weapon.Tasers.DedSecTaser", "WD2_Weapon.AssaultRifles.DedSecSpecOps" }
+				for _, wk in ipairs(stealthW) do
+					if WeaponIDs[wk] then
+						pcall(ScriptHook.AddInventoryItem, WeaponIDs[wk], 1)
+						if type(EquipItem) == "function" then pcall(EquipItem, WeaponIDs[wk]) end
+					end
+				end
+			end
+			QuickPeaceAllFactions()
+		end)
+	end)
+
+	menu:AddButton("Preset: Caos Total (ctOS + Guerra)", "God + BotNet + ctOS Chaos + Blackout", function()
+		ApplyPreset("Caos Total", {
+			god = true, unlimitedAmmo = true, infiniteBattery = true,
+			noRecoil = true, droneNoCooldown = true, neverWanted = false,
+			vehicleGod = true, autoRepair = true
+		}, function()
+			if Globals and Globals.FREEROAM then
+				Globals.FREEROAM.ctOSChaos_Toggle = 1
+				Globals.FREEROAM.TriggerAmbushNow = 1
+			end
+			if RealityBender then
+				RealityBender:BlackoutMax()
+				if type(RealityBender.StartGangWar) == "function" then RealityBender:StartGangWar() end
+			end
 			if AIOverlord then AIOverlord:TagAll() end
 		end)
+	end)
+
+	menu:AddButton("Preset: Piloto / Carrera Pro", "Sin Trafico + Veh God + Auto-Repair", function()
+		ApplyPreset("Piloto / Carrera Pro", {
+			god = true, neverWanted = true, vehicleGod = true, autoRepair = true
+		}, function()
+			QuickClearAllSearch()
+			if type(ScriptHook.IsWorldSpawnerEnabled) == "function" and type(ScriptHook.ToggleWorldSpawner) == "function" then
+				local ok, on = pcall(ScriptHook.IsWorldSpawnerEnabled)
+				if ok and on then pcall(ScriptHook.ToggleWorldSpawner) end
+			end
+			local p = GetValidPlayer()
+			if p then
+				local okV, v = pcall(GetCurrentVehicleEntityId, p)
+				if okV and v and v ~= GetInvalidEntityId() then
+					pcall(ScriptHook.RepairVehicle, v)
+					pcall(ActivateInvincibility, v)
+				end
+			end
+		end)
+	end)
+
+	menu:AddButton("Preset: Cine / Fotografo Pro", "Atardecer Dorado + DoF + Modo Foto", function()
+		if type(DedSecApplyPhotoPreset) == "function" then DedSecApplyPhotoPreset("sunset") end
+		if type(DedSecIsPhotoModeActive) == "function" and not DedSecIsPhotoModeActive() and type(DedSecTogglePhotoMode) == "function" then
+			DedSecTogglePhotoMode()
+		end
+	end)
+
+	menu:AddButton("Preset: Modo Normal (Limpiar Todo)", "Desactiva cheats y restaura el juego", function()
+		ResetPlayerSafe()
 	end)
 
 	AddSection(menu, "Busqueda y Facciones")

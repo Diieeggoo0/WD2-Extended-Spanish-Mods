@@ -62,55 +62,101 @@ local function PromptSpawnHash(mode, title)
 		if ok and text and #text > 0 then
 			EntityManager:SpawnByHash(text, mode, text)
 		end
-	end, "Hash o Archetype", 64)
+	end)
+end
+
+local function QuickSpawnEntitiesMenu()
+	local menu = UI.SimpleMenu()
+	menu:SetTitle("SPAWN RAPIDO DE ENTIDADES")
+	AddBackButton(menu, EntityMasterRef, "<< Atras (Entity Master)")
+
+	menu:AddButton("Patrulla SFPD (Police.01)", "Spawnea patrulla delante de ti", function()
+		EntityManager:SpawnByHash("Police.01", "front", "Patrulla SFPD")
+	end)
+	menu:AddButton("Blindado Tactico SWAT", "Spawnea furgon SWAT delante de ti", function()
+		EntityManager:SpawnByHash("Police.SWAT", "front", "Blindado SWAT")
+	end)
+	menu:AddButton("Coche Deportivo IA Autonomo", "Spawnea coche IA conduciendo solo", function()
+		local ent = EntityManager:SpawnByHash("Muscle.02.02_Bratva", "front", "Coche_IA")
+		if ent then
+			pcall(ActivateInvincibility, ent)
+			pcall(SetIsVehicleAutonomous, ent, 1)
+		end
+	end)
+	menu:AddButton("Helicoptero Civil", "Spawnea helicoptero donde apuntas", function()
+		EntityManager:SpawnByHash("Air.Helicopter_01_Civilian", "reticle", "Helicoptero")
+	end)
+	menu:AddButton("Ambulancia (Emergencias)", "Spawnea ambulancia delante de ti", function()
+		EntityManager:SpawnByHash("Heavy.Ambulance_01", "front", "Ambulancia")
+	end)
+	menu:AddButton("Camion de Bomberos", "Spawnea camion de bomberos", function()
+		EntityManager:SpawnByHash("Heavy.Firetruck", "front", "Bomberos")
+	end)
+	return menu
 end
 
 function EntityMasterMenu()
 	local menu = UI.SimpleMenu()
 	EntityMasterRef = menu
-	menu:SetTitle("[11] ENTITY MASTER (EXP)")
+	menu:SetTitle("[12] ENTITY MASTER")
 	AddBackButton(menu)
 
-	menu:AddButton("Spawn por Hash (Delante)", "Spawnea hash 5m delante de ti", function()
-		PromptSpawnHash("front", "Hash / Archetype (Delante)")
+	AddSection(menu, "Spawn Rapido y por Hash")
+	menu:AddButton("Spawn Rapido (Policia/SWAT/Heli) >", "Spawnea entidades listas en 1 clic", Script():CacheMenu(QuickSpawnEntitiesMenu))
+	menu:AddButton("Spawn por Hash o Nombre (Delante)", "Acepta Hash o nombre (ej: Police.02)", function()
+		PromptSpawnHash("front", "Hash o Nombre (Delante)")
 	end)
-	menu:AddButton("Spawn por Hash (En Mira)", "Spawnea donde apuntas con mira", function()
-		PromptSpawnHash("reticle", "Hash / Archetype (Mira)")
+	menu:AddButton("Spawn por Hash o Nombre (En Mira)", "Spawnea exactamente donde apuntas", function()
+		PromptSpawnHash("reticle", "Hash o Nombre (Mira)")
 	end)
-	menu:AddButton("Spawn por Hash (En Jugador)", "Spawnea en tu posicion exacta", function()
-		PromptSpawnHash("player", "Hash / Archetype (Jugador)")
+	menu:AddButton("Spawn por Hash o Nombre (En Ti)", "Spawnea en tu posicion exacta", function()
+		PromptSpawnHash("player", "Hash o Nombre (Jugador)")
 	end)
-	menu:AddButton("Lista de Entidades Spawneadas", "TP, seguir, congelar o borrar", SpawnedListMenu)
+
+	AddSection(menu, "Acciones en la Mira")
 	menu:AddButton("Inspeccionar Entidad en Mira", "Imprime ID, Clase y Hash en F1", function()
 		EntityManager:InspectReticleTarget()
 	end)
-	menu:AddButton("Mira: Hacer que NPC me Siga (Escolta)", "Convierte NPC apuntado en escolta", function()
+	menu:AddButton("Mira: Escolta Invencible (Seguir)", "Convierte NPC en escolta aliado", function()
 		local ent = EntityManager:GetTargetOrNearest()
 		if ent then
 			EntityManager:SetInvincible(ent, true)
 			EntityManager:MakeFollowPlayer(ent)
-			SafeNotify("Escolta invencible asignado")
+			SafeNotify("Escolta invencible asignado", "on")
+		else
+			SafeNotify("Apunta a un NPC cercano primero", "danger")
 		end
 	end)
-	menu:AddButton("Mira: Vehiculo Autonomo ON", "Convierte coche apuntado en IA", function()
+	menu:AddButton("Mira: Vehiculo Autonomo ON", "Activa conduccion IA en objetivo", function()
 		local ent = EntityManager:GetTargetOrNearest()
 		if ent then
 			pcall(SetIsVehicleAutonomous, ent, 1)
-			SafeNotify("Vehiculo autonomo activado")
+			SafeNotify("Vehiculo autonomo: ON", "on")
+		else
+			SafeNotify("Apunta a un vehiculo primero", "danger")
 		end
 	end)
-	menu:AddButton("Mira: Congelar Entidad", "Desactiva fisicas del objetivo", function()
+	menu:AddButton("Mira: Congelar Fisicas", "Inmoviliza la entidad apuntada", function()
 		local ent = EntityManager:GetTargetOrNearest()
-		if ent then EntityManager:SetFrozen(ent, true) end
+		if ent then EntityManager:SetFrozen(ent, true) else SafeNotify("Apunta a una entidad", "danger") end
 	end)
-	menu:AddButton("Mira: Eliminar Entidad", "Borra la entidad de tu mira", function()
+	menu:AddButton("Mira: Descongelar Fisicas", "Restaura fisicas del objetivo", function()
+		local ent = EntityManager:GetTargetOrNearest()
+		if ent then EntityManager:SetFrozen(ent, false) else SafeNotify("Apunta a una entidad", "danger") end
+	end)
+	menu:AddDangerButton("Mira: Eliminar Entidad", "Borra la entidad de tu mira", function()
 		local ent = EntityManager:GetTargetOrNearest()
 		if ent then
 			pcall(RemoveEntity, ent)
-			SafeNotify("Objetivo eliminado")
+			SafeNotify("Objetivo eliminado", "on")
+		else
+			SafeNotify("Apunta a una entidad primero", "danger")
 		end
 	end)
-	menu:AddButton("Clear All Entities (GC Total)", "Elimina todas las spawneadas", function()
+
+	AddSection(menu, "Gestion y Limpieza (GC)")
+	menu:AddButton("Lista de Entidades Spawneadas >", "TP, seguir, congelar o borrar", SpawnedListMenu)
+	menu:AddButton("Clear All Entities (GC Total)", "Elimina todas las spawneadas (+FPS)", function()
 		EntityManager:ClearAll()
 	end)
 

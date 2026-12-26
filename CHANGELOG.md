@@ -2,6 +2,22 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.4.0] - 2026-12-26
+
+### Añadido y Mejorado
+- **Fuente Gruesa de Alta Legibilidad (`trainer/ui/Menu.lua`, `Theme.lua`, `Storage.lua`, `Favorites.lua`):**
+  - Nuevo renderizado de trazo grueso (`minW = 2 px` + sombra nítida) activado por defecto para leer todo el menú sin esfuerzo en 1080p/1440p/4K (alternable en `Ajustes de Interfaz (UI Pro)` → `Fuente Gruesa`).
+- **Todas las Categorías Ordenadas con Secciones + Nueva Categoría `[11] Combate, IA y Facciones`:**
+  - Separadores limpios (`AddSection`) en las **13 categorías** (*Garaje*, *Teletransporte*, *Armería*, *Packs*, *Mundo*, *Personaje*, *Poderes*, *Entity Master* y la nueva **`[11] Combate, IA y Facciones`** con TagAll, Tregua/Aliados/Guerra Total, Escolta y AI Overlord).
+- **Garaje DedSec Reorganizado y Arreglado (`trainer/menu/Vehicle.lua`):**
+  - Ordenado en *Showroom y Favoritos*, *Mi Vehículo Actual (Customs)*, *Acciones en Mira e IA* y *Mantenimiento*.
+  - `DedSec Customs` siempre accesible (incluso a pie para activar Indestructible/Auto-Reparar/75+ Pinturas) y `Invocar Coche Autónomo` corregido con `VehicleArchetype["Muscle.02.02_Bratva"]`.
+- **Entity Master 100 % Funcional (`trainer/entity/EntityManager.lua`, `EntityBrowser.lua`):**
+  - `SpawnByHash` inteligente: resuelve nombres de `VehicleArchetype` (ej. `Police.02`), hashes numéricos y strings.
+  - Nuevo submenú **`Spawn Rápido (Policia/SWAT/Heli)`**, filtro mejorado en `GetTargetOrNearest()` (ignora jugador, tu coche actual y `MapIcon.*`) y añadido **`Mira: Descongelar Fisicas`**.
+- **6 Presets Pro Reales y Completos (`trainer/menu/QuickActions.lua`):**
+  - *DedSec God Total*, *Sigilo Fantasma (Stealth Pro con armas silenciadas + perks sigilo)*, *Caos Total (ctOS + Blackout + Guerra)*, *Piloto / Carrera Pro*, *Cine / Fotógrafo Pro* y *Modo Normal (Limpiar Todo)*.
+
 ## [7.3.2] - 2026-12-26
 
 ### Arreglado

@@ -423,6 +423,15 @@ local function UISettingsSubMenu()
 		SafeNotify(string.format("Escala UI: %d%%", math.floor(nxt * 100 + 0.5)))
 	end)
 
+	local boldIdx = menu:AddCheckbox("Fuente Gruesa (Alta Legibilidad)", "Engrosa la letra con sombra nitida", function(_, _, _, _, enabled)
+		if Storage and Storage.Data then
+			Storage.Data.UIBoldFont = enabled
+			Storage:Save()
+		end
+		if DedSecTheme then DedSecTheme.boldFont = enabled end
+		SafeNotify(enabled and "Fuente Gruesa: ON" or "Fuente Fina: ON")
+	end)
+
 	if menu.AddSeparator then menu:AddSeparator("Modo de Interfaz") end
 
 	local classicIdx = menu:AddCheckbox("Modo Clasico (UI.SimpleMenu)", "Usa menu clasico al recargar scripts", function(_, _, _, _, enabled)
@@ -461,6 +470,7 @@ local function UISettingsSubMenu()
 		local sc = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0
 		menu:SetEntryText(scaleIdx, string.format("Escala de Interfaz: %d%%", math.floor(sc * 100 + 0.5)))
 		menu:SetChecked(hudBarIdx, Storage and Storage.Data and Storage.Data.ShowTelemetryHUD == true or false)
+		menu:SetChecked(boldIdx, not (Storage and Storage.Data and Storage.Data.UIBoldFont == false))
 		menu:SetChecked(autoSaveIdx, not (Storage and Storage.Data and Storage.Data.AutoRestoreLastSession == false))
 		local isClassic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true)
 		menu:SetChecked(classicIdx, isClassic)

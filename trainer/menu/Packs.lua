@@ -205,10 +205,13 @@ local function PacksMenu()
 	menu:SetTitle("[8] PACKS DE ROPA Y MODELOS")
 	AddBackButton(menu)
 
-	menu:AddButton("Buscar en Todos (" .. #DedSecOutfitPresets .. " Packs)", "Buscador global instantaneo", Script():CacheMenu(AllPacksSearchMenu))
-	menu:AddButton("Outfit Saver (5 Slots)", "Guarda, nombra y carga outfits", OutfitSaverMenu)
-	menu:AddButton("Armario y Quitar Restricciones", "Abrir armario y desbloquear ropa", Script():CacheMenu(WardrobeToolsMenu))
-	menu:AddButton("Model Tools Avanzados", "String directo, HumanConfig, reset", Script():CacheMenu(ModelToolsMenu))
+	AddSection(menu, "Buscador, Saver y Herramientas")
+	menu:AddButton("Buscar en Todos (" .. #DedSecOutfitPresets .. " Packs) >", "Buscador global instantaneo", Script():CacheMenu(AllPacksSearchMenu))
+	menu:AddButton("Outfit Saver (5 Slots) >", "Guarda, nombra y carga outfits", OutfitSaverMenu)
+	menu:AddButton("Armario y Quitar Restricciones >", "Abrir armario y desbloquear ropa", Script():CacheMenu(WardrobeToolsMenu))
+	menu:AddButton("Model Tools Avanzados >", "String directo, HumanConfig, reset", Script():CacheMenu(ModelToolsMenu))
+
+	AddSection(menu, "Packs por Categoria")
 
 	for _, cat in ipairs(CategoryOrder) do
 		local count = #CategorizedPacks[cat]

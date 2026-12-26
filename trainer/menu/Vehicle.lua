@@ -355,9 +355,11 @@ local function DedSecCustomsMenu()
 	menu:SetTitle("DEDSEC CUSTOMS (MI COCHE)")
 	AddBackButton(menu, VehMenuRef, "<< Atras (Garaje)")
 
+	AddSection(menu, "Taller y Personalizacion")
 	menu:AddButton("Reparar al 100%", "Repara carroceria y motor", function()
 		local v = GetCurVeh()
-		if v ~= GetInvalidEntityId() then pcall(ScriptHook.RepairVehicle, v); SafeNotify("Vehiculo reparado 100%") end
+		if v ~= GetInvalidEntityId() then pcall(ScriptHook.RepairVehicle, v); SafeNotify("Vehiculo reparado 100%", "on")
+		else SafeNotify("Sube a un vehiculo primero", "danger") end
 	end)
 	menu:AddButton("Desbloquear 75+ Pinturas Oficiales", "Aplica pinturas en Coche a la Carta", function()
 		if ItemVehicleDecals then
@@ -365,17 +367,20 @@ local function DedSecCustomsMenu()
 			for _, id in pairs(ItemVehicleDecals) do
 				if type(id) == "string" then pcall(ScriptHook.AddInventoryItem, id, 1); n = n + 1 end
 			end
-			SafeNotify(string.format("Desbloqueadas %d pinturas", n))
+			SafeNotify(string.format("Desbloqueadas %d pinturas", n), "on")
 		end
 	end)
 	menu:AddButton("Cambiar Matricula", "Matricula personalizada (max 6)", function()
 		UI.SimpleTextInput("Matricula Personalizada", function(success, text)
 			if success then
 				local v = GetCurVeh()
-				if v ~= GetInvalidEntityId() then pcall(ScriptHook.SetVehicleLicensePlateText, v, text); SafeNotify("Matricula: " .. text) end
+				if v ~= GetInvalidEntityId() then pcall(ScriptHook.SetVehicleLicensePlateText, v, text); SafeNotify("Matricula: " .. text, "on")
+				else SafeNotify("Sube a un vehiculo primero", "danger") end
 			end
-		end, "Maximo 6 caracteres", 6)
+		end)
 	end)
+
+	AddSection(menu, "Proteccion y Motor")
 	local godIdx = menu:AddCheckbox("Vehiculo Indestructible", "Inmune a choques y balas", function(_, _, _, _, enabled)
 		Script().VehicleGod = enabled
 		local v = GetCurVeh()
@@ -390,7 +395,9 @@ local function DedSecCustomsMenu()
 	end)
 	local engineIdx = menu:AddCheckbox("Motor Encendido", "Enciende o apaga el motor", function(_, _, _, _, enabled) local v = GetCurVeh(); if v ~= GetInvalidEntityId() then pcall(ScriptHook.EnableVehicleEngine, v, enabled) end end)
 	local sirenIdx = menu:AddCheckbox("Sirena Policial", "Activa o desactiva la sirena", function(_, _, _, _, enabled) local v = GetCurVeh(); if v ~= GetInvalidEntityId() then pcall(ScriptHook.EnableVehicleSiren, v, enabled) end end)
-	menu:AddButton("Luces del Vehiculo", "Largas, emergencias y foco", Script():CacheMenu(VehicleLightsCleanMenu))
+
+	AddSection(menu, "Controles y Luces")
+	menu:AddButton("Luces del Vehiculo >", "Largas, emergencias y foco", Script():CacheMenu(VehicleLightsCleanMenu))
 	menu:AddButton("Enderezar / Voltear Vehiculo", "Pone el coche sobre sus ruedas", function()
 		local v = GetCurVeh()
 		if v ~= GetInvalidEntityId() then
@@ -426,33 +433,52 @@ local function VehicleMenu()
 	menu:SetTitle("[6] GARAJE DEDSEC")
 	AddBackButton(menu)
 
+	AddSection(menu, "Showroom y Favoritos")
 	local warpIdx = menu:AddCheckbox("Entrar al Spawnear / Confirmar", "Te sube automaticamente al coche", function(_, _, _, _, enabled)
 		Script().WarpIntoSpawnedVehicles = enabled
 		if Storage then Storage.Data.WarpIntoSpawnedVehicles = enabled; Storage:Save() end
 	end)
-	menu:AddButton("Showroom 3D / Spawnear Vehiculo", "Vista previa 3D donde apuntas", Script():CacheMenu(SpawnCategoriesMenu))
+	menu:AddButton("Showroom 3D / Spawnear Vehiculo >", "Vista previa 3D donde apuntas", Script():CacheMenu(SpawnCategoriesMenu))
 	menu:AddButton("Mis Vehiculos Favoritos (Disco) >", "Guarda y spawnea tus coches favoritos", FavoriteVehiclesMenu)
 	menu:AddButton("TP a Mi Ultimo Vehiculo", "Vuelve al ultimo coche que condujiste", function()
 		if type(DedSecTeleportToLastVehicle) == "function" then DedSecTeleportToLastVehicle() end
 	end)
+
+	AddSection(menu, "Mi Vehiculo Actual (Customs)")
+	menu:AddButton("DedSec Customs (Taller Completo) >", "Indestructible, pinturas, luces y motor", Script():CacheMenu(DedSecCustomsMenu))
+	menu:AddButton("Reparar Mi Vehiculo 100%", "Repara tu coche actual al instante", function()
+		local v = GetCurVeh()
+		if v ~= GetInvalidEntityId() then
+			pcall(ScriptHook.RepairVehicle, v)
+			SafeNotify("Vehiculo reparado 100%", "on")
+		else
+			SafeNotify("Sube a un vehiculo primero", "danger")
+		end
+	end)
+
+	AddSection(menu, "Acciones en Mira e IA")
 	menu:AddButton("Clonar Vehiculo al que Apuntas", "Copia exacta del coche en mira", DedSecCloneTargetVehicle)
-	menu:AddButton("Invocar Coche Autonomo en Calle", "Spawnea coche IA con conductor cerca", function()
+	menu:AddButton("Invocar Coche Autonomo en Calle", "Spawnea coche IA conduciendo cerca", function()
 		local x, y, z = GetLookSpawnCoords()
 		if not x then return end
-		local ok, veh = pcall(SpawnEntityFromArchetype, "Vehicle.Speed_01", x, y, z + 0.5, 0, 0, 0)
+		local arch = (VehicleArchetype and VehicleArchetype["Muscle.02.02_Bratva"]) or "Muscle.02.02_Bratva"
+		local ok, veh = pcall(SpawnEntityFromArchetype, arch, x, y, z + 0.5, 0, 0, 0)
 		if ok and veh and veh ~= GetInvalidEntityId() then
 			if EntityManager then EntityManager:Track(veh, "Escolta_IA") end
 			pcall(ActivateInvincibility, veh)
+			pcall(SetVehicleLockState, veh, 1)
 			pcall(SetIsVehicleAutonomous, veh, 1)
-			SafeNotify("Coche autonomo invocado")
+			SafeNotify("Coche autonomo invocado", "on")
+		else
+			SafeNotify("No se pudo invocar coche IA", "danger")
 		end
 	end)
-	local customsIdx = menu:AddButton("DedSec Customs (Mi Vehiculo)", "Reparar, pinturas, matricula y luces", Script():CacheMenu(DedSecCustomsMenu))
-	menu:AddButton("Limpiar Vehiculos Spawneados", "Elimina coches generados (+FPS)", DedSecCleanSpawnedVehicles)
+
+	AddSection(menu, "Mantenimiento")
+	menu:AddButton("Limpiar Vehiculos Spawneados (GC)", "Elimina coches generados (+FPS)", DedSecCleanSpawnedVehicles)
 
 	menu:OnUpdate(function()
 		menu:SetChecked(warpIdx, Script().WarpIntoSpawnedVehicles)
-		menu:SetEntryEnabled(customsIdx, IsPlayerInVehicle())
 	end)
 	return menu
 end

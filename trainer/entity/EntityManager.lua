@@ -83,19 +83,55 @@ end
 function EntityManager:SpawnByHash(hashStr, mode, label)
 	local x, y, z = self:GetSpawnCoords(mode or "front")
 	if not x then
-		SafeNotify("Jugador no disponible")
+		SafeNotify("Jugador no disponible", "danger")
 		return nil
 	end
-	local ok, ent = pcall(ScriptHook.SpawnEntityFromArchetypeHash, tostring(hashStr), x, y, z, 0, 0, 0)
-	if not ok or not ent or ent == GetInvalidEntityId() then
-		ok, ent = pcall(SpawnEntityFromArchetype, tostring(hashStr), x, y, z, 0, 0, 0)
-	end
-	if not ok or not ent or ent == GetInvalidEntityId() then
-		SafeNotify("Error al spawnear hash")
+	local raw = tostring(hashStr or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	if raw == "" then
+		SafeNotify("Escribe un Hash o Archetype valido", "danger")
 		return nil
 	end
-	self:Track(ent, label or hashStr)
-	SafeNotify("Spawneado: " .. tostring(label or hashStr))
+
+	local ok, ent = false, nil
+	-- 1. Si coincide con VehicleArchetype (exacto o parcial)
+	if type(VehicleArchetype) == "table" then
+		local arch = VehicleArchetype[raw]
+		if not arch then
+			local low = string.lower(raw)
+			for k, v in pairs(VehicleArchetype) do
+				if string.lower(k) == low or string.find(string.lower(k), low, 1, true) then
+					arch = v
+					label = label or k
+					break
+				end
+			end
+		end
+		if arch then
+			ok, ent = pcall(SpawnEntityFromArchetype, arch, x, y, z, 0, 0, 0)
+		end
+	end
+
+	-- 2. Intentar por hash numerico o string
+	if not ok or not ent or ent == GetInvalidEntityId() then
+		local num = tonumber(raw)
+		if num then
+			ok, ent = pcall(ScriptHook.SpawnEntityFromArchetypeHash, num, x, y, z, 0, 0, 0)
+		end
+	end
+	if not ok or not ent or ent == GetInvalidEntityId() then
+		ok, ent = pcall(ScriptHook.SpawnEntityFromArchetypeHash, raw, x, y, z, 0, 0, 0)
+	end
+	if not ok or not ent or ent == GetInvalidEntityId() then
+		ok, ent = pcall(SpawnEntityFromArchetype, raw, x, y, z, 0, 0, 0)
+	end
+	if not ok or not ent or ent == GetInvalidEntityId() then
+		SafeNotify("No se pudo spawnear: " .. raw, "danger")
+		return nil
+	end
+
+	pcall(SetVehicleLockState, ent, 1)
+	self:Track(ent, label or raw)
+	SafeNotify("Spawneado: " .. tostring(label or raw), "on")
 	return ent
 end
 
@@ -155,15 +191,37 @@ function EntityManager:SetInvincible(entId, on)
 end
 
 function EntityManager:GetTargetOrNearest()
-	local ok, ent = pcall(GetReticleHitEntity)
-	if ok and IsValidEnt(ent) then return ent end
 	local plyId = GetValidPlayer()
+	local myVeh = nil
+	if plyId then
+		local okV, v = pcall(GetCurrentVehicleEntityId, plyId)
+		if okV and v and v ~= GetInvalidEntityId() then myVeh = v end
+	end
+
+	local ok, ent = pcall(GetReticleHitEntity)
+	if ok and IsValidEnt(ent) and ent ~= plyId and ent ~= myVeh then
+		return ent
+	end
 	if not plyId then return nil end
-	local okList, list = pcall(ScriptHook.GetEntitiesInRange, plyId, 15.0)
+
+	local okList, list = pcall(ScriptHook.GetEntitiesInRange, plyId, 18.0)
 	if okList and type(list) == "table" then
+		local fallback = nil
 		for _, id in ipairs(list) do
-			if id ~= plyId and IsValidEnt(id) then return id end
+			if id ~= plyId and id ~= myVeh and IsValidEnt(id) then
+				local _, ename = pcall(GetEntityName, id)
+				local isIcon = (type(ename) == "string" and string.sub(ename, 1, 8) == "MapIcon.")
+				if not isIcon then
+					local _, cls = pcall(ScriptHook.GetEntityClassName, id)
+					local lowCls = string.lower(tostring(cls or ""))
+					if lowCls:find("pawn", 1, true) or lowCls:find("veh", 1, true) or lowCls:find("npc", 1, true) then
+						return id
+					end
+					if not fallback then fallback = id end
+				end
+			end
 		end
+		return fallback
 	end
 	return nil
 end

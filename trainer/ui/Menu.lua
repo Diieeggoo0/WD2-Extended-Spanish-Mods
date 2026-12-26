@@ -630,13 +630,34 @@ function M.text(x, cy, s, c, font)
 	if not s or s == "" then return end
 	font = font or DedSecFont.body
 	local y = cy - font.capTop - font.capH / 2
+	local bold = (M.T and M.T.boldFont ~= false)
+	local boost = bold and 0.65 or 0
+	local minW = bold and 2 or 1
+
+	if bold and c[4] and c[4] > 180 then
+		d3d.SetColor(0, 0, 0, 115)
+		local spen = x + 1
+		for ch in s:gmatch(M.CHAR) do
+			local g = font.g[ch] or font.g["?"]
+			for i = 2, #g, 4 do
+				local x1, y1 = M.px(spen + g[i]), M.px(y + g[i + 1] + 1)
+				local rw = math.max(minW, M.px(spen + g[i] + g[i + 2] + boost) - x1)
+				local rh = math.max(1, M.px(y + g[i + 1] + 1 + g[i + 3]) - y1)
+				d3d.DrawRect(x1, y1, rw, rh)
+			end
+			spen = spen + g[1]
+		end
+	end
+
 	d3d.SetColor(c[1], c[2], c[3], c[4])
 	local pen = x
 	for ch in s:gmatch(M.CHAR) do
 		local g = font.g[ch] or font.g["?"]
 		for i = 2, #g, 4 do
 			local x1, y1 = M.px(pen + g[i]), M.px(y + g[i + 1])
-			d3d.DrawRect(x1, y1, math.max(1, M.px(pen + g[i] + g[i + 2]) - x1), math.max(1, M.px(y + g[i + 1] + g[i + 3]) - y1))
+			local rw = math.max(minW, M.px(pen + g[i] + g[i + 2] + boost) - x1)
+			local rh = math.max(1, M.px(y + g[i + 1] + g[i + 3]) - y1)
+			d3d.DrawRect(x1, y1, rw, rh)
 		end
 		pen = pen + g[1]
 	end

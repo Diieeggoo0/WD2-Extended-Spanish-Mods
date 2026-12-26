@@ -87,31 +87,36 @@ local function WorldQuickMenu()
 	WorldRef = menu
 	menu:SetTitle("[9] MUNDO Y CLIMA")
 	AddBackButton(menu)
-	menu:AddButton("Hora del Dia y Timelapse", "Amanecer, noche y ciclo acelerado", QuickTimeMenu)
-	menu:AddButton("Camara Lenta / Velocidad", "0.25x, 0.5x, Normal, 1.5x, 2x", Script():CacheMenu(QuickSlowMoMenu))
-	menu:AddButton("Clima y Tormenta de Arena", "Buscador + clima dinamico", Script():CacheMenu(QuickWeatherMenu))
+	AddSection(menu, "Tiempo y Velocidad")
+	menu:AddButton("Hora del Dia y Timelapse >", "Amanecer, noche y ciclo acelerado", QuickTimeMenu)
+	menu:AddButton("Camara Lenta / Velocidad >", "0.25x, 0.5x, Normal, 1.5x, 2x", Script():CacheMenu(QuickSlowMoMenu))
+
+	AddSection(menu, "Clima y Atmosfera")
+	menu:AddButton("Clima y Tormenta de Arena >", "Buscador + clima dinamico", Script():CacheMenu(QuickWeatherMenu))
 	menu:AddButton("Calles Mojadas (Reflejos): ON", "Activa efecto asfalto mojado", function()
-		if type(StartAfterRain) == "function" then pcall(StartAfterRain); ScriptHook.ShowNotification("Calles mojadas: ON") end
+		if type(StartAfterRain) == "function" then pcall(StartAfterRain); SafeNotify("Calles mojadas: ON", "on") end
 	end)
 	menu:AddButton("Calles Mojadas (Reflejos): OFF", "Desactiva efecto asfalto mojado", function()
-		if type(StopAfterRain) == "function" then pcall(StopAfterRain); ScriptHook.ShowNotification("Calles mojadas: OFF") end
+		if type(StopAfterRain) == "function" then pcall(StopAfterRain); SafeNotify("Calles mojadas: OFF", "off") end
 	end)
+	menu:AddButton("Motion Blur (Desenfoque): OFF", "Quita el desenfoque al mover camara", function()
+		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 0); SafeNotify("Motion Blur: OFF", "off") end
+	end)
+	menu:AddButton("Motion Blur (Desenfoque): ON", "Restaura desenfoque de movimiento", function()
+		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 1); SafeNotify("Motion Blur: ON", "on") end
+	end)
+
+	AddSection(menu, "Ciudad, Trafico y Policia")
 	local spawnerIdx = menu:AddCheckbox("Trafico y Peatones (Spawner)", "Desactivalo para ciudad vacia (+FPS)", function()
 		if ScriptHook.ToggleWorldSpawner then
 			ScriptHook.ToggleWorldSpawner()
 			local st = ScriptHook.IsWorldSpawnerEnabled and ScriptHook.IsWorldSpawnerEnabled()
-			ScriptHook.ShowNotification(st and "Trafico y Peatones: ON" or "Ciudad Vacia (Spawner OFF)")
+			SafeNotify(st and "Trafico y Peatones: ON" or "Ciudad Vacia (Spawner OFF)")
 		end
 	end)
-	menu:AddButton("Semaforos Globales", "Hackea todos los semaforos", Script():CacheMenu(QuickTrafficMenu))
-	menu:AddButton("Motion Blur (Desenfoque): OFF", "Quita el desenfoque al mover camara", function()
-		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 0); ScriptHook.ShowNotification("Motion Blur: OFF") end
-	end)
-	menu:AddButton("Motion Blur (Desenfoque): ON", "Restaura desenfoque de movimiento", function()
-		if type(EnableMotionBlur) == "function" then pcall(EnableMotionBlur, 1); ScriptHook.ShowNotification("Motion Blur: ON") end
-	end)
-	menu:AddButton("Desactivar Policia (Sistema)", "La policia no te perseguira", function() FelonySystemEnable(false); ScriptHook.ShowNotification("Policia DESACTIVADA") end)
-	menu:AddButton("Activar Policia (Sistema)", "Restaura el sistema de policia", function() FelonySystemEnable(true); ScriptHook.ShowNotification("Policia ACTIVADA") end)
+	menu:AddButton("Semaforos Globales >", "Hackea todos los semaforos", Script():CacheMenu(QuickTrafficMenu))
+	menu:AddButton("Desactivar Policia (Sistema)", "La policia no te perseguira", function() FelonySystemEnable(false); SafeNotify("Policia DESACTIVADA", "off") end)
+	menu:AddButton("Activar Policia (Sistema)", "Restaura el sistema de policia", function() FelonySystemEnable(true); SafeNotify("Policia ACTIVADA", "on") end)
 
 	menu:OnUpdate(function()
 		if ScriptHook.IsWorldSpawnerEnabled then

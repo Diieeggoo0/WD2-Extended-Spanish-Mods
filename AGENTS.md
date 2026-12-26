@@ -7,7 +7,7 @@
 - **Live Game Trainer Path:** `D:\[Juegos]\WATCH_DOGS2\bin\ScriptHook\data\scripts\trainer`
 - **Desktop Launcher:** `C:\Users\PC-D13g0\Desktop\Watch_Dogs_2_Launcher.bat`
 - **Game Root:** `D:\[Juegos]\WATCH_DOGS2`
-- **Current Version:** `v7.3.1` (Red Engine × DedSec Pro UI + Launcher Pro v7.0; companion standalone mod: `Watch-Dogs-2-Police-Mod-SFPDFR`)
+- **Current Version:** `v7.4.0` (Red Engine × DedSec Pro UI + Bold Font + 13 Sectioned Categories + Launcher Pro v7.0; companion standalone mod: `Watch-Dogs-2-Police-Mod-SFPDFR`)
 
 ## 2. Architecture
 - **`trainer/ui/` (`v7.0.0`):** `Theme.lua`, `Menu.lua`, `Font.lua` — 2-column Red Engine × DedSec Pro UI, 4 persistent themes (`UITheme` / `UIClassicMode` / `UIScale` / `ShowTelemetryHUD` in `Storage.lua`), root multi-category global `Tab` search + per-submenu `Tab` filter, optional live Telemetry Mini HUD (`HH:MM`, `km/h`, coords, active pills when menu closed), sidebar active dots across all live categories, 1080p/1440p/4K scaling, single-table (`local M = {}`) to stay under Lua 5.1 upvalue limits.
@@ -29,7 +29,8 @@
   - `[8] Packs.lua` (61 verified outfits/characters in 7 categories + search + Outfit Saver)
   - `[9] WorldQuick.lua` (Time/Timelapse, SlowMo, Weather/Sandstorm, After-Rain, Traffic/Peds, Motion Blur)
   - `[10] Character.lua` (Photo Mode Pro, 13 Cinematic Cameras + DoF, FreeCam, HUD/Minimap, Drone/Jumper RC)
-  - `[11] EntityBrowser.lua` & `entity/EntityManager.lua` (Spawn by hash, dynamic entity list, invincible bodyguard, Entity GC)
+  - `[11] CombatAI.lua` (Dedicated Combat, AI Overlord, Escort, TagAll, Allied/Truce/Gang War faction controls)
+  - `[12] EntityBrowser.lua` & `entity/EntityManager.lua` (Quick Spawn presets, smart Hash/Name spawn, filtered target picker, Freeze/Unfreeze, Entity GC)
 - **`trainer/commands/`:** `dedsec_pro.lua` (`tp <lugar>`, `camreset`, `photomode`, `cloneveh`, `cleanmission`, `save`, etc.) and `dev_dumper.lua` (`dumpfuncs`, `dumpall`, `inspect`, `scanmarker`, `scanmissions`).
 - **`launcher/Watch_Dogs_2_Launcher.bat` (v7.0):** Normal/Online mode, WD2E Spanish mode, dynamic `patch3` mod picker, Solo ScriptHook mode, 1-Click Backup & Restore Manager (`2688` + `dedsec_settings.lua` + `WD2E_Config.txt` with pre-restore safety snapshot), GitHub Auto-Updater with pre-update backup, Visual `WD2E_Config.txt` Editor, and Health "Doctor" (with `ScriptHook\config.json` `enableAutoRefresh` + Ubisoft Connect Overlay auto-fixers).
 - **`docs/`:** `INSTALL_GUIDE.md`, `USAGE_GUIDE.md`, `COMPATIBLE_MODS.md`, `images/launcher_pro.png`.

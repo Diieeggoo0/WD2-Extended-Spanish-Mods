@@ -4,6 +4,7 @@ Storage = {
 		UITheme = "dedsec",
 		UIClassicMode = false,
 		UIScale = 1.0,
+		UIBoldFont = true,
 		ShowTelemetryHUD = false,
 		AutoRestoreLastSession = true,
 		AutoLoadProfile = 0,
@@ -60,6 +61,7 @@ function Storage:Save()
 	f:write(string.format("\tUITheme = %s,\n", EscapeStr(self.Data.UITheme or "dedsec")))
 	f:write(string.format("\tUIClassicMode = %s,\n", tostring(self.Data.UIClassicMode == true)))
 	f:write(string.format("\tUIScale = %.2f,\n", tonumber(self.Data.UIScale) or 1.0))
+	f:write(string.format("\tUIBoldFont = %s,\n", tostring(self.Data.UIBoldFont ~= false)))
 	f:write(string.format("\tShowTelemetryHUD = %s,\n", tostring(self.Data.ShowTelemetryHUD == true)))
 	f:write(string.format("\tAutoRestoreLastSession = %s,\n", tostring(self.Data.AutoRestoreLastSession ~= false)))
 	f:write(string.format("\tAutoLoadProfile = %d,\n", math.floor(tonumber(self.Data.AutoLoadProfile) or 0)))
@@ -191,6 +193,7 @@ function Storage:Load()
 		local sc = tonumber(tbl.UIScale)
 		if sc >= 0.75 and sc <= 1.35 then self.Data.UIScale = sc end
 	end
+	if tbl.UIBoldFont ~= nil then self.Data.UIBoldFont = (tbl.UIBoldFont == true) end
 	if tbl.ShowTelemetryHUD ~= nil then self.Data.ShowTelemetryHUD = (tbl.ShowTelemetryHUD == true) end
 	if tbl.AutoRestoreLastSession ~= nil then self.Data.AutoRestoreLastSession = (tbl.AutoRestoreLastSession == true) end
 	if tonumber(tbl.AutoLoadProfile) ~= nil then self.Data.AutoLoadProfile = math.floor(tonumber(tbl.AutoLoadProfile)) end
