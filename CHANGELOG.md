@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.2.0] - 2026-12-26
+
+### Añadido
+- **Auto-Guardado y Auto-Restauración Instantánea de Todos los Ajustes (`Storage.lua`, `StateWatcher.lua`, `Favorites.lua`):**
+  - Cada vez que activas o desactivas cualquier permiso/cheat (*Modo Dios*, *Munición Infinita*, *BotNet Infinita*, *No Recoil*, *Dron Sin Cooldown*, *Nunca Buscado*, *Vehículo Indestructible*, *Auto-Reparación*, *Noclip*, *Ciudad Vacía*, toggles en vivo de WD2E y las *41 Ventajas WD2E*), el estado completo se guarda automáticamente en `ScriptHook/data/dedsec_settings.lua` (`LastSessionStates`).
+  - Al reiniciar el juego o ejecutar `reloadall` en `F1`, el Trainer restaura automáticamente todos los permisos que tenías activos la última vez (controlable desde `Ajustes de Interfaz (UI Pro)` → `Auto-Guardar Ultimos Ajustes`, activado por defecto).
+- **Puntos de Rango en la Clasificación (`Recluta -> Maestro`) en `[3] Desbloqueos y Progreso` → `XP, Reputacion, Recluta y Divisas` (`trainer/menu/Unlocks.lua`):**
+  - `+Puntos Operaciones Coop. (x1 / x10)` (`CoopStories.Coop.Elite/Insane/Hard` + `Coop_Optional_objectives`).
+  - `+Puntos Invasiones Hackeo (x10)` (`OnlineHacking.*`), `+Puntos Cazarrecompensas (x10)` (`BountyMissionReward.*`) y `+Puntos Showd0wn (x10)` (`Showd0wn.Winner_Followers`).
+  - `Premios Clasificacion y Temporadas 1-12` (`Leaderboard_Bundle` + ropa `OnlineSeason01..12` + `OnlineBounty` + `OnlineHacker`).
+- **Nuevos comandos en Consola `F1` (`trainer/commands/dedsec_pro.lua`):** `cooprank <veces>` y `rankall`.
+
 ## [7.1.0] - 2026-12-26
 
 ### Añadido

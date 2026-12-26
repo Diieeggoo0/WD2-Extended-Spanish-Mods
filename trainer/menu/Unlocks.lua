@@ -1,5 +1,5 @@
 -- ============================================================================
--- [3] DESBLOQUEOS, XP, REPUTACION Y VENTAJAS WD2E - DedSec Trainer Pro v7.1.0
+-- [3] DESBLOQUEOS, XP, REPUTACION Y CLASIFICACION - DedSec Trainer Pro v7.2.0
 -- ============================================================================
 if not SafeNotify then include("utils.lua") end
 
@@ -201,9 +201,89 @@ function DedSecShowReputation()
 	end
 end
 
-function DedSecSetWD2EPerksCategory(catKey, modeVal)
+local function GiveRewardIds(ids, mult)
+	local times = math.max(1, math.floor(tonumber(mult) or 1))
+	local applied = 0
+	for _, id in ipairs(ids) do
+		if type(id) == "string" and id ~= "" then
+			GiveItemSafe(id, times)
+			if type(ExecuteReward_V3) == "function" then
+				for _ = 1, math.min(times, 10) do
+					pcall(ExecuteReward_V3, id)
+				end
+			elseif type(AddRewardIfExists) == "function" then
+				pcall(AddRewardIfExists, id)
+			end
+			applied = applied + 1
+		end
+	end
+	if type(RefreshFollowersWall) == "function" then pcall(RefreshFollowersWall) end
+	return applied
+end
+
+function DedSecGiveLeaderboardPoints(category, mult, silent)
+	local cat = string.lower(tostring(category or "coop"))
+	local times = math.max(1, math.floor(tonumber(mult) or 1))
+	local ids = {}
+	local label = "Operaciones Coop."
+
+	if cat == "coop" then
+		label = "Operaciones Coop."
+		ids = {
+			(ItemFollowers and ItemFollowers["CoopStories.Coop.Elite"]) or "44479F8909000080",
+			(ItemFollowers and ItemFollowers["CoopStories.Coop.Insane"]) or "9B606D6603000080",
+			(ItemFollowers and ItemFollowers["CoopStories.Coop.Hard"]) or "F6CC17E303000080",
+			(ItemFollowers and ItemFollowers["CoopStories.Coop_Optional_objectives.Elite"]) or "46479F8909000080",
+			(ItemFollowers and ItemFollowers["CoopStories.Coop_Optional_objectives.Insane"]) or "9C606D6603000080",
+		}
+	elseif cat == "hacking" then
+		label = "Invasiones Hackeo"
+		ids = {
+			(ItemFollowers and ItemFollowers["OnlineHacking.NotoriousAndWinStreakReward"]) or "7CED7B1E02000080",
+			(ItemFollowers and ItemFollowers["OnlineHacking.Hacker_EventComplete"]) or "13ED7B1E02000080",
+			(ItemFollowers and ItemFollowers["OnlineHacking.Hacker_DownloadComplete"]) or "15ED7B1E02000080",
+			(ItemFollowers and ItemFollowers["OnlineHacking.WinningStreak"]) or "17ED7B1E02000080",
+		}
+	elseif cat == "bounty" then
+		label = "Cazarrecompensas"
+		ids = {
+			(Items and Items["BountyMissionReward.Hunter.EventComplete"]) or "71ED7B1E02000080",
+			(Items and Items["BountyMissionReward.Hunter.MostWantedKilled"]) or "F2EC7B1E02000080",
+			(Items and Items["BountyMissionReward.Target.EventComplete"]) or "72ED7B1E02000080",
+			(Items and Items["BountyMissionReward.Target.EscapeSuccessfull"]) or "EDEC7B1E02000080",
+		}
+	elseif cat == "showdown" then
+		label = "Showd0wn"
+		ids = {
+			(ItemFollowers and ItemFollowers["Showd0wn.Winner_Followers"]) or "FB443FD909000080",
+		}
+	end
+
+	GiveRewardIds(ids, times)
+	if not silent then
+		SafeNotify(string.format("Clasificacion %s (x%d) aplicada", label, times), "on")
+	end
+end
+
+local function UnlockLeaderboardSeasonsBundle()
+	local bundleId = (ItemClothingBundles and ItemClothingBundles["Leaderboard.Leaderboard_Bundle"]) or "A569DF8909000080"
+	GiveItemSafe(bundleId, 1)
+	local n = 1
+	if type(ItemClothingReward) == "table" then
+		for k, id in pairs(ItemClothingReward) do
+			local kl = tostring(k)
+			if type(id) == "string" and (string.find(kl, "OnlineSeason", 1, true) or string.find(kl, "OnlineBounty", 1, true) or string.find(kl, "OnlineHacker", 1, true)) then
+				GiveItemSafe(id, 1)
+				n = n + 1
+			end
+		end
+	end
+	SafeNotify(string.format("Premios Clasificacion/Temporadas: %d", n), "on")
+end
+
+function DedSecSetWD2EPerksCategory(catKey, modeVal, silent)
 	if not (Globals and Globals.FREEROAM) then
-		SafeNotify("Requiere WD2 Extended activo", "danger")
+		if not silent then SafeNotify("Requiere WD2 Extended activo", "danger") end
 		return 0
 	end
 	local fr = Globals.FREEROAM
@@ -216,19 +296,25 @@ function DedSecSetWD2EPerksCategory(catKey, modeVal)
 				count = count + 1
 			end
 		end
+		if Script().StateWatcher then
+			Script().StateWatcher.LastWD2EPerksMode = val
+			Script().StateWatcher:SaveSessionIfChanged(true)
+		end
 	elseif WD2E_SKILL_PERKS[catKey] then
 		for _, k in ipairs(WD2E_SKILL_PERKS[catKey]) do
 			fr[k] = val
 			count = count + 1
 		end
 	end
-	local lbl = (val == 2 and "FORZADAS ALWAYS ON") or (val == 1 and "NORMAL (COMPRADAS)") or "DESACTIVADAS"
-	SafeNotify(string.format("Ventajas WD2E (%d): %s", count, lbl), val == 0 and "off" or "on")
+	if not silent then
+		local lbl = (val == 2 and "FORZADAS ALWAYS ON") or (val == 1 and "NORMAL (COMPRADAS)") or "DESACTIVADAS"
+		SafeNotify(string.format("Ventajas WD2E (%d): %s", count, lbl), val == 0 and "off" or "on")
+	end
 	return count
 end
 
-function DedSecSetAllWD2EPerks(modeVal)
-	return DedSecSetWD2EPerksCategory("all", modeVal)
+function DedSecSetAllWD2EPerks(modeVal, silent)
+	return DedSecSetWD2EPerksCategory("all", modeVal, silent)
 end
 
 -- Todos los Datos Clave (Key Data) para desbloquear nodos bloqueados del arbol
@@ -412,6 +498,14 @@ local function XPAndReputationMenu()
 			SafeNotify(en and "Robo de coche sin penalizacion: ON" or "Penalizacion robo coche: ON")
 		end
 	end)
+
+	AddSection(menu, "Rango en Clasificacion (Recluta-Maestro)")
+	menu:AddButton("+Puntos Operaciones Coop. (x1)", "Recompensa Coop Elite/Insane/Hard", function() DedSecGiveLeaderboardPoints("coop", 1, false) end)
+	menu:AddButton("+Puntos Operaciones Coop. (x10)", "Impulso x10 de rango Operaciones Coop.", function() DedSecGiveLeaderboardPoints("coop", 10, false) end)
+	menu:AddButton("+Puntos Invasiones Hackeo (x10)", "Sube rango de Invasiones de Hackeo", function() DedSecGiveLeaderboardPoints("hacking", 10, false) end)
+	menu:AddButton("+Puntos Cazarrecompensas (x10)", "Sube rango de Cazarrecompensas", function() DedSecGiveLeaderboardPoints("bounty", 10, false) end)
+	menu:AddButton("+Puntos Showd0wn (x10)", "Sube rango de Showd0wn", function() DedSecGiveLeaderboardPoints("showdown", 10, false) end)
+	menu:AddButton("Premios Clasificacion y Temporadas 1-12", "Leaderboard_Bundle + ropa OnlineSeason", UnlockLeaderboardSeasonsBundle)
 
 	AddSection(menu, "Seguidores / Rango de Recluta")
 	menu:AddButton("+50.000 Seguidores (Subir Rango)", "Aumenta rango de Recluta DedSec", function() GiveFollowersAmount(50000, false) end)

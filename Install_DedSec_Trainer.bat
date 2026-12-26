@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title DedSec Trainer Pro v7.1 + WD2 Extended Espanol - Instalador Paso a Paso
+title DedSec Trainer Pro v7.2 + WD2 Extended Espanol - Instalador Paso a Paso
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  DedSec Trainer Pro v7.1 + WATCH_DOGS 2 Extended Espanol & Mods
+rem  DedSec Trainer Pro v7.2 + WATCH_DOGS 2 Extended Espanol & Mods
 rem  Instalador oficial paso a paso (Solo modo Solitario / -eac_launcher)
 rem  Autor: Diieeggoo0 (https://github.com/Diieeggoo0)
 rem ============================================================================
@@ -31,7 +31,7 @@ if not errorlevel 1 (
 :STEP1_DETECT
 cls
 echo ====================================================================
-echo     DEDSEC TRAINER PRO v7.1 + WD2 EXTENDED ESPANOL + MODS
+echo     DEDSEC TRAINER PRO v7.2 + WD2 EXTENDED ESPANOL + MODS
 echo                   INSTALADOR PASO A PASO (PC)
 echo ====================================================================
 echo.

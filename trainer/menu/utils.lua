@@ -134,6 +134,11 @@ function ResetPlayerSafe()
 	pcall(SetSandstormIntensity, 0.0)
 	pcall(FixPlayerCamera)
 
+	if sw then
+		sw.LastWD2EPerksMode = nil
+		sw:SaveSessionIfChanged(true)
+	end
+
 	SafeNotify("Jugador y mundo restaurados")
 	return true
 end

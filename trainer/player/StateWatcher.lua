@@ -1,4 +1,4 @@
--- StateWatcher v7.1.0 - Throttled persistent states, auto-profile & LastVehicle
+-- StateWatcher v7.2.0 - Throttled persistent states, Auto-Save Session & LastVehicle
 local StateWatcher = {
 	EventIDs = {},
 	State = {},
@@ -10,7 +10,9 @@ local StateWatcher = {
 	ThrottleSeconds = 0.25,
 	FallbackTicks = 0,
 	MaxSpawnedEntities = 25,
-	AutoProfileApplied = false
+	AutoProfileApplied = false,
+	LastSavedSnapshot = nil,
+	LastWD2EPerksMode = nil
 }
 
 Script().StateWatcher = StateWatcher
@@ -29,6 +31,135 @@ function StateWatcher:Init()
 end
 
 function StateWatcher:Shutdown()
+	if self.AutoProfileApplied then
+		self:SaveSessionIfChanged(true)
+	end
+end
+
+function StateWatcher:CaptureCurrentStates()
+	local fr = (type(Globals) == "table" and type(Globals.FREEROAM) == "table") and Globals.FREEROAM or nil
+	local noclipOn = false
+	if ScriptHook and type(ScriptHook.HasLocalPlayerNoclip) == "function" then
+		local ok, v = pcall(ScriptHook.HasLocalPlayerNoclip)
+		noclipOn = (ok and v == true)
+	end
+	local spawnerOff = false
+	if ScriptHook and type(ScriptHook.IsWorldSpawnerEnabled) == "function" then
+		local ok, v = pcall(ScriptHook.IsWorldSpawnerEnabled)
+		spawnerOff = (ok and v == false)
+	end
+	local snap = {
+		god = (self.State["god"] == true),
+		unlimitedAmmo = (self.State["unlimitedAmmo"] == true),
+		neverWanted = (self.State["neverWanted"] == true),
+		autoRepair = (self.State["autoRepair"] == true),
+		vehicleGod = (Script().VehicleGod == true),
+		noclip = noclipOn,
+		worldSpawnerOff = spawnerOff,
+		infiniteBattery = (fr ~= nil and fr.Trainer_InfiniteBattery == true),
+		noRecoil = (fr ~= nil and fr.Trainer_NoRecoil == true),
+		droneNoCooldown = (fr ~= nil and fr.Trainer_DroneCooldown == true),
+		ctOSChaos = (fr ~= nil and fr.ctOSChaos_Toggle == 1),
+		paintShops = (fr ~= nil and fr.PaintShops_Enabled == 1),
+		bikeHelmet = (fr ~= nil and fr.BikeHelmet_Enabled == 1),
+		firstPerson = (fr ~= nil and fr.First_Person_Enabled == 1),
+		focusMode = (fr ~= nil and fr.Focus_Enabled == 1),
+		rcTaser = (fr ~= nil and (tonumber(fr.RC_Taser_Enabled) or 0) > 0),
+		reputationNoCarPenalty = (fr ~= nil and fr.Reputation_Vehicle == 0),
+		devMode = (fr ~= nil and fr.LocalPlayerIsADev == 1),
+	}
+	if self.LastWD2EPerksMode ~= nil then
+		snap.wd2ePerksMode = self.LastWD2EPerksMode
+	end
+	return snap
+end
+
+function StateWatcher:SaveSessionIfChanged(force)
+	if not Storage or not Storage.Data then return false end
+	if Storage.Data.AutoRestoreLastSession == false then return false end
+	local snap = self:CaptureCurrentStates()
+	local changed = (force == true) or (self.LastSavedSnapshot == nil)
+	if not changed then
+		for k, v in pairs(snap) do
+			if self.LastSavedSnapshot[k] ~= v then
+				changed = true
+				break
+			end
+		end
+	end
+	if not changed then
+		for k, v in pairs(self.LastSavedSnapshot) do
+			if snap[k] ~= v then
+				changed = true
+				break
+			end
+		end
+	end
+	if not changed then return false end
+	self.LastSavedSnapshot = snap
+	Storage.Data.LastSessionStates = snap
+	Storage:Save()
+	return true
+end
+
+function StateWatcher:RestoreLastSession(plyId)
+	if not Storage or not Storage.Data then return false end
+	if Storage.Data.AutoRestoreLastSession == false then return false end
+	local st = Storage.Data.LastSessionStates
+	if type(st) ~= "table" or next(st) == nil then return false end
+
+	local activeCount = 0
+	local function markActive(v) if v == true then activeCount = activeCount + 1 end end
+
+	self:SetState("god", st.god == true); markActive(st.god)
+	self:SetState("unlimitedAmmo", st.unlimitedAmmo == true); markActive(st.unlimitedAmmo)
+	self:SetState("neverWanted", st.neverWanted == true); markActive(st.neverWanted)
+	self:SetState("autoRepair", st.autoRepair == true); markActive(st.autoRepair)
+	if st.god == true then self:ApplyPlayerGod(plyId, true) end
+	if st.neverWanted == true then self:ClearAllSearch(plyId) end
+
+	Script().VehicleGod = (st.vehicleGod == true)
+	self.Dirty["vehicleGod"] = true
+	markActive(st.vehicleGod)
+
+	if st.noclip == true and ScriptHook and type(ScriptHook.SetLocalPlayerNoclip) == "function" then
+		pcall(ScriptHook.SetLocalPlayerNoclip, true)
+		activeCount = activeCount + 1
+	end
+
+	if st.worldSpawnerOff == true and ScriptHook and type(ScriptHook.IsWorldSpawnerEnabled) == "function" and type(ScriptHook.ToggleWorldSpawner) == "function" then
+		local okSp, spOn = pcall(ScriptHook.IsWorldSpawnerEnabled)
+		if okSp and spOn then pcall(ScriptHook.ToggleWorldSpawner) end
+		activeCount = activeCount + 1
+	end
+
+	if type(Globals) == "table" and type(Globals.FREEROAM) == "table" then
+		local fr = Globals.FREEROAM
+		fr.Trainer_InfiniteBattery = (st.infiniteBattery == true); markActive(st.infiniteBattery)
+		fr.Trainer_NoRecoil = (st.noRecoil == true); markActive(st.noRecoil)
+		fr.Trainer_DroneCooldown = (st.droneNoCooldown == true); markActive(st.droneNoCooldown)
+		fr.Trainer_InfiniteAmmo = (st.unlimitedAmmo == true)
+		if st.ctOSChaos == true then fr.ctOSChaos_Toggle = 1; activeCount = activeCount + 1 end
+		if st.paintShops == true then fr.PaintShops_Enabled = 1; activeCount = activeCount + 1 end
+		if st.bikeHelmet == true then fr.BikeHelmet_Enabled = 1 end
+		if st.firstPerson == true then fr.First_Person_Enabled = 1; activeCount = activeCount + 1 end
+		if st.focusMode == true then fr.Focus_Enabled = 1; activeCount = activeCount + 1 end
+		if st.rcTaser == true then fr.RC_Taser_Enabled = 2; fr.RC_Taser_Cooldown = 1; activeCount = activeCount + 1 end
+		if st.reputationNoCarPenalty == true then fr.Reputation_Vehicle = 0 end
+		if st.devMode == true then fr.LocalPlayerIsADev = 1 end
+	end
+
+	if tonumber(st.wd2ePerksMode) == 2 and type(DedSecSetAllWD2EPerks) == "function" then
+		self.LastWD2EPerksMode = 2
+		pcall(DedSecSetAllWD2EPerks, 2, true)
+		activeCount = activeCount + 1
+	end
+
+	self.LastSavedSnapshot = self:CaptureCurrentStates()
+	if activeCount > 0 and type(SafeNotify) == "function" then
+		SafeNotify(string.format("Ultimos ajustes restaurados (%d activos)", activeCount), "on")
+	end
+	return true
 end
 
 function StateWatcher:SetState(key, val)
@@ -129,6 +260,12 @@ function StateWatcher:OnUpdate()
 		local autoSlot = (Storage and Storage.Data and tonumber(Storage.Data.AutoLoadProfile)) or 0
 		if autoSlot >= 1 and autoSlot <= 3 and type(DedSecLoadProfileSlot) == "function" then
 			pcall(DedSecLoadProfileSlot, autoSlot)
+			self.LastSavedSnapshot = self:CaptureCurrentStates()
+		else
+			self:RestoreLastSession(curPlyId)
+			if not self.LastSavedSnapshot then
+				self.LastSavedSnapshot = self:CaptureCurrentStates()
+			end
 		end
 	end
 
@@ -197,6 +334,7 @@ function StateWatcher:OnUpdate()
 
 	self:CollectEntities(self.MaxSpawnedEntities)
 	self.Dirty = {}
+	self:SaveSessionIfChanged(false)
 end
 
 function StateWatcher:OnDie()
@@ -209,7 +347,7 @@ function TryAdminLogin() return true end
 
 function BuildStatusString()
 	local sw = Script().StateWatcher
-	return sw and sw:BuildStatusString() or "DedSec v7.1"
+	return sw and sw:BuildStatusString() or "DedSec v7.2"
 end
 
 function DedSecTeleportToLastVehicle()

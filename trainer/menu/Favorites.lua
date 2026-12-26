@@ -404,6 +404,14 @@ local function UISettingsSubMenu()
 		SafeNotify(enabled and "Mini HUD Telemetria: ON" or "Mini HUD Telemetria: OFF")
 	end)
 
+	local autoSaveIdx = menu:AddCheckbox("Auto-Guardar Ultimos Ajustes", "Restaura God/cheats al reiniciar/reload", function(_, _, _, _, enabled)
+		if Storage and Storage.Data then
+			Storage.Data.AutoRestoreLastSession = enabled
+			Storage:Save()
+		end
+		SafeNotify(enabled and "Auto-Guardar Ajustes: ON" or "Auto-Guardar Ajustes: OFF")
+	end)
+
 	local scaleIdx = menu:AddButton("Escala de Interfaz: 100%", "Cicla entre 85%, 100% y 115%", function()
 		local cur = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0
 		local nxt = 1.0
@@ -453,6 +461,7 @@ local function UISettingsSubMenu()
 		local sc = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0
 		menu:SetEntryText(scaleIdx, string.format("Escala de Interfaz: %d%%", math.floor(sc * 100 + 0.5)))
 		menu:SetChecked(hudBarIdx, Storage and Storage.Data and Storage.Data.ShowTelemetryHUD == true or false)
+		menu:SetChecked(autoSaveIdx, not (Storage and Storage.Data and Storage.Data.AutoRestoreLastSession == false))
 		local isClassic = (Storage and Storage.Data and Storage.Data.UIClassicMode == true)
 		menu:SetChecked(classicIdx, isClassic)
 	end)

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Comandos de Consola PRO (F1) - DedSec Trainer Pro v7.1.0
+-- Comandos de Consola PRO (F1) - DedSec Trainer Pro v7.2.0
 -- ============================================================================
 
 ScriptHook.RegisterCommand("admin", function()
@@ -437,7 +437,23 @@ ScriptHook.RegisterCommand("perks", function(mode)
 	if type(DedSecSetAllWD2EPerks) == "function" then
 		DedSecSetAllWD2EPerks(val)
 	end
-end, { { name = "on/normal/off", type = CommandArgumentType.String } }, "Controla las 39 ventajas WD2E (perks on|normal|off)")
+end, { { name = "on/normal/off", type = CommandArgumentType.String } }, "Controla las 41 ventajas WD2E (perks on|normal|off)")
+
+ScriptHook.RegisterCommand("cooprank", function(mult)
+	if type(DedSecGiveLeaderboardPoints) == "function" then
+		DedSecGiveLeaderboardPoints("coop", tonumber(mult) or 10, false)
+	end
+end, { { name = "veces", type = CommandArgumentType.String } }, "Otorga puntos de clasificacion Operaciones Coop. (ej: cooprank 10)")
+
+ScriptHook.RegisterCommand("rankall", function()
+	if type(DedSecGiveLeaderboardPoints) == "function" then
+		DedSecGiveLeaderboardPoints("coop", 10, true)
+		DedSecGiveLeaderboardPoints("hacking", 10, true)
+		DedSecGiveLeaderboardPoints("bounty", 10, true)
+		DedSecGiveLeaderboardPoints("showdown", 10, true)
+		SafeNotify("Puntos de Clasificacion (x10) en todos los modos", "on")
+	end
+end, {}, "Otorga puntos de clasificacion x10 en Coop, Hackeo, Bounty y Showd0wn")
 
 ScriptHook.RegisterCommand("status", function()
 	print(BuildStatusString())

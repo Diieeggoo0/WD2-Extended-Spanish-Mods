@@ -1,11 +1,13 @@
--- player/Storage.lua - Persistent settings, UI, Telemetry, AutoProfile, Vehicles & TPs (v7.0.0)
+-- player/Storage.lua - Persistent settings, Session Auto-Save, UI, Vehicles & TPs (v7.2.0)
 Storage = {
 	Data = {
 		UITheme = "dedsec",
 		UIClassicMode = false,
 		UIScale = 1.0,
 		ShowTelemetryHUD = false,
+		AutoRestoreLastSession = true,
 		AutoLoadProfile = 0,
+		LastSessionStates = {},
 		PreviewMode3D = true,
 		WarpIntoSpawnedVehicles = true,
 		OutfitSlots = {},
@@ -52,9 +54,24 @@ function Storage:Save()
 	f:write(string.format("\tUIClassicMode = %s,\n", tostring(self.Data.UIClassicMode == true)))
 	f:write(string.format("\tUIScale = %.2f,\n", tonumber(self.Data.UIScale) or 1.0))
 	f:write(string.format("\tShowTelemetryHUD = %s,\n", tostring(self.Data.ShowTelemetryHUD == true)))
+	f:write(string.format("\tAutoRestoreLastSession = %s,\n", tostring(self.Data.AutoRestoreLastSession ~= false)))
 	f:write(string.format("\tAutoLoadProfile = %d,\n", math.floor(tonumber(self.Data.AutoLoadProfile) or 0)))
 	f:write(string.format("\tPreviewMode3D = %s,\n", tostring(self.Data.PreviewMode3D == true)))
 	f:write(string.format("\tWarpIntoSpawnedVehicles = %s,\n", tostring(self.Data.WarpIntoSpawnedVehicles == true)))
+
+	f:write("\tLastSessionStates = {\n")
+	if type(self.Data.LastSessionStates) == "table" then
+		for k, v in pairs(self.Data.LastSessionStates) do
+			if type(k) == "string" then
+				if type(v) == "boolean" then
+					f:write(string.format("\t\t[%s] = %s,\n", EscapeStr(k), tostring(v)))
+				elseif type(v) == "number" then
+					f:write(string.format("\t\t[%s] = %d,\n", EscapeStr(k), math.floor(v)))
+				end
+			end
+		end
+	end
+	f:write("\t},\n")
 
 	f:write("\tOutfitSlots = {\n")
 	for i = 1, 5 do
@@ -159,7 +176,9 @@ function Storage:Load()
 		if sc >= 0.75 and sc <= 1.35 then self.Data.UIScale = sc end
 	end
 	if tbl.ShowTelemetryHUD ~= nil then self.Data.ShowTelemetryHUD = (tbl.ShowTelemetryHUD == true) end
+	if tbl.AutoRestoreLastSession ~= nil then self.Data.AutoRestoreLastSession = (tbl.AutoRestoreLastSession == true) end
 	if tonumber(tbl.AutoLoadProfile) ~= nil then self.Data.AutoLoadProfile = math.floor(tonumber(tbl.AutoLoadProfile)) end
+	if type(tbl.LastSessionStates) == "table" then self.Data.LastSessionStates = tbl.LastSessionStates end
 	if tbl.PreviewMode3D ~= nil then self.Data.PreviewMode3D = (tbl.PreviewMode3D == true) end
 	if tbl.WarpIntoSpawnedVehicles ~= nil then self.Data.WarpIntoSpawnedVehicles = (tbl.WarpIntoSpawnedVehicles == true) end
 	if type(tbl.OutfitSlots) == "table" then self.Data.OutfitSlots = tbl.OutfitSlots end
