@@ -78,7 +78,7 @@ jobs:
           ASSET_FILE: ${{ env.ASSET_FILE }}
         run: |
           python3 - <<'EOF'
-          import json, os, pathlib, re, urllib.request
+          import datetime, json, os, pathlib, re, urllib.request
 
           tag = os.environ["TAG"]
           repo = os.environ["REPO"]
@@ -89,33 +89,52 @@ jobs:
           changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
           m = re.search(rf"## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=\n## \[|\Z)", changelog, re.S)
           notes = m.group(1).strip() if m else "Nueva actualizacion disponible en GitHub Releases."
-          if len(notes) > 1600:
-              notes = notes[:1597] + "..."
+          notes = re.sub(r"(?m)^###\s+", "**", notes)
+          notes = re.sub(r"(?m)^(\*\*[^\n]+)$", r"✨ \1**", notes)
+          if len(notes) > 3200:
+              notes = notes[:3197] + "..."
 
-          release_url = f"https://github.com/{repo}/releases/tag/{tag}"
-          download_url = f"https://github.com/{repo}/releases/download/{tag}/{asset}"
+          repo_url = f"https://github.com/{repo}"
+          release_url = f"{repo_url}/releases/tag/{tag}"
+          download_url = f"{repo_url}/releases/download/{tag}/{asset}"
+          avatar = "https://avatars.githubusercontent.com/Diieeggoo0"
+          banner = f"https://opengraph.githubassets.com/{tag}/{repo}"
 
           payload = {
-              "username": "Syntex Labs Releases",
+              "username": "SYNTEX LABS • Releases",
+              "avatar_url": avatar,
               "embeds": [{
-                  "title": f"DedSec Trainer Pro {tag} — Nueva Actualizacion",
+                  "author": {
+                      "name": "SYNTEX LABS · WATCH_DOGS 2 EXTENDED (ESP)",
+                      "url": repo_url,
+                      "icon_url": avatar
+                  },
+                  "title": f"🚀 DedSec Trainer Pro {tag} — Nueva Versión Disponible",
                   "url": release_url,
-                  "description": notes,
+                  "description": f"{notes}\n\n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬",
                   "color": 55694,
+                  "thumbnail": {"url": avatar},
+                  "image": {"url": banner},
                   "fields": [
-                      {"name": "Version", "value": f"`{tag}`", "inline": True},
-                      {"name": "Modo", "value": "Offline (`-eac_launcher`) | Menu `[F4]`", "inline": True},
-                      {"name": "Descarga Directa (ZIP)", "value": f"[Descargar {asset}]({download_url})", "inline": False},
-                      {"name": "Como Actualizar", "value": "Abre **Watch Dogs 2 Launcher Pro** -> Opcion `[6]` (Auto-Updater) o ejecuta `Install_DedSec_Trainer.bat`.", "inline": False}
+                      {"name": "🏷️ Versión", "value": f"`{tag}`", "inline": True},
+                      {"name": "🎮 Modo / Tecla", "value": "Offline (`-eac_launcher`) · `[F4]`", "inline": True},
+                      {"name": "🛡️ Estado", "value": "Verificado · 0 Binarios", "inline": True},
+                      {"name": "📦 Descarga Directa", "value": f"⬇️ [**Descargar {asset}**]({download_url})", "inline": False},
+                      {"name": "🔗 Enlaces Oficiales", "value": f"🏠 [Repositorio GitHub]({repo_url})  •  📋 [Release {tag}]({release_url})  •  📖 [Guía Instalación]({repo_url}/blob/main/docs/INSTALL_GUIDE.md)", "inline": False},
+                      {"name": "⚡ Actualización en 1 Clic", "value": "Abre **Watch Dogs 2 Launcher Pro** → Opción `[6]` *(Auto-Updater)* o ejecuta `Install_DedSec_Trainer.bat`. Si estás en el juego: `F1` → `reloadall`.", "inline": False}
                   ],
-                  "footer": {"text": "Syntex Labs | WD2 - EXTENDED - ESP (Channel 1588180602308395192)"}
+                  "footer": {
+                      "text": "Syntex Labs • DedSec Trainer Pro • Solo Modo Solitario (MIT)",
+                      "icon_url": avatar
+                  },
+                  "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
               }]
           }
 
           req = urllib.request.Request(
               webhook,
               data=json.dumps(payload).encode("utf-8"),
-              headers={"Content-Type": "application/json", "User-Agent": "SyntexLabs-ReleaseBot/1.0"}
+              headers={"Content-Type": "application/json", "User-Agent": "SyntexLabs-ReleaseBot/2.0"}
           )
           with urllib.request.urlopen(req, timeout=15) as resp:
               print("Discord notified:", resp.status)

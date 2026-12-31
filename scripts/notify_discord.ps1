@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Publica el anuncio de la version actual de DedSec Trainer Pro en Discord (WD2 - EXTENDED - ESP).
+    Publica un Embed premium Syntex Labs de la version actual de DedSec Trainer Pro en Discord.
 .EXAMPLE
     .\scripts\notify_discord.ps1 -WebhookUrl "https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN"
 #>
@@ -21,32 +21,52 @@ $manifest = Get-Content -LiteralPath (Join-Path $root "trainer\manifest.json") -
 $ver = if ($Version) { $Version.TrimStart("v") } else { $manifest.version }
 $tag = "v$ver"
 $repo = "Diieeggoo0/WD2-Extended-Spanish-Mods"
+$repoUrl = "https://github.com/$repo"
+$releaseUrl = "$repoUrl/releases/tag/$tag"
 $asset = "WD2_Extended_Spanish_DedSec_Trainer_$tag.zip"
+$downloadUrl = "$repoUrl/releases/download/$tag/$asset"
+$avatar = "https://avatars.githubusercontent.com/Diieeggoo0"
+$banner = "https://opengraph.githubassets.com/$tag/$repo"
 
 $changelog = Get-Content -LiteralPath (Join-Path $root "CHANGELOG.md") -Raw -Encoding UTF8
 $pattern = "(?s)## \[$([regex]::Escape($ver))\][^\r\n]*\r?\n(.*?)(?=\r?\n## \[|\z)"
 $m = [regex]::Match($changelog, $pattern)
 $notes = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "Nueva actualizacion disponible en GitHub Releases." }
-if ($notes.Length -gt 1600) { $notes = $notes.Substring(0, 1597) + "..." }
+$notes = [regex]::Replace($notes, "(?m)^###\s+([^\r\n]+)", "✨ **$1**")
+if ($notes.Length -gt 3200) { $notes = $notes.Substring(0, 3197) + "..." }
 
 $payload = @{
-    username = "Syntex Labs Releases"
+    username = "SYNTEX LABS • Releases"
+    avatar_url = $avatar
     embeds = @(
         @{
-            title = "DedSec Trainer Pro $tag — Nueva Actualizacion"
-            url = "https://github.com/$repo/releases/tag/$tag"
-            description = $notes
+            author = @{
+                name = "SYNTEX LABS · WATCH_DOGS 2 EXTENDED (ESP)"
+                url = $repoUrl
+                icon_url = $avatar
+            }
+            title = "🚀 DedSec Trainer Pro $tag — Nueva Versión Disponible"
+            url = $releaseUrl
+            description = "$notes`n`n▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬"
             color = 55694
+            thumbnail = @{ url = $avatar }
+            image = @{ url = $banner }
             fields = @(
-                @{ name = "Version"; value = "``$tag``"; inline = $true }
-                @{ name = "Modo"; value = "Offline (``-eac_launcher``) | Menu ``[F4]``"; inline = $true }
-                @{ name = "Descarga Directa (ZIP)"; value = "[Descargar $asset](https://github.com/$repo/releases/download/$tag/$asset)"; inline = $false }
-                @{ name = "Como Actualizar"; value = "Abre **Watch Dogs 2 Launcher Pro** -> Opcion ``[6]`` o ejecuta ``Install_DedSec_Trainer.bat``."; inline = $false }
+                @{ name = "🏷️ Versión"; value = "``$tag``"; inline = $true }
+                @{ name = "🎮 Modo / Tecla"; value = "Offline (``-eac_launcher``) · ``[F4]``"; inline = $true }
+                @{ name = "🛡️ Estado"; value = "Verificado · 0 Binarios"; inline = $true }
+                @{ name = "📦 Descarga Directa"; value = "⬇️ [**Descargar $asset**]($downloadUrl)"; inline = $false }
+                @{ name = "🔗 Enlaces Oficiales"; value = "🏠 [Repositorio GitHub]($repoUrl)  •  📋 [Release $tag]($releaseUrl)  •  📖 [Guía Instalación]($repoUrl/blob/main/docs/INSTALL_GUIDE.md)"; inline = $false }
+                @{ name = "⚡ Actualización en 1 Clic"; value = "Abre **Watch Dogs 2 Launcher Pro** → Opción ``[6]`` *(Auto-Updater)* o ejecuta ``Install_DedSec_Trainer.bat``. En juego: ``F1`` → ``reloadall``."; inline = $false }
             )
-            footer = @{ text = "Syntex Labs | WD2 - EXTENDED - ESP (Channel 1588180602308395192)" }
+            footer = @{
+                text = "Syntex Labs • DedSec Trainer Pro • Solo Modo Solitario (MIT)"
+                icon_url = $avatar
+            }
+            timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
         }
     )
 } | ConvertTo-Json -Depth 6
 
 Invoke-RestMethod -Uri $WebhookUrl.Trim() -Method Post -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) | Out-Null
-Write-Host "[OK] Anuncio de DedSec Trainer Pro $tag enviado al canal WD2 - EXTENDED - ESP (1588180602308395192)." -ForegroundColor Green
+Write-Host "[OK] Embed premium de DedSec Trainer Pro $tag enviado a WD2-EXTENDED-ESP." -ForegroundColor Green
