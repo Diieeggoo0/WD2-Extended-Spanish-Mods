@@ -1,0 +1,67 @@
+name: Sync GitHub Updates to Discord (WD2 - EXTENDED - ESP)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  notify-discord-push:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.DISCORD_WEBHOOK_WD2E != '' }}
+    steps:
+      - name: Send GitHub Push Log to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_WD2E }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          COMPARE_URL: ${{ github.event.compare }}
+          COMMITS_JSON: ${{ toJson(github.event.commits) }}
+          PUSHER: ${{ github.actor }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+
+          webhook = os.environ["DISCORD_WEBHOOK"].strip()
+          repo = os.environ["REPO"]
+          branch = os.environ["BRANCH"]
+          compare_url = os.environ["COMPARE_URL"] or f"https://github.com/{repo}"
+          pusher = os.environ["PUSHER"]
+          commits = json.loads(os.environ.get("COMMITS_JSON") or "[]")
+
+          lines = []
+          for c in commits[:8]:
+              sha = (c.get("id") or "")[:7]
+              msg = (c.get("message") or "").splitlines()[0]
+              url = c.get("url") or f"https://github.com/{repo}/commit/{sha}"
+              lines.append(f"- [`{sha}`]({url}) {msg}")
+          if len(commits) > 8:
+              lines.append(f"... y {len(commits) - 8} commits mas")
+
+          desc = "\n".join(lines) if lines else "Actualizacion subida al repositorio."
+          repo_url = f"https://github.com/{repo}"
+
+          payload = {
+              "username": "GitHub | Syntex Labs",
+              "embeds": [{
+                  "title": f"[{repo}:{branch}] {len(commits)} nueva(s) actualizacion(es)",
+                  "url": compare_url,
+                  "description": desc,
+                  "color": 55694,
+                  "fields": [
+                      {"name": "Repositorio", "value": f"[{repo}]({repo_url})", "inline": True},
+                      {"name": "Autor", "value": f"`{pusher}`", "inline": True},
+                      {"name": "Ver Releases", "value": f"[Ultima Version]({repo_url}/releases/latest)", "inline": True}
+                  ],
+                  "footer": {"text": "Syntex Labs | WD2 - EXTENDED - ESP (Channel 1588180602308395192)"}
+              }]
+          }
+
+          req = urllib.request.Request(
+              webhook,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "SyntexLabs-GitHubSync/1.0"}
+          )
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              print("Discord push log sent:", resp.status)
+          EOF
