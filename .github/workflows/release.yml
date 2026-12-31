@@ -68,3 +68,55 @@ jobs:
             3. Consulta la [Guía de Instalación](docs/INSTALL_GUIDE.md), la [Guía de Uso](docs/USAGE_GUIDE.md) y los [Mods Compatibles](docs/COMPATIBLE_MODS.md).
 
             > **Solo modo Solitario (Offline con `-eac_launcher`).** No incluye binarios de Ubisoft ni de terceros (ver [LEGAL_AND_POLICY.md](LEGAL_AND_POLICY.md)).
+
+      - name: Notify Discord Channel (WD2 - EXTENDED - ESP)
+        if: ${{ secrets.DISCORD_WEBHOOK_WD2E != '' }}
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_WD2E }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          ASSET_FILE: ${{ env.ASSET_FILE }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, pathlib, re, urllib.request
+
+          tag = os.environ["TAG"]
+          repo = os.environ["REPO"]
+          asset = os.environ["ASSET_FILE"]
+          webhook = os.environ["DISCORD_WEBHOOK"].strip()
+          ver = tag.lstrip("v")
+
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=\n## \[|\Z)", changelog, re.S)
+          notes = m.group(1).strip() if m else "Nueva actualizacion disponible en GitHub Releases."
+          if len(notes) > 1600:
+              notes = notes[:1597] + "..."
+
+          release_url = f"https://github.com/{repo}/releases/tag/{tag}"
+          download_url = f"https://github.com/{repo}/releases/download/{tag}/{asset}"
+
+          payload = {
+              "username": "Syntex Labs Releases",
+              "embeds": [{
+                  "title": f"DedSec Trainer Pro {tag} — Nueva Actualizacion",
+                  "url": release_url,
+                  "description": notes,
+                  "color": 55694,
+                  "fields": [
+                      {"name": "Version", "value": f"`{tag}`", "inline": True},
+                      {"name": "Modo", "value": "Offline (`-eac_launcher`) | Menu `[F4]`", "inline": True},
+                      {"name": "Descarga Directa (ZIP)", "value": f"[Descargar {asset}]({download_url})", "inline": False},
+                      {"name": "Como Actualizar", "value": "Abre **Watch Dogs 2 Launcher Pro** -> Opcion `[6]` (Auto-Updater) o ejecuta `Install_DedSec_Trainer.bat`.", "inline": False}
+                  ],
+                  "footer": {"text": "Syntex Labs | WD2 - EXTENDED - ESP (Channel 1588180602308395192)"}
+              }]
+          }
+
+          req = urllib.request.Request(
+              webhook,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "SyntexLabs-ReleaseBot/1.0"}
+          )
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              print("Discord notified:", resp.status)
+          EOF
