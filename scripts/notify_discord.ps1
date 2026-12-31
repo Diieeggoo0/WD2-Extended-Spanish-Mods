@@ -32,7 +32,9 @@ $changelog = Get-Content -LiteralPath (Join-Path $root "CHANGELOG.md") -Raw -Enc
 $pattern = "(?s)## \[$([regex]::Escape($ver))\][^\r\n]*\r?\n(.*?)(?=\r?\n## \[|\z)"
 $m = [regex]::Match($changelog, $pattern)
 $notes = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "Nueva actualizacion disponible en GitHub Releases." }
-$notes = [regex]::Replace($notes, "(?m)^###\s+([^\r\n]+)", "✨ **$1**")
+$notes = [regex]::Replace($notes, '(?m)^###\s+([^\r\n]+)', '### ✨ $1')
+$notes = [regex]::Replace($notes, '(?m)^  -\s+', '  ▸ ')
+$notes = [regex]::Replace($notes, '(?m)^-\s+', '• ')
 if ($notes.Length -gt 3200) { $notes = $notes.Substring(0, 3197) + "..." }
 
 $payload = @{

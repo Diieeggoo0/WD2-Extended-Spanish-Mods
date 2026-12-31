@@ -56,3 +56,17 @@
 3. Verify zero forbidden binaries (`.dll`, `.exe`, `.dat`, `.fat`, `.loc`, `.zip`, `.rar`, `.7z`) are staged.
 4. Commit using Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`).
 5. Tag with `git tag -a vX.Y.Z -m "DedSec Trainer Pro vX.Y.Z"` and push `git push origin main --follow-tags` so `.github/workflows/release.yml` automatically builds the `.zip` and publishes a new GitHub Release.
+
+## 5. Companion Mod (SFPDFR), Branding & Discord Auto-Sync
+- **Official Brand:** **Syntex Labs** (`Diieeggoo0`), palette Carbon Obsidian `#0B0E10` + Emerald `#00D98E`, avatar `https://avatars.githubusercontent.com/Diieeggoo0`.
+- **Companion Standalone Police Mod (`SFPDFR`):**
+  - Local Repo: `C:\Users\PC-D13g0\.gemini\antigravity\scratch\Watch-Dogs-2-Police-Mod-SFPDFR`
+  - GitHub Repo: `https://github.com/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR` (`v1.1.0`)
+  - Live Game Path: `D:\[Juegos]\WATCH_DOGS2\bin\ScriptHook\data\scripts\sfpd-first-response`
+  - Validator: `scripts\validate_sfpdfr.ps1` (must pass with `0 errors`).
+  - Features: 4 interactive stations (`[E]`), 5 ranks (`sfpd_career.lua`), real Dispatch queue (`[Y]` accept / `[N]` decline), legal/illegal NPC interactions (`idcheck`, `mark`, `surrender` non-lethal, `cuff`, `engage` lethal, `ticket`, `release`, `evac`), 7 backup units, rounded Syntex Labs UI (`[F5]`).
+- **Launcher Pro (`v7.2`):** Synced to `C:\Users\PC-D13g0\Desktop\Watch_Dogs_2_Launcher.bat`; detects SFPDFR status, backs up/restores `sfpd_career.lua`, checks SFPDFR in Doctor, and updates DedSec Trainer Pro / SFPDFR / both from GitHub in option `[6]`.
+- **GitHub ↔ Discord Auto-Sync (Zero Secrets in Repo):**
+  - `#WD2-EXTENDED-ESP` (`1588180602308395192`) ← `WD2-Extended-Spanish-Mods` via GitHub Secret `DISCORD_WEBHOOK_WD2E` (`.github/workflows/release.yml`, `.github/workflows/discord-sync.yml`, `scripts/notify_discord.ps1`).
+  - `#MOD-POLICIA-WD2` (`1588180804377509928`) ← `Watch-Dogs-2-Police-Mod-SFPDFR` via GitHub Secret `DISCORD_WEBHOOK_SFPDFR` (`.github/workflows/release.yml`, `.github/workflows/discord-sync.yml`, `scripts/notify_discord.ps1`).
+  - Never commit or print real Discord Webhook URLs/tokens; only reference the GitHub Secret names.

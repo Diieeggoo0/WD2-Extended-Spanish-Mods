@@ -89,8 +89,9 @@ jobs:
           changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
           m = re.search(rf"## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=\n## \[|\Z)", changelog, re.S)
           notes = m.group(1).strip() if m else "Nueva actualizacion disponible en GitHub Releases."
-          notes = re.sub(r"(?m)^###\s+", "**", notes)
-          notes = re.sub(r"(?m)^(\*\*[^\n]+)$", r"✨ \1**", notes)
+          notes = re.sub(r"(?m)^###\s+(.+)$", r"### ✨ \1", notes)
+          notes = re.sub(r"(?m)^  -\s+", "  ▸ ", notes)
+          notes = re.sub(r"(?m)^-\s+", "• ", notes)
           if len(notes) > 3200:
               notes = notes[:3197] + "..."
 
