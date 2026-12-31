@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Syntex Labs - DedSec Trainer Pro v7.6 + WD2 Extended Espanol - Instalador
+title Syntex Labs - DedSec Trainer Pro v7.7 + WD2 Extended Espanol - Instalador
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  Syntex Labs - DedSec Trainer Pro v7.6 + WATCH_DOGS 2 Extended Espanol & Mods
+rem  Syntex Labs - DedSec Trainer Pro v7.7 + WATCH_DOGS 2 Extended Espanol & Mods
 rem  Instalador oficial paso a paso (Solo modo Solitario / -eac_launcher)
 rem  Autor: Syntex Labs / Diieeggoo0 (https://github.com/Diieeggoo0)
 rem ============================================================================

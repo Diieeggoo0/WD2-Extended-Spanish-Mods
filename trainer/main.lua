@@ -1,5 +1,5 @@
 -- ============================================================================
--- DEDSEC TRAINER PRO v7.6.1 by Syntex Labs - Main Entry Point
+-- DEDSEC TRAINER PRO v7.7.0 by Syntex Labs - Main Entry Point
 -- ============================================================================
 
 -- Persistencia primero para aplicar tema y modo UI al iniciar
@@ -42,7 +42,7 @@ local script = Script()
 script.Entities = {}
 
 function script:OnLoad()
-	print("DedSec Trainer Pro v7.6.1 by Syntex Labs cargado correctamente!")
+	print("DedSec Trainer Pro v7.7.0 by Syntex Labs cargado correctamente!")
 end
 
 function script:OnUpdate()

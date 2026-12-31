@@ -1,5 +1,5 @@
 -- ============================================================================
--- DedSec Trainer Pro v7.6 by Syntex Labs - Theme & Rounded RedEngine Layout
+-- DedSec Trainer Pro v7.7 by Syntex Labs - Theme & Rounded RedEngine Layout
 -- Default Palette: Syntex Labs Carbon Obsidian (#0B0E10) + Emerald (#00D98E)
 -- ============================================================================
 
@@ -146,7 +146,7 @@ DedSecTheme = {
 	preset   = (Storage and Storage.Data and type(Storage.Data.UITheme) == "string" and Storage.Data.UITheme) or "syntex",
 	scale    = (Storage and Storage.Data and tonumber(Storage.Data.UIScale)) or 1.0,
 	boldFont = not (Storage and Storage.Data and Storage.Data.UIBoldFont == false),
-	version  = "v7.6",
+	version  = "v7.7",
 
 	x       = 42,
 	y       = 42,

@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
+## [7.7.0] - 2026-12-31
+
+### Añadido
+- **Táctica de Objetivos y Rendición No Letal en `[11] Combate, IA y Facciones` (`trainer/menu/CombatAI.lua`):**
+  - **Señalar / Fijar Objetivo en Mira:** marca al NPC con `SetTargetTagEntity` + GPS 3D y detecta automáticamente si es `HOSTIL` o `CIVIL` (`IsPawnEnemy`).
+  - **Hacer Rendirse (No Letal / Vivo):** desarma, frena la huida, protege al NPC de morir (`SetPawnImmuneToDeath`) y lo inmoviliza vivo sin eliminarlo.
+  - **Ordenar Escoltas Atacar Objetivo:** registra automáticamente cada escolta reclutado y les ordena abrir fuego sobre el objetivo señalado (`SendAICmdSetCombatTarget` + `SendAICommand_ShootAt`).
+  - **Desmarcar Objetivo Actual:** limpia el resaltado y el GPS 3D al instante.
+
 ## [7.6.1] - 2026-12-26
 
 ### Arreglado
