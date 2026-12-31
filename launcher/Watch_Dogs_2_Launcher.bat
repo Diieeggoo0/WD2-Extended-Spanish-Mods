@@ -1,11 +1,14 @@
 @echo off
 chcp 65001 >nul
-title Syntex Labs - Watch Dogs 2 Launcher Pro v7.1 (WD2E / Mods / Backup / Doctor)
+title Syntex Labs - Watch Dogs 2 Launcher Pro v7.2 (WD2E / Trainer / SFPDFR / Doctor)
 setlocal EnableDelayedExpansion
 
 rem ============================================================================
-rem  Watch Dogs 2 - Launcher Pro v7.0 (Online / WD2E Espanol + Mods + Restore)
-rem  Repositorio: https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
+rem  Syntex Labs | Watch Dogs 2 - Launcher Pro v7.2
+rem  Trainer Pro + SFPDFR Police Mod + WD2E Espanol + Backups + Auto-Updater
+rem  Repositorios:
+rem    https://github.com/Diieeggoo0/WD2-Extended-Spanish-Mods
+rem    https://github.com/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR
 rem  Licencia: MIT (Solo uso offline en modo Solitario con -eac_launcher)
 rem ============================================================================
 
@@ -26,6 +29,7 @@ if not exist "%GAME_BIN%\WatchDogs2.exe" (
 :MENU
 cls
 if exist "%GAME_BIN%\dinput8.dll" (set "SH_STATE=ACTIVO") else (set "SH_STATE=DESACTIVADO")
+if exist "%GAME_BIN%\ScriptHook\data\scripts\sfpd-first-response\manifest.json" (set "SFPD_STATE=INSTALADO") else (set "SFPD_STATE=NO INSTALADO")
 if exist "%GAME_BIN%\ScriptHook\data\vfs\languages\main_spanish.loc" (set "ES_STATE=INSTALADO") else (set "ES_STATE=NO DETECTADO")
 if exist "%MODS_DIR%\wd2_extended\patch3.dat" (set "WD2E_AVAIL=OK") else (set "WD2E_AVAIL=Falta patch3")
 if exist "%ACTIVE_MARKER%" (
@@ -36,21 +40,22 @@ if exist "%ACTIVE_MARKER%" (
 )
 
 echo ====================================================================
-echo     SYNTEX LABS | WATCH DOGS 2 - LAUNCHER PRO v7.1 (WD2E + MODS)
+echo     SYNTEX LABS ^| WATCH DOGS 2 - LAUNCHER PRO v7.2 (WD2E + MODS)
 echo ====================================================================
 echo  ScriptHook (DedSec Trainer F4) : !SH_STATE!
+echo  SFPDFR Police Mod (LSPDFR F5)  : !SFPD_STATE!
 echo  Traduccion Espanol (VFS)       : !ES_STATE!
 echo  Mod patch3 activo              : !CUR_MOD!
 echo ====================================================================
 echo.
 echo   [1] Modo NORMAL (Online / Vanilla / Sin Mods ni ScriptHook)
-echo   [2] Modo SOLITARIO: WATCH_DOGS 2 Extended (Espanol) + Trainer [!WD2E_AVAIL!]
+echo   [2] Modo SOLITARIO: WATCH_DOGS 2 Extended (Espanol) + Mods [!WD2E_AVAIL!]
 echo   [3] Modo SOLITARIO: Elegir Cualquier Mod patch3 (data_win64\mods)
-echo   [4] Modo SOLITARIO: Solo ScriptHook + DedSec Trainer Pro (Sin patch3)
-echo   [5] Backups y Restauracion en 1 Clic (Partidas 2688 + Settings + WD2E)
-echo   [6] Actualizar DedSec Trainer Pro desde GitHub (Con Backup Auto)
-echo   [7] Editor Visual de WD2E_Config.txt (1ra Persona, Focus, Reputacion...)
-echo   [8] Diagnostico "Doctor" (Verificar Salud + Arreglar Overlay Ubisoft)
+echo   [4] Modo SOLITARIO: Solo ScriptHook + Trainer F4 + SFPDFR F5
+echo   [5] Backups y Restauracion 1 Clic (2688 + Trainer + SFPDFR + WD2E)
+echo   [6] Actualizar Mods desde GitHub (Trainer Pro / SFPDFR Police Mod)
+echo   [7] Editor Visual de WD2E_Config.txt (1ra Persona, Focus, Reputacion)
+echo   [8] Diagnostico "Doctor" (Salud Trainer/SFPDFR + Overlay Ubisoft)
 echo   [9] Abrir carpeta de Mods (data_win64\mods)
 echo   [0] Salir
 echo.
@@ -143,7 +148,7 @@ if /I not "%CUR_MOD%"=="wd2_extended" (
     if errorlevel 1 goto MENU
 )
 call :ENABLE_SH
-echo [OK] Iniciando Watch Dogs 2 Extended (Espanol) + DedSec Trainer Pro (F4)...
+echo [OK] Iniciando WD2 Extended (Espanol) + Trainer (F4) + SFPDFR (F5)...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe" -eac_launcher
 timeout /t 2 >nul
 exit /b 0
@@ -180,7 +185,7 @@ if /I not "%CUR_MOD%"=="%CHOSEN%" (
     if errorlevel 1 goto MENU
 )
 call :ENABLE_SH
-echo [OK] Iniciando %CHOSEN% + DedSec Trainer Pro (F4)...
+echo [OK] Iniciando %CHOSEN% + DedSec Trainer Pro (F4) + SFPDFR (F5)...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe" -eac_launcher
 timeout /t 2 >nul
 exit /b 0
@@ -190,7 +195,7 @@ call :CHECK_RUNNING
 if errorlevel 1 goto MENU
 call :UNLOAD_ACTIVE_MOD
 call :ENABLE_SH
-echo [OK] Iniciando Solo ScriptHook + DedSec Trainer Pro (F4)...
+echo [OK] Iniciando Solo ScriptHook + DedSec Trainer Pro (F4) + SFPDFR (F5)...
 start "" /D "%GAME_BIN%" "%GAME_BIN%\WatchDogs2.exe" -eac_launcher
 timeout /t 2 >nul
 exit /b 0
@@ -198,10 +203,10 @@ exit /b 0
 :BACKUP_SAVES
 cls
 echo ====================================================================
-echo       GESTOR DE BACKUPS Y RESTAURACION (2688 + SETTINGS + WD2E)
+echo   GESTOR DE BACKUPS Y RESTAURACION (2688 + TRAINER + SFPDFR + WD2E)
 echo ====================================================================
 echo.
-echo   [1] Crear Backup Completo ahora (Partidas + Trainer + WD2E_Config)
+echo   [1] Crear Backup Completo ahora (Partidas + Trainer + SFPDFR + WD2E)
 echo   [2] Restaurar un Backup existente en 1 Clic (con copia de seguridad)
 echo   [3] Abrir carpeta de Backups (Mis Documentos\WD2_Save_Backups)
 echo   [0] Volver al Menu Principal
@@ -215,8 +220,8 @@ if "%BOP%"=="3" (
 if "%BOP%"=="2" goto RESTORE_SAVES
 if not "%BOP%"=="1" goto BACKUP_SAVES
 echo.
-echo Creando backup completo (Partidas 2688 + dedsec_settings.lua + WD2E_Config.txt)...
-powershell -NoProfile -Command "$src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $dst = Join-Path $docs ('WD2_Save_Backups\backup_' + $stamp); New-Item -ItemType Directory -Path $dst -Force | Out-Null; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host '[AVISO] No se encontro carpeta 2688 en Ubisoft savegames.' } else { foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $dst -Recurse -Force }; Write-Host '[OK] Partidas Ubisoft (2688) copiadas.' }; $cfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $cfg) { Copy-Item -LiteralPath $cfg -Destination $dst -Force; Write-Host '[OK] dedsec_settings.lua copiado.' }; $wd2e = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $wd2e) { Copy-Item -LiteralPath $wd2e -Destination $dst -Force; Write-Host '[OK] WD2E_Config.txt copiado.' }; Write-Host ('[OK] Backup completo en: ' + $dst)"
+echo Creando backup completo (2688 + dedsec_settings.lua + sfpd_career.lua + WD2E_Config.txt)...
+powershell -NoProfile -Command "$src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $dst = Join-Path $docs ('WD2_Save_Backups\backup_' + $stamp); New-Item -ItemType Directory -Path $dst -Force | Out-Null; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; if (-not $found) { Write-Host '[AVISO] No se encontro carpeta 2688 en Ubisoft savegames.' } else { foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $dst -Recurse -Force }; Write-Host '[OK] Partidas Ubisoft (2688) copiadas.' }; $cfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $cfg) { Copy-Item -LiteralPath $cfg -Destination $dst -Force; Write-Host '[OK] dedsec_settings.lua copiado.' }; $sfpd = '%GAME_BIN%\ScriptHook\data\sfpd_career.lua'; if (Test-Path -LiteralPath $sfpd) { Copy-Item -LiteralPath $sfpd -Destination $dst -Force; Write-Host '[OK] sfpd_career.lua (Carrera Policial) copiado.' }; $wd2e = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $wd2e) { Copy-Item -LiteralPath $wd2e -Destination $dst -Force; Write-Host '[OK] WD2E_Config.txt copiado.' }; Write-Host ('[OK] Backup completo en: ' + $dst)"
 echo.
 pause
 goto BACKUP_SAVES
@@ -225,7 +230,7 @@ goto BACKUP_SAVES
 call :CHECK_RUNNING
 if errorlevel 1 goto BACKUP_SAVES
 echo.
-powershell -NoProfile -Command "$docs = [Environment]::GetFolderPath('MyDocuments'); $root = Join-Path $docs 'WD2_Save_Backups'; if (-not (Test-Path -LiteralPath $root)) { Write-Host '[AVISO] No existe carpeta WD2_Save_Backups todavia.'; exit 0 }; $dirs = @(Get-ChildItem -LiteralPath $root -Directory | Sort-Object LastWriteTime -Descending); if ($dirs.Count -eq 0) { Write-Host '[AVISO] No hay backups disponibles.'; exit 0 }; Write-Host 'Backups disponibles:'; for ($i=0; $i -lt $dirs.Count; $i++) { Write-Host ('  [' + ($i+1) + '] ' + $dirs[$i].Name) }; Write-Host '  [0] Cancelar'; Write-Host ''; $c = Read-Host 'Elige numero de backup a restaurar'; if ($c -eq '0' -or -not ($c -match '^\d+$')) { exit 0 }; $idx = [int]$c - 1; if ($idx -lt 0 -or $idx -ge $dirs.Count) { Write-Host '[ERROR] Seleccion invalida.'; exit 0 }; $pick = $dirs[$idx].FullName; $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $safety = Join-Path $root ('pre_restore_' + $stamp); New-Item -ItemType Directory -Path $safety -Force | Out-Null; $ubiRoot = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $cur2688 = Get-ChildItem -Path $ubiRoot -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue | Select-Object -First 1; $src2688 = Join-Path $pick '2688'; if ((Test-Path -LiteralPath $src2688) -and $cur2688) { Copy-Item -LiteralPath $cur2688.FullName -Destination $safety -Recurse -Force; Copy-Item -Path (Join-Path $src2688 '*') -Destination $cur2688.FullName -Recurse -Force; Write-Host '[OK] Partidas Ubisoft (2688) restauradas.' }; $srcCfg = Join-Path $pick 'dedsec_settings.lua'; $dstCfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $srcCfg) { if (Test-Path -LiteralPath $dstCfg) { Copy-Item -LiteralPath $dstCfg -Destination $safety -Force }; Copy-Item -LiteralPath $srcCfg -Destination $dstCfg -Force; Write-Host '[OK] dedsec_settings.lua restaurado.' }; $srcWd = Join-Path $pick 'WD2E_Config.txt'; $dstWd = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $srcWd) { if (Test-Path -LiteralPath $dstWd) { Copy-Item -LiteralPath $dstWd -Destination $safety -Force }; Copy-Item -LiteralPath $srcWd -Destination $dstWd -Force; Write-Host '[OK] WD2E_Config.txt restaurado.' }; Write-Host ('[OK] Copia de seguridad previa guardada en: ' + $safety)"
+powershell -NoProfile -Command "$docs = [Environment]::GetFolderPath('MyDocuments'); $root = Join-Path $docs 'WD2_Save_Backups'; if (-not (Test-Path -LiteralPath $root)) { Write-Host '[AVISO] No existe carpeta WD2_Save_Backups todavia.'; exit 0 }; $dirs = @(Get-ChildItem -LiteralPath $root -Directory | Sort-Object LastWriteTime -Descending); if ($dirs.Count -eq 0) { Write-Host '[AVISO] No hay backups disponibles.'; exit 0 }; Write-Host 'Backups disponibles:'; for ($i=0; $i -lt $dirs.Count; $i++) { Write-Host ('  [' + ($i+1) + '] ' + $dirs[$i].Name) }; Write-Host '  [0] Cancelar'; Write-Host ''; $c = Read-Host 'Elige numero de backup a restaurar'; if ($c -eq '0' -or -not ($c -match '^\d+$')) { exit 0 }; $idx = [int]$c - 1; if ($idx -lt 0 -or $idx -ge $dirs.Count) { Write-Host '[ERROR] Seleccion invalida.'; exit 0 }; $pick = $dirs[$idx].FullName; $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $safety = Join-Path $root ('pre_restore_' + $stamp); New-Item -ItemType Directory -Path $safety -Force | Out-Null; $ubiRoot = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $cur2688 = Get-ChildItem -Path $ubiRoot -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue | Select-Object -First 1; $src2688 = Join-Path $pick '2688'; if ((Test-Path -LiteralPath $src2688) -and $cur2688) { Copy-Item -LiteralPath $cur2688.FullName -Destination $safety -Recurse -Force; Copy-Item -Path (Join-Path $src2688 '*') -Destination $cur2688.FullName -Recurse -Force; Write-Host '[OK] Partidas Ubisoft (2688) restauradas.' }; $srcCfg = Join-Path $pick 'dedsec_settings.lua'; $dstCfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $srcCfg) { if (Test-Path -LiteralPath $dstCfg) { Copy-Item -LiteralPath $dstCfg -Destination $safety -Force }; Copy-Item -LiteralPath $srcCfg -Destination $dstCfg -Force; Write-Host '[OK] dedsec_settings.lua restaurado.' }; $srcSf = Join-Path $pick 'sfpd_career.lua'; $dstSf = '%GAME_BIN%\ScriptHook\data\sfpd_career.lua'; if (Test-Path -LiteralPath $srcSf) { if (Test-Path -LiteralPath $dstSf) { Copy-Item -LiteralPath $dstSf -Destination $safety -Force }; Copy-Item -LiteralPath $srcSf -Destination $dstSf -Force; Write-Host '[OK] sfpd_career.lua restaurado.' }; $srcWd = Join-Path $pick 'WD2E_Config.txt'; $dstWd = '%GAME_DIR%\WD2E_Config.txt'; if (Test-Path -LiteralPath $srcWd) { if (Test-Path -LiteralPath $dstWd) { Copy-Item -LiteralPath $dstWd -Destination $safety -Force }; Copy-Item -LiteralPath $srcWd -Destination $dstWd -Force; Write-Host '[OK] WD2E_Config.txt restaurado.' }; Write-Host ('[OK] Copia de seguridad previa guardada en: ' + $safety)"
 echo.
 pause
 goto BACKUP_SAVES
@@ -233,14 +238,45 @@ goto BACKUP_SAVES
 :AUTO_UPDATE
 call :CHECK_RUNNING
 if errorlevel 1 goto MENU
+cls
+echo ====================================================================
+echo      SYNTEX LABS | AUTO-UPDATER DESDE GITHUB (CON BACKUP AUTO)
+echo ====================================================================
 echo.
-echo [1/2] Creando backup automatico de configuracion y partidas antes de actualizar...
-powershell -NoProfile -Command "$docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $bk = Join-Path $docs ('WD2_Save_Backups\pre_update_' + $stamp); New-Item -ItemType Directory -Path $bk -Force | Out-Null; $cfg = '%GAME_BIN%\ScriptHook\data\dedsec_settings.lua'; if (Test-Path -LiteralPath $cfg) { Copy-Item -LiteralPath $cfg -Destination $bk -Force; Write-Host '[OK] Backup dedsec_settings.lua guardado.' }; $src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $bk -Recurse -Force }; Write-Host ('[OK] Carpeta backup: ' + $bk)"
-echo [2/2] Consultando ultima Release en GitHub (Diieeggoo0/WD2-Extended-Spanish-Mods)...
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release.' }; Write-Host ('Descargando ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('wd2_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $tr = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'trainer' | Select-Object -First 1; if (-not $tr) { throw 'No se encontro carpeta trainer en el ZIP.' }; Copy-Item -LiteralPath $tr.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] DedSec Trainer Pro actualizado a ' + $rel.tag_name + '! Tus perfiles y favoritos se conservaron.')"
+echo   [1] Actualizar DedSec Trainer Pro (F4)
+echo   [2] Instalar / Actualizar SFPDFR Police Mod (LSPDFR F5)
+echo   [3] Actualizar AMBOS Mods en 1 Clic (Trainer Pro + SFPDFR)
+echo   [0] Volver al Menu Principal
+echo.
+set /p "UOP=Elige una opcion (0-3): "
+if "%UOP%"=="0" goto MENU
+if not "%UOP%"=="1" if not "%UOP%"=="2" if not "%UOP%"=="3" goto AUTO_UPDATE
+
+echo.
+echo [Backup] Guardando configuracion, carrera SFPD y partidas antes de actualizar...
+powershell -NoProfile -Command "$docs = [Environment]::GetFolderPath('MyDocuments'); $stamp = Get-Date -Format 'yyyyMMdd_HHmm'; $bk = Join-Path $docs ('WD2_Save_Backups\pre_update_' + $stamp); New-Item -ItemType Directory -Path $bk -Force | Out-Null; foreach ($f in @('%GAME_BIN%\ScriptHook\data\dedsec_settings.lua','%GAME_BIN%\ScriptHook\data\sfpd_career.lua')) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $bk -Force } }; $src = 'C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\savegames'; $found = Get-ChildItem -Path $src -Directory -Recurse -Filter '2688' -ErrorAction SilentlyContinue; foreach ($f in $found) { Copy-Item -LiteralPath $f.FullName -Destination $bk -Recurse -Force }; Write-Host ('[OK] Backup guardado en: ' + $bk)"
+
+if "%UOP%"=="1" call :UPD_TRAINER
+if "%UOP%"=="2" call :UPD_SFPDFR
+if "%UOP%"=="3" (
+    call :UPD_TRAINER
+    call :UPD_SFPDFR
+)
 echo.
 pause
 goto MENU
+
+:UPD_TRAINER
+echo.
+echo [Trainer Pro] Consultando ultima Release en GitHub (Diieeggoo0/WD2-Extended-Spanish-Mods)...
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/WD2-Extended-Spanish-Mods/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release.' }; Write-Host ('Descargando DedSec Trainer Pro ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('wd2_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $tr = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'trainer' | Select-Object -First 1; if (-not $tr) { throw 'No se encontro carpeta trainer en el ZIP.' }; Copy-Item -LiteralPath $tr.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] DedSec Trainer Pro actualizado a ' + $rel.tag_name + '!')"
+exit /b 0
+
+:UPD_SFPDFR
+echo.
+echo [SFPDFR Police Mod] Consultando ultima Release en GitHub (Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR)...
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $rel = Invoke-RestMethod 'https://api.github.com/repos/Diieeggoo0/Watch-Dogs-2-Police-Mod-SFPDFR/releases/latest'; $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1; if (-not $asset) { throw 'No se encontro ZIP en la ultima release de SFPDFR.' }; Write-Host ('Descargando SFPDFR ' + $rel.tag_name + '...'); $tmp = Join-Path $env:TEMP ('sfpd_upd_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip = Join-Path $tmp $asset.name; Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $sf = Get-ChildItem -Path $tmp -Directory -Recurse -Filter 'sfpd-first-response' | Select-Object -First 1; if (-not $sf) { throw 'No se encontro carpeta sfpd-first-response en el ZIP.' }; Copy-Item -LiteralPath $sf.FullName -Destination '%GAME_BIN%\ScriptHook\data\scripts' -Recurse -Force; Remove-Item -Path $tmp -Recurse -Force; Write-Host ('[OK] SFPDFR Police Mod actualizado a ' + $rel.tag_name + '! Tu carrera policial se conservo.')"
+exit /b 0
 
 :WD2E_EDITOR
 set "WD2E_CFG=%GAME_DIR%\WD2E_Config.txt"
@@ -256,7 +292,7 @@ goto MENU
 :HEALTH_DOCTOR
 cls
 echo ====================================================================
-echo         DIAGNOSTICO "DOCTOR" - WATCH DOGS 2 + DEDSEC TRAINER
+echo      DIAGNOSTICO "DOCTOR" - SYNTEX LABS (TRAINER + SFPDFR + WD2E)
 echo ====================================================================
 echo.
 if exist "%GAME_BIN%\WatchDogs2.exe" (
@@ -278,10 +314,22 @@ if exist "%GAME_BIN%\ScriptHook\data\scripts\trainer\manifest.json" (
 ) else (
     echo   [ERROR] No se encontro trainer\manifest.json
 )
+if exist "%GAME_BIN%\ScriptHook\data\scripts\sfpd-first-response\manifest.json" (
+    for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "(Get-Content -LiteralPath '%GAME_BIN%\ScriptHook\data\scripts\sfpd-first-response\manifest.json' -Raw | ConvertFrom-Json).version"`) do (
+        echo   [OK]    SFPDFR Police Mod instalado: v%%V
+    )
+) else (
+    echo   [INFO]  SFPDFR Police Mod no instalado ^(puedes instalarlo en opcion [6]^).
+)
 if exist "%GAME_BIN%\ScriptHook\data\dedsec_settings.lua" (
-    echo   [OK]    Configuracion persistente ^(dedsec_settings.lua^) presente.
+    echo   [OK]    Configuracion Trainer ^(dedsec_settings.lua^) presente.
 ) else (
     echo   [INFO]  dedsec_settings.lua se creara al guardar tu primer perfil.
+)
+if exist "%GAME_BIN%\ScriptHook\data\sfpd_career.lua" (
+    echo   [OK]    Carrera Policial SFPD ^(sfpd_career.lua^) presente.
+) else (
+    echo   [INFO]  sfpd_career.lua se creara al entrar de servicio en SFPDFR.
 )
 if exist "%GAME_BIN%\ScriptHook\data\vfs\languages\main_spanish.loc" (
     echo   [OK]    Traduccion Espanol VFS ^(SlimeSpanish^) instalada.

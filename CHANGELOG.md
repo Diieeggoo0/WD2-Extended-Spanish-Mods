@@ -11,6 +11,11 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
   - **Ordenar Escoltas Atacar Objetivo:** registra automáticamente cada escolta reclutado y les ordena abrir fuego sobre el objetivo señalado (`SendAICmdSetCombatTarget` + `SendAICommand_ShootAt`).
   - **Desmarcar Objetivo Actual:** limpia el resaltado y el GPS 3D al instante.
 
+- **Launcher Pro `v7.2` (`launcher/Watch_Dogs_2_Launcher.bat`):**
+  - Detección en vivo de **SFPDFR Police Mod (`F5`)** en la cabecera y en el Diagnóstico **Doctor** (versión y `sfpd_career.lua`).
+  - **Auto-Updater GitHub ampliado (opción `[6]`):** actualiza **DedSec Trainer Pro**, instala/actualiza **SFPDFR Police Mod**, o actualiza **ambos en 1 clic** con backup previo automático.
+  - **Backup y Restauración (opción `[5]`):** ahora también guarda y restaura **`sfpd_career.lua`** (rango, XP, arrestos y controles policiales) junto a partidas `2688`, `dedsec_settings.lua` y `WD2E_Config.txt`.
+
 ## [7.6.1] - 2026-12-26
 
 ### Arreglado
